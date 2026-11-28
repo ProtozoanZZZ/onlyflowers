@@ -1,5 +1,7 @@
 # 只和花 · 花店工具站（静态版）
 
+**在线地址：https://protozoanzzz.github.io/onlyflowers/**（GitHub Pages，手机直接开）
+
 店员用的手机端花艺工具站：认花、查价、养护、小游戏、图鉴、学习档案。
 **纯静态**：没有构建步骤、没有后端、没有 npm 依赖，双击 `index.html` 就能开（建议起个本地服务，见下）。
 
@@ -31,13 +33,15 @@ python -m http.server 8080
 ⚠️ 直接双击 `index.html`（`file://`）也能看，但部分页面要 `fetch()` 本目录的 JSON，
 `file://` 下会被浏览器拦。所以：**要么起本地服务，要么用 GitHub Pages**。
 
-### GitHub Pages（在线）
-1. 仓库 **Settings → Pages** → Source 选 `Deploy from a branch`，分支 `main`、目录 `/ (root)`
-2. 等 1 分钟，访问 `https://<用户名>.github.io/<仓库名>/`
-3. `.nojekyll` 已经在，不用配构建；`404.html` 会把人送回首页
+### GitHub Pages（在线，已开好）
+- 地址：**https://protozoanzzz.github.io/onlyflowers/**
+- 配置：`Settings → Pages` → `Deploy from a branch` → `main` / `/ (root)`；`.nojekyll` 已在，不需要构建
+- 推上 `main` 之后 GitHub 会自动重建，约 30–60 秒生效（`gh api repos/<owner>/<repo>/pages/builds/latest` 看状态）
+- `404.html` 会把人送回首页
 
-> GitHub Pages 对**私有仓库**要付费账号；免费账号请把仓库设为 public
-> （站点内容本身已经在公网可访问，`robots.txt` 挡了收录）。
+> ⚠️ 仓库是 **public**：GitHub Pages 免费档不支持私有仓库（实测 API 返回 422）。
+> 站点内容本来就在公网可访问，另外 `robots.txt` 已 `Disallow: /` 挡搜索引擎收录。
+> 想改回私有：`gh repo edit --visibility private` —— **Pages 会跟着关掉**，本站就不再有在线地址。
 
 ---
 
