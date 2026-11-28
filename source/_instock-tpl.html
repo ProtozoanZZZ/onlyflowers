@@ -1,0 +1,474 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="只和花">
+<meta name="mobile-web-app-capable" content="yes">
+<link rel="apple-touch-icon" href="chars/c1-mint.webp">
+<title>在售图鉴 · 只和花</title>
+<style>
+:root{
+  --bg:#fff8fb; --card:#fff; --ink:#43343f; --ink2:#7a6874; --ink3:#8f7986;
+  --line:#ffe3ef; --rose:#d93f7c; --gold:#b8791b; --leaf:#2f8f72;
+  --sh:0 1px 2px rgba(60,50,40,.05), 0 4px 16px rgba(60,50,40,.05);
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{background:var(--bg); color:var(--ink);
+  font:400 14px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+  -webkit-font-smoothing:antialiased}
+header{position:sticky; top:0; z-index:20; background:rgba(250,248,244,.94);
+  backdrop-filter:saturate(1.6) blur(12px); border-bottom:1px solid var(--line)}
+.hd{max-width:1440px; margin:0 auto; padding:13px 16px 0}
+.hd-top{display:flex; align-items:baseline; gap:10px; flex-wrap:wrap}
+h1{margin:0; font-size:20px; font-weight:600}
+h1 em{font-style:normal; color:var(--rose)}
+.sub{font-size:12.5px; color:var(--ink3)}
+.bar{display:flex; gap:8px; align-items:center; margin:11px 0 0; flex-wrap:wrap}
+.bar2{margin:8px 0 9px}
+/* 预算 / 排序各占一半 —— 不然窄屏上排序会被挤到第二行孤零零一个 */
+.bar2 select{flex:1 1 0; min-width:0}
+@media (max-width:520px){
+  .chip{min-height:44px}
+  .bar select{padding:11px 12px; min-height:42px}
+  input[type=search]{padding:11px 12px; min-height:42px}
+}
+input[type=search],select{font:inherit; color:var(--ink); background:var(--card);
+  border:1px solid var(--line); border-radius:10px; padding:9px 12px; outline:none}
+input[type=search]{flex:1; min-width:150px}
+input[type=search]:focus,select:focus{border-color:var(--rose)}
+.chips{display:flex; gap:7px; overflow-x:auto; padding-bottom:9px; scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex:none; padding:7px 12px; border-radius:20px; border:1px solid var(--line);
+  background:var(--card); color:var(--ink2); font-size:12.5px; cursor:pointer; white-space:nowrap}
+.chip.on{background:var(--rose); border-color:var(--rose); color:#fff; font-weight:600}
+@media (max-width:520px){ .chip{padding:10px 13px; min-height:40px; display:flex; align-items:center} }
+main{max-width:1440px; margin:0 auto; padding:14px 16px 40px}
+.grid{display:grid; grid-template-columns:repeat(auto-fill,minmax(158px,1fr)); gap:12px}
+.card{background:var(--card); border:1px solid var(--line); border-radius:14px; overflow:hidden;
+  box-shadow:var(--sh); display:flex; flex-direction:column; cursor:zoom-in}
+.cv{aspect-ratio:1/1; background:#f4efe7; position:relative; overflow:hidden}
+.cv img{width:100%; height:100%; object-fit:cover; display:block}
+/* ⭐ 不写符号写文字：让人知道点得开（顾客问"有大图吗"时店员要立刻给出） */
+.cvTip{position:absolute; right:6px; bottom:6px; font-size:10.5px; padding:2px 7px;
+  border-radius:5px; background:rgba(255,255,255,.9); color:var(--ink2); pointer-events:none}
+/* 共用图角标：不是实拍，只是同类参考 */
+.cvRef{position:absolute; left:6px; top:6px; font-size:10.5px; padding:2px 7px; border-radius:5px;
+  background:rgba(255,255,255,.92); color:#8a6a4a; pointer-events:none;
+  box-shadow:0 1px 3px rgba(0,0,0,.06)}
+
+/* ---------- 大图浮层 ---------- */
+/* ⚠️ 底色必须**不透明**：0.95 实测会把后面的标题和系列 chips 透出来，
+   看图时背景里全是重影，很脏。 */
+.lb{position:fixed; inset:0; z-index:80; display:none; flex-direction:column;
+  background:#171412; color:#fff;
+  padding:calc(6px + env(safe-area-inset-top)) 0 calc(10px + env(safe-area-inset-bottom))}
+.lb.on{display:flex}
+.lbBar{display:flex; align-items:center; justify-content:space-between; gap:10px;
+  padding:0 14px; min-height:48px}
+.lbBar b{font-size:13px; font-weight:500; opacity:.78}
+.lbX{min-height:42px; padding:0 15px; border-radius:10px; font:inherit; font-size:13px;
+  border:1px solid rgba(255,255,255,.34); background:rgba(255,255,255,.12); color:#fff; cursor:pointer}
+.lbStage{flex:1; display:flex; align-items:center; justify-content:center;
+  position:relative; overflow:hidden; min-height:0}
+.lbPic{width:100%; height:100%; display:flex; align-items:center; justify-content:center}
+.lbStage img{max-width:100%; max-height:100%; object-fit:contain; display:block}
+.lbStage .noimg{opacity:.6; font-size:13px}
+.lbNav{position:absolute; top:50%; transform:translateY(-50%); width:44px; height:64px;
+  border:1px solid rgba(255,255,255,.46); background:rgba(255,255,255,.22); color:#fff;
+  font:inherit; font-size:20px; border-radius:10px; cursor:pointer;
+  /* ⚠️ 0.14 的白在纯黑底上几乎看不见（实测截图里只剩个影子）⇒ 提到 .22 + 加描边 */
+  box-shadow:0 2px 10px rgba(0,0,0,.45)}
+.lbPrev{left:8px} .lbNext{right:8px}
+.lbInfo{padding:10px 16px 6px; font-size:13px; line-height:1.6}
+.lbInfo .nm{font-weight:600; font-size:15px; margin-bottom:3px}
+/* 出品规范块（photos-api guides，店里审核通过的） */
+.lbGuide{margin-top:8px;padding:10px 11px;border:1px solid #f0d9a8;border-radius:10px;background:#fdf6e9}
+.lbgT{font-size:12.5px;font-weight:600;color:#8a6d3b;display:flex;justify-content:space-between}
+.lbgT span{font-weight:400;opacity:.75}
+.lbgS{font-size:12.5px;line-height:1.7;color:#6b5730;margin-top:4px}
+.lbgR{font-size:12px;line-height:1.7;color:#a3543a;margin-top:6px;border-top:1px dashed #ecd9b0;padding-top:6px}
+.lbgC{margin-top:6px;font-size:12px;color:#6b5730}
+.lbgC summary{cursor:pointer}
+.lbgC ol{margin:6px 0 2px;padding-left:18px;line-height:1.8}
+.lbCare{display:flex;align-items:center;min-height:40px;margin-top:8px;padding:8px 11px;
+  border:1px solid #cfe6f3;border-radius:10px;background:#eaf4fa;color:#2c6a8a;
+  font-size:12.5px;text-decoration:none}
+.lbInfo .pr{color:#ffd7e6; font-weight:600; font-size:17px}
+.lbInfo .meta{opacity:.66; font-size:12px; margin-top:5px; display:-webkit-box;
+  -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden}
+.cv .nopic{position:absolute; inset:0; display:grid; place-items:center; color:var(--ink3); font-size:12px}
+.bd{padding:9px 10px 11px; display:flex; flex-direction:column; gap:5px; flex:1}
+.nm{word-break:break-all;font-size:13px; font-weight:600; line-height:1.38; display:-webkit-box;
+  -webkit-line-clamp:3; -webkit-box-orient:vertical; overflow:hidden}
+/* ⚠️ 11-16：新款花名更长（染色洋桔梗龙胆花咖啡色…），2 行装不下第三行被剪 ⇒ 放宽到 3 行 */
+.cp{font-size:11.5px; color:var(--ink3); line-height:1.45; display:-webkit-box;
+  -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden}
+.pr{margin-top:auto; display:flex; align-items:baseline; gap:6px}
+.pr b{color:var(--rose); font-size:16px; font-weight:600}
+.tags{display:flex; gap:5px; flex-wrap:wrap}
+.tg{font-size:10.5px; padding:2px 6px; border-radius:5px; background:#f3efe8; color:var(--ink2)}
+.tg.new{background:#fdeef4; color:var(--rose)}
+.count{font-size:12px; color:var(--ink3); padding:10px 2px}
+/* ⭐ 价格不是实时的：数据是"某天抓的"。超过 3 天就必须在页面上说出来，
+   否则店员会拿一周前的价报给顾客，而且**页面上不会有任何迹象**。 */
+.stale{display:none; margin:0 0 12px; padding:10px 13px; border-radius:11px;
+  background:#fdf6e8; border:1px solid #f0e0bd; color:#8a5a12; font-size:12.5px; line-height:1.6}
+.stale b{color:#6d460c}
+/* ⭐ 从"卖什么"跳到"怎么养" —— 顾客买了这款、顺口问一句养护时用 */
+.carebar{display:none; align-items:center; justify-content:space-between; gap:10px;
+  min-height:46px; margin:0 0 12px; padding:11px 14px; border-radius:12px;
+  background:#f2f7f3; border:1px solid #d7e6dc; color:var(--leaf);
+  font-size:13px; text-decoration:none}
+.carebar span{color:var(--ink2); flex:none}
+.carebar b{font-weight:600; text-align:right}
+.more{display:block; margin:20px auto; padding:11px 22px; border-radius:11px; border:1px solid var(--line);
+  background:var(--card); color:var(--ink2); font:inherit; cursor:pointer}
+/*__iostap__*/
+/* iOS 手感：点按不闪灰块；按钮上的连点不触发双击缩放（双指缩放仍然可用） */
+*{-webkit-tap-highlight-color:transparent}
+button,a,input,select,textarea,label,[role="button"]{touch-action:manipulation}
+</style>
+</head>
+<body>
+<!-- ⭐ 回首页：这几个页面原来**没有任何入口回首页**，只能靠浏览器返回。
+     手机上从二维码/分享点进来时，返回键可能直接退出 ⇒ 滚过一屏就浮出一个小药丸。 -->
+<a id="goHome" href="index.html" aria-label="回首页">← 首页</a>
+<style>
+/* ⚠️ 放**左下角**：这些页面的左上角是粘性标题栏，放上面会盖住标题。
+   底部只有隐藏的灯箱和后台的居中提示，不冲突。 */
+#goHome{position:fixed; right:12px; bottom:calc(env(safe-area-inset-bottom) + 16px); z-index:95;
+  min-height:44px; min-width:64px; padding:0 13px; box-sizing:border-box;
+  display:flex; align-items:center; justify-content:center;
+  border-radius:999px; background:rgba(255,255,255,.94);
+  border:1px solid var(--line); box-shadow:0 3px 12px rgba(60,50,40,.16);
+  font-size:13px; color:var(--ink2); text-decoration:none; font-weight:600;
+  opacity:0; pointer-events:none; transition:opacity .18s}
+#goHome.on{opacity:1; pointer-events:auto}
+/* 底部留出药丸的高度：否则滚到底时它会压住最后一行的文字 */
+body{padding-bottom:84px}
+</style>
+<script>
+(function(){
+  var a=document.getElementById('goHome'); if(!a) return;
+  function upd(){ a.classList.toggle('on', (window.scrollY||0) > 420); }
+  addEventListener('scroll', upd, {passive:true}); upd();
+})();
+</script>
+
+<header>
+  <div class="hd">
+    <div class="hd-top">
+      <h1>在售<em>图鉴</em></h1>
+      <span class="sub" id="sub">—</span>
+    </div>
+    <div class="bar">
+      <input type="search" id="q" placeholder="搜花名 / 款号 / 系列…">
+    </div>
+    <div class="chips" id="chips"></div>
+  </div>
+</header>
+<main>
+  <!-- ⚠️ 预算/排序原来在 sticky 头里，实测 320 上头部涨到 237px（占首屏 30%）。
+       它们是"看完结果再调"的东西，跟着列表滚即可 —— 只有搜索框和系列留在常驻区。 -->
+  <div class="bar bar2" style="margin-top:0">
+    <select id="budget" title="顾客给的预算">
+      <option value="">预算不限</option>
+      <option value="0-100">¥100 以内</option>
+      <option value="100-200">¥100–200</option>
+      <option value="200-400">¥200–400</option>
+      <option value="400-800">¥400–800</option>
+      <option value="800-">¥800 以上</option>
+    </select>
+    <select id="sort">
+      <option value="new">最新上架</option>
+      <option value="pricelow">价格从低到高</option>
+      <option value="pricehigh">价格从高到低</option>
+      <option value="name">按名称</option>
+    </select>
+  </div>
+  <div class="count" id="cnt"></div>
+  <div class="stale" id="stale"></div>
+  <a class="carebar" id="carebar" href="#"></a>
+  <div class="grid" id="grid"></div>
+  <button class="more" id="more">再看一些</button>
+</main>
+
+<!-- 大图浮层：点任意一款打开，左右翻，不跳页 -->
+<div class="lb" id="lb" aria-hidden="true">
+  <div class="lbBar">
+    <b id="lbN">—</b>
+    <button class="lbX" id="lbX" type="button">关闭</button>
+  </div>
+  <div class="lbStage" id="lbStage">
+    <button class="lbNav lbPrev" id="lbPrev" type="button" aria-label="上一款">‹</button>
+    <div class="lbPic" id="lbPic"></div>
+    <button class="lbNav lbNext" id="lbNext" type="button" aria-label="下一款">›</button>
+  </div>
+  <div class="lbInfo" id="lbInfo"></div>
+</div>
+
+<script>
+/* ⭐ 在售图鉴 —— 数据来自**门店商品库快照**（`_shop-data/goods-snap.json`，2026-10-24 的 633 条）
+   ⚠️ 和另外三个图鉴的区别：
+     · 鲜花/绿植/套餐图鉴 —— 来源是**管家婆**（含库里的老品、花材、资材）
+     · **这个页面只列"上架卖着的"**，价格是**顾客在小程序看到的主价**，
+       时间用商品库的 `created_time`（真实上架时间，不是款号猜的）
+   ⚠️⚠️ 2026-11-24 起快照**冻结**（不再有任何东西去更新它）⇒ 页眉必须写出日期，
+       时效条必须说"这已经是 N 天前的价"，别让人以为这是今早同步的。
+*/
+const DATA = /*__DATA__*/null;
+const ALL = DATA.rows;
+
+/* ⭐⭐ 同一张图被多个商品共用 ⇒ 它只是「同类参考」，不是这件商品的实拍
+   ------------------------------------------------------------
+   实测 627 个在售商品里，共用图的很多（最夸张一张挂几十个）。
+   图鉴是目录、图不能撤，但也不能让同一张图假装成几十个不同商品
+   ⇒ 在图上角标「同类参考」，看的人一眼知道这不是它的实拍。
+   （识别类游戏那边是**直接不显示**，因为那里图就是题面。） */
+const IMG_N = {};
+ALL.forEach(r => { if(r.i) IMG_N[r.i] = (IMG_N[r.i] || 0) + 1; });
+const refImg = r => !!r.i && IMG_N[r.i] > 1;
+let curG = '', curQ = '', curB = '', curSort = 'new', shown = 0;
+/* 大图浮层用：CUR = 当前**筛选后**的整个列表，LBI = 正在看第几个 */
+let CUR = [], LBI = 0;
+const PAGE = 60;
+
+const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const fmtP = v => { const n = +v || 0; return n % 1 === 0 ? String(n) : n.toFixed(2).replace(/0+$/,'').replace(/\.$/,''); };
+
+/* ⚠️ 这里的价格是"某天抓的"，不是实时的。超过 3 天必须在页面上明说 ——
+   不然店员拿一周前的价报给顾客，而**页面上没有任何迹象**。
+   阈值取 3 天：花价跟着市场走，隔一个周末就可能不一样了。 */
+const STALE_DAYS = 3;
+function builtAge(b){
+  if(!b) return null;
+  const t = Date.parse(String(b).replace(' ', 'T'));
+  if(isNaN(t)) return null;
+  return Math.floor((Date.now() - t) / 86400000);
+}
+function paintStale(){
+  const el = document.getElementById('stale');
+  if(!el) return;
+  const b = (DATA.meta && DATA.meta.built) || '';
+  const d = builtAge(b);
+  if(d == null || d < STALE_DAYS){ el.style.display = 'none'; el.textContent = ''; return; }
+  el.style.display = 'block';
+  /* ⚠️ 2026-11-24 起这份价格**永久冻结**（自动同步已下线）⇒ 超过 30 天不再说
+     "N 天前抓的"（听起来像过几天就会变新），直接说"停在哪天、不会再更新了"。 */
+  if(d >= 30){
+    el.innerHTML = '价格停在 <b>' + esc(String(b).slice(0, 10)) + '</b>（已经 '
+      + d + ' 天没更新，自动同步已停用）· <b>报价一律以小程序现价为准</b>';
+  }else{
+    el.innerHTML = '价格是 <b>' + d + ' 天前</b>抓的（' + esc(String(b).slice(0, 10))
+      + '）· 报价前先在小程序核对一眼';
+  }
+}
+
+function groups(){
+  const m = {};
+  ALL.forEach(r => (r.g || []).forEach(g => { m[g] = (m[g] || 0) + 1; }));
+  return Object.keys(m).sort((a, b) => m[b] - m[a]).slice(0, 18).map(g => [g, m[g]]);
+}
+
+function renderChips(){
+  const gs = groups();
+  document.getElementById('chips').innerHTML =
+    '<button class="chip' + (curG === '' ? ' on' : '') + '" data-g="">全部 ' + ALL.length + '</button>'
+    + gs.map(([g, n]) => '<button class="chip' + (curG === g ? ' on' : '') + '" data-g="' + esc(g) + '">'
+        + esc(g) + ' ' + n + '</button>').join('');
+  document.querySelectorAll('.chip').forEach(b => {
+    b.onclick = () => { curG = b.dataset.g; renderChips(); shown = 0; render(true); };
+  });
+}
+
+function filtered(){
+  let a = ALL;
+  if(curG) a = a.filter(r => (r.g || []).indexOf(curG) >= 0);
+  /* 预算档：顾客说"三百以内"，直接筛掉超出的。
+     ⚠️ 区间用**左闭右开**（`p >= lo && p < hi`）：不然 200 会同时落进"100–200"和"200–400"，
+        两个档加起来就不等于总数，账对不上。 */
+  if(curB){
+    const [lo, hi] = curB.split('-');
+    const L = lo === '' ? 0 : +lo, H = hi === '' ? Infinity : +hi;
+    a = a.filter(r => { const v = +r.p || 0; return v >= L && v < H; });
+  }
+  if(curQ){
+    const q = curQ.toLowerCase();
+    a = a.filter(r => (r.n + ' ' + r.c + ' ' + (r.g || []).join(' ')).toLowerCase().indexOf(q) >= 0);
+  }
+  const s = curSort;
+  a = a.slice().sort((x, y) => {
+    if(s === 'pricelow') return (x.p || 0) - (y.p || 0);
+    if(s === 'pricehigh') return (y.p || 0) - (x.p || 0);
+    if(s === 'name') return String(x.n).localeCompare(String(y.n), 'zh');
+    return String(y.t || '').localeCompare(String(x.t || ''));
+  });
+  return a;
+}
+
+function card(r, i){
+  const img = r.i ? '<img src="' + esc(r.i) + '" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.remove()">' : '<span class="nopic">无图</span>';
+  const refTag = refImg(r) ? '<span class="cvRef">同类参考图</span>' : '';
+  const isNew = (r.t || '') >= '2026-09-01';
+  /* data-i 是**筛选后整个列表**里的下标（不是这一屏的下标）—— 大图翻页要靠它 */
+  return '<div class="card" data-i="' + i + '">'
+    + '<div class="cv">' + img + refTag + (r.i ? '<span class="cvTip">大图</span>' : '') + '</div>'
+    + '<div class="bd">'
+    +   '<div class="nm">' + esc(r.n) + '</div>'
+    +   (r.sub ? '<div class="cp">' + esc(r.sub) + '</div>' : '')
+    +   '<div class="pr"><b>¥' + fmtP(r.p) + '</b>' + (isNew ? '<span class="tg new">新</span>' : '') + '</div>'
+    +   ((r.g || []).length ? '<div class="tags">' + r.g.slice(0, 2).map(g => '<span class="tg">' + esc(g) + '</span>').join('') + '</div>' : '')
+    + '</div></div>';
+}
+
+function render(reset){
+  if(reset) shown = 0;
+  const list = filtered();
+  CUR = list;
+  const bl = BUDGET_LABEL[curB] || '';
+  document.getElementById('cnt').textContent = '共 ' + list.length + ' 款在售'
+    + (curG ? '（' + curG + '）' : '') + (bl ? ' · ' + bl : '');
+  /* ⭐ 「要跟顾客讲养护？」—— 把**用户自己输的关键词**带过去。
+     ⚠️⚠️ **绝不拿商品名去猜花材**。商品名是自由文本，实测会踩：
+         姜荷花→荷花、洋甘菊→菊花、玫瑰果→玫瑰、木百合→百合、
+         山地玫瑰（多肉）→玫瑰、玫瑰金（颜色）→玫瑰。
+        猜错的代价是让人**学错养护**，比不给更糟（教材那边的原则一样）。
+         所以这里只做一件事：把搜索词原样传下去，判断留给用户。
+     ⚠️ 款号（如 B1460）不跳：养护表里没有款号，跳过去只会是一个空结果。 */
+  const cb = document.getElementById('carebar'), kq = curQ.trim();
+  if(kq && /[\u4e00-\u9fa5]/.test(kq)){
+    cb.style.display = 'flex';
+    cb.href = '养护速查.html?q=' + encodeURIComponent(kq);
+    cb.innerHTML = '<span>要跟顾客讲养护？</span><b>查「' + esc(kq) + '」怎么养 →</b>';
+  } else {
+    cb.style.display = 'none'; cb.removeAttribute('href');
+  }
+  const slice = list.slice(0, shown + PAGE);
+  shown = slice.length;
+  document.getElementById('grid').innerHTML = slice.map(card).join('') || '<div class="count">没有符合条件的</div>';
+  document.getElementById('more').style.display = (list.length > shown) ? 'block' : 'none';
+}
+
+const BUDGET_LABEL = { '0-100':'¥100 以内', '100-200':'¥100–200', '200-400':'¥200–400',
+  '400-800':'¥400–800', '800-':'¥800 以上' };
+document.getElementById('budget').onchange = e => { curB = e.target.value; render(true); };
+document.getElementById('q').oninput = e => { curQ = e.target.value.trim(); render(true); };
+document.getElementById('sort').onchange = e => { curSort = e.target.value; render(true); };
+document.getElementById('more').onclick = () => render(false);
+
+document.getElementById('sub').textContent = ALL.length + ' 款 · 本地在售快照 · ' + (DATA.meta && DATA.meta.built || '');
+/* ⭐ 首页查价点进来会带 ?q=（款号或名字）—— 直接落到"已筛选"的状态，
+   不要让人再手输一遍。 */
+(function(){
+  let q0 = '';
+  try{ q0 = new URLSearchParams(location.search).get('q') || ''; }catch(e){ q0 = ''; }
+  if(q0){ curQ = q0; document.getElementById('q').value = q0; }
+})();
+paintStale();
+renderChips();
+render(true);
+
+/* ══════════════════════════════════════════════════════════
+   🖼 大图浮层
+   ------------------------------------------------------------
+   ⭐ 为什么不跳新页：顾客站在柜台前问"有图吗"，店员要**当场**放大给他看，
+      跳页再退回来会丢掉当前的筛选、滚动位置和正在比较的那几款。
+   ⚠️ 缩略图是 `w/290`，放大就糊 ⇒ 同一套七牛参数换成 `w/900`。
+      **加载失败必须退回缩略图**，不能让"看大图"变成一片空白。
+   ══════════════════════════════════════════════════════════ */
+function bigImg(u){
+  if(!u) return '';
+  return String(u).replace(/\/w\/290\/h\/290\/q\/75/, '/w/900/h/900/q/85');
+}
+function lbPaint(){
+  const r = CUR[LBI]; if(!r) return;
+  const stage = document.getElementById('lbPic');
+  stage.innerHTML = r.i
+    ? '<img src="' + esc(bigImg(r.i)) + '" alt="" referrerpolicy="no-referrer">'
+    : '<div class="noimg">这款没传图</div>';
+  const im = stage.querySelector('img');
+  if(im) im.onerror = function(){
+    /* 大图挂了退回缩略图；缩略图也挂就认了（只退一次，别死循环） */
+    if(this.dataset.fb) return;
+    this.dataset.fb = '1'; this.src = r.i;
+  };
+  document.getElementById('lbN').textContent = (LBI + 1) + ' / ' + CUR.length;
+  document.getElementById('lbInfo').innerHTML =
+    '<div class="nm">' + esc(r.n) + '</div>'
+    + '<div class="pr">¥' + fmtP(r.p) + '</div>'
+    + '<div class="meta">' + esc(r.c || '')
+    + (r.t ? ' · ' + esc(String(r.t).slice(0, 10)) + ' 上架' : '')
+    + ((r.g || []).length ? ' · ' + esc(r.g.join(' / ')) : '') + '</div>'
+    + (r.care
+      ? '<a class="lbCare" href="养护速查.html?q=' + encodeURIComponent(r.careQ || '') + '">'
+        + '❄ 养护：' + esc(r.care) + ' ›</a>'
+      : '')
+    + (r.guide
+      ? '<div class="lbGuide"><div class="lbgT">📋 出品规范'
+        + (r.guide.v ? '<span>v' + esc(String(r.guide.v).split(".")[0]) + '</span>' : '') + '</div>'
+        + '<div class="lbgS">' + esc(r.guide.s || '') + '</div>'
+        + ((r.guide.r || []).length
+          ? '<div class="lbgR">' + (r.guide.r || []).map(function (x) { return '⚠ ' + esc(x); }).join('<br>') + '</div>'
+          : '')
+        + ((r.guide.c || []).length
+          ? '<details class="lbgC"><summary>验收清单 · ' + r.guide.c.length + ' 条（点开自测）</summary>'
+            + '<ol>' + (r.guide.c || []).map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ol></details>'
+          : '')
+        + '</div>'
+      : '');
+}
+function lbOpen(i){
+  LBI = i < 0 ? 0 : i;
+  document.getElementById('lb').classList.add('on');
+  document.getElementById('lb').setAttribute('aria-hidden', 'false');
+  document.body.style.overflow = 'hidden';
+  lbPaint();
+}
+function lbClose(){
+  document.getElementById('lb').classList.remove('on');
+  document.getElementById('lb').setAttribute('aria-hidden', 'true');
+  document.body.style.overflow = '';
+}
+function lbGo(d){
+  if(CUR.length < 2) return;
+  LBI = (LBI + d + CUR.length) % CUR.length;
+  lbPaint();
+}
+document.getElementById('grid').addEventListener('click', e => {
+  const c = e.target.closest('.card'); if(!c) return;
+  const i = parseInt(c.getAttribute('data-i'), 10);
+  if(isFinite(i)) lbOpen(i);
+});
+document.getElementById('lbX').onclick = lbClose;
+document.getElementById('lbPrev').onclick = () => lbGo(-1);
+document.getElementById('lbNext').onclick = () => lbGo(1);
+document.getElementById('lb').addEventListener('click', e => {
+  /* 点暗处关掉（点图、点信息、点翻页按钮都不算） */
+  const id = e.target.id;
+  if(id === 'lb' || id === 'lbStage' || id === 'lbPic') lbClose();
+});
+document.addEventListener('keydown', e => {
+  if(!document.getElementById('lb').classList.contains('on')) return;
+  if(e.key === 'Escape') lbClose();
+  else if(e.key === 'ArrowLeft') lbGo(-1);
+  else if(e.key === 'ArrowRight') lbGo(1);
+});
+/* 左右滑（pointer 事件，触屏和鼠标都吃） */
+(function(){
+  let x0 = null;
+  const st = document.getElementById('lbStage');
+  st.addEventListener('pointerdown', e => { x0 = e.clientX; });
+  st.addEventListener('pointerup', e => {
+    if(x0 === null) return;
+    const dx = e.clientX - x0; x0 = null;
+    if(Math.abs(dx) > 40) lbGo(dx < 0 ? 1 : -1);
+  });
+  st.addEventListener('pointercancel', () => { x0 = null; });
+})();
+</script>
+
+</body>
+</html>

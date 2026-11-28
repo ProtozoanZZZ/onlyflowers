@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="只和花">
+<meta name="mobile-web-app-capable" content="yes">
+<link rel="apple-touch-icon" href="chars/c1-mint.webp">
+<title>打包方法 · 只和花</title>
+<!-- ⚠️ 云 SDK **走本地**（`chars/wbcloud.js`）。原来引用 jsdelivr CDN，
+     实测那个 CDN 会连不上（HTTP 000）⇒ 整个云功能静默失效。 -->
+<script src="chars/wbcloud.js"></script>
+<style>
+:root{
+  --bg:#fff8fb; --card:#fff; --ink:#43343f; --ink2:#7a6874; --ink3:#8f7986;
+  --line:#ffe3ef; --rose:#d93f7c; --leaf:#2f8f72; --amber:#b8791b; --gold:#b8791b;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{background:var(--bg); color:var(--ink);
+  font:400 14.5px/1.7 -apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+  -webkit-font-smoothing:antialiased}
+header{position:sticky; top:0; z-index:20; background:rgba(250,248,244,.94);
+  backdrop-filter:saturate(1.6) blur(12px); border-bottom:1px solid var(--line)}
+.hd{max-width:860px; margin:0 auto; padding:13px 16px}
+.hd-top{display:flex; align-items:baseline; gap:10px; flex-wrap:wrap}
+h1{margin:0; font-size:19px; font-weight:600}
+h1 em{font-style:normal; color:var(--rose)}
+.sub{font-size:12px; color:var(--ink3)}
+main{max-width:860px; margin:0 auto; padding:16px 16px 60px}
+
+/* 场景卡 */
+.card{background:var(--card); border:1px solid var(--line); border-radius:16px;
+  margin-bottom:14px; overflow:hidden; box-shadow:0 1px 2px rgba(60,50,40,.04), 0 6px 18px rgba(60,50,40,.05)}
+.card-h{display:flex; align-items:flex-start; gap:12px; padding:16px 17px 13px}
+.idx{flex:none; width:26px; height:26px; border-radius:8px; background:var(--rose); color:#fff;
+  font-size:12.5px; font-weight:600; display:grid; place-items:center; margin-top:1px}
+.card-h .tx{flex:1; min-width:0}
+.card-h h2{margin:0 0 3px; font-size:16px; font-weight:600}
+.card-h .sub2{font-size:12.5px; color:var(--ink3); line-height:1.5}
+.card-b{padding:0 17px 16px}
+
+/* 步骤 */
+.steps{list-style:none; margin:0; padding:0}
+.steps li{display:flex; gap:11px; padding:9px 0; border-top:1px dashed var(--line); font-size:14px; line-height:1.65}
+.steps li:first-child{border-top:none}
+.steps .n{flex:none; width:20px; height:20px; border-radius:50%; background:#eef5f0; color:var(--leaf);
+  font-size:11px; font-weight:700; display:grid; place-items:center; margin-top:2px}
+.steps .s{flex:1; color:#3a352f}
+
+/* 警示 */
+.warns{margin:11px 0 0}
+.warns .lb{font-size:11.5px; color:var(--ink3); margin-bottom:6px}
+.warn{display:block; font-size:13px; line-height:1.65; padding:8px 11px; border-radius:8px;
+  background:#fdf5ec; border-left:3px solid var(--amber); color:#7c3f11; margin-bottom:6px}
+
+/* 其余原文 */
+.rest{margin:11px 0 0; font-size:13px; line-height:1.75; color:var(--ink2);
+  background:#fff8fb; border-radius:9px; padding:10px 12px}
+.rest p{margin:0 0 6px}
+.rest p:last-child{margin:0}
+
+/* 消费者养护卡（可以发顾客） */
+.care{background:linear-gradient(150deg,#fff9fb,#fff); border:1.5px solid #f4d6e2;
+  border-radius:18px; padding:18px 18px 16px; margin-bottom:14px}
+.care h2{margin:0 0 4px; font-size:16.5px; color:var(--rose)}
+.care .note{font-size:12px; color:var(--ink3); margin-bottom:12px}
+.care ol{margin:0; padding-left:20px}
+.care li{font-size:14px; line-height:1.85; margin-bottom:5px}
+.care .foot{margin-top:12px; padding-top:11px; border-top:1px dashed #f0dbe4;
+  font-size:11.5px; color:var(--ink3); display:flex; justify-content:space-between; gap:10px}
+.care .foot b{color:var(--rose)}
+.printbtn{display:block; width:100%; margin-top:13px; padding:11px; border-radius:11px;
+  border:1px solid #f0d6e0; background:#fff; color:var(--rose); font:inherit; font-weight:600; cursor:pointer}
+@media print{
+  header,.printbtn,.card{display:none!important}
+  .care{border:1px solid #ccc; box-shadow:none}
+  body{background:#fff}
+}
+/* 卡片里的"相关视频" */
+.vids{margin-top:12px; padding-top:12px; border-top:1px dashed var(--line)}
+.vids .lb{font-size:11.5px; color:var(--ink3); margin-bottom:7px; display:flex; align-items:center; gap:6px}
+.vids .lb a{margin-left:auto; color:var(--rose); text-decoration:none; font-size:11.5px}
+/* ⚠️ 「全部视频 →」「去传一段」是**要点的入口**，不是句子里的链接：
+   原来只有 16~20px 高，手机上点不中（体检直接判不合格）。
+   补到 40px，用负外边距把多出来的高度吃回去，行高不变。 */
+.vids .lb a, .vids .none a{display:inline-flex; align-items:center; min-height:40px;
+  margin:-11px 0; padding:0 6px; border-radius:8px}
+.vid{margin-bottom:8px}
+.vid video{width:100%; border-radius:10px; background:#241f1b; display:block}
+.vid .t{font-size:12.5px; color:var(--ink2); margin-top:4px; display:flex; gap:8px}
+.vid .t span{color:var(--ink3); font-size:11.5px}
+.vids .none{font-size:12.5px; color:var(--ink3); background:#fff8fb; border-radius:9px; padding:10px 12px}
+.vids .none a{color:var(--rose); text-decoration:none}
+.vids .none{display:flex; align-items:center; gap:2px; flex-wrap:wrap}
+/*__iostap__*/
+/* iOS 手感：点按不闪灰块；按钮上的连点不触发双击缩放（双指缩放仍然可用） */
+*{-webkit-tap-highlight-color:transparent}
+button,a,input,select,textarea,label,[role="button"]{touch-action:manipulation}
+</style>
+</head>
+<body>
+<!-- ⭐ 回首页：这几个页面原来**没有任何入口回首页**，只能靠浏览器返回。
+     手机上从二维码/分享点进来时，返回键可能直接退出 ⇒ 滚过一屏就浮出一个小药丸。 -->
+<a id="goHome" href="index.html" aria-label="回首页">← 首页</a>
+<style>
+/* ⚠️ 放**左下角**：这些页面的左上角是粘性标题栏，放上面会盖住标题。
+   底部只有隐藏的灯箱和后台的居中提示，不冲突。 */
+#goHome{position:fixed; right:12px; bottom:calc(env(safe-area-inset-bottom) + 16px); z-index:95;
+  min-height:44px; min-width:64px; padding:0 13px; box-sizing:border-box;
+  display:flex; align-items:center; justify-content:center;
+  border-radius:999px; background:rgba(255,255,255,.94);
+  border:1px solid var(--line); box-shadow:0 3px 12px rgba(60,50,40,.16);
+  font-size:13px; color:var(--ink2); text-decoration:none; font-weight:600;
+  opacity:0; pointer-events:none; transition:opacity .18s}
+#goHome.on{opacity:1; pointer-events:auto}
+/* 底部留出药丸的高度：否则滚到底时它会压住最后一行的文字 */
+body{padding-bottom:84px}
+</style>
+<script>
+(function(){
+  var a=document.getElementById('goHome'); if(!a) return;
+  function upd(){ a.classList.toggle('on', (window.scrollY||0) > 420); }
+  addEventListener('scroll', upd, {passive:true}); upd();
+})();
+</script>
+
+<header>
+  <div class="hd">
+    <div class="hd-top">
+      <h1>打包<em>方法</em></h1>
+      <span class="sub" id="sub">—</span>
+    </div>
+  </div>
+</header>
+<style>
+.papers{margin:26px 0 10px}
+.papers h2{font-size:15px; margin:0 0 4px}
+.papers .sub{font-size:12px; color:var(--ink3); margin-bottom:12px}
+.pgrid{display:grid; grid-template-columns:repeat(2,1fr); gap:10px}
+.pcard{background:var(--card); border:1px solid var(--line); border-radius:12px; overflow:hidden}
+.pcard img{display:block; width:100%; aspect-ratio:4/3; object-fit:cover; background:#f6f1ea}
+.pcard .nm{font-size:11.5px; line-height:1.45; padding:7px 9px; color:var(--ink2)}
+.pzoom{position:fixed; inset:0; z-index:120; background:rgba(28,24,20,.92); display:none;
+  flex-direction:column; align-items:center; justify-content:center; gap:12px; padding:18px}
+.pzoom.on{display:flex}
+.pzoom img{max-width:100%; max-height:76vh; border-radius:10px}
+.pzoom .cap{color:#fff; font-size:13px; opacity:.9; text-align:center}
+</style>
+<main>
+  <div class="care" id="care"></div>
+  <div id="list"></div>
+
+  <!-- ⭐ 店里的包装纸：客人问"这纸叫什么"，直接翻出来给他看。
+       数据来自 _puz-build.py 生成的 puz-items.json（和拼图共用一份） -->
+  <section class="papers" id="papers"></section>
+</main>
+
+<!-- 点图放大（没有它，手机上 2 列的小图看不清是哪一款） -->
+<div class="pzoom" id="pzoom"><img alt=""><div class="cap"></div></div>
+
+<script>
+/* ⭐ 打包方法 —— 内容从《鲜切花养护科学教材》**第五篇**抽的
+   ⚠️⚠️ **不手抄、不改写**：
+     教材每一景都写成「1 … 2 … 3 …」的编号句 + 「注意/禁忌/为什么不能…」的判断句。
+     这些用正则可以稳定抽出来；**手打一遍必然漏、必然改词**，那就不是"教材说的"了。
+   ⚠️ 抽不到就不编：某景没抽到步骤，就只显示原文，不硬凑 4 步。
+*/
+const DATA = {"cards":[{"t":"螺旋花束加水","sub":"把水送到花束**内部**茎部，不是倒在包装纸上","steps":["擦干包装内外明水,检查底部液袋无渗漏"],"warns":["第五篇 · 花束、外送与资材第五篇花束制作 、 外送与资材螺旋花束加水注意水不要溅到玫瑰、芍药、康乃馨等易灰霉花瓣;漏斗每单清洗消毒","图6 缓慢注水直达内部茎部补水失败的三个原因漏斗只把水倒在包装纸上,没有进入茎基水源","制作后提示螺旋花束结构紧密,难预冷,也容易结露后滋生灰霉;制作后保持通风,避免长时间密闭"],"rest":["液袋太浅或花茎高低不齐,部分茎端离水。","运输倾斜导致漏水,包装湿后升温、长霉。","制作后提示螺旋花束结构紧密,难预冷,也容易结露后滋生灰霉;制作后保持通风,避免长时间密闭。","准备洁净透明加水漏斗,检查边缘无毛刺。1","从花束顶部中央沿茎间空隙插入,不戳伤花头。2","沿漏斗缓慢注入洁净水或适配保鲜液,使水直达内部茎部。","3","擦干包装内外明水,检查底部液袋无渗漏。4"]},{"t":"保水管","sub":"易脱水花材（蝴蝶兰、绣球）先插保水管再打包","steps":["种花材统一字段+具体实操第五篇作品与资材花束、外送、花泥、保水管第六篇急救与误区症状速查、禁忌、纠错三条使用规则学习目标能独立完成到货验收、配液、水合、冷藏、上架、每日维护、急救、包装外送和损耗复盘。","微生物堵塞细菌和酵母在切口、桶壁与旧水中繁殖;菌体与胞外多糖封堵木质部导管。浑水、异味、茎基黏滑均为警报。","空气栓塞花茎离水过久或切口干燥,空气进入导管,连续水柱被打断。重新剪根后必须立刻入液。","生理性沉积切割伤可诱发果㬵、酚类、侵填体等沉积。某些木质枝条即使水很干净,也会逐渐吸水下降。","5°斜剪避免切口贴桶底;角度无需夸张切面完整重剪后30秒内入液降低再进气和干燥风险工位液桶就位后再剪每2‒3天重剪1‒2cm 去除污染与沉积严重的茎段同步换液、刷桶禁忌不要用钝剪“挤断”茎;不要把木本茎砸烂。需要扩大吸水面时,采用锋利纵剖或","0°C可能出现水渍状斑、变色与组织死亡。"],"warns":["再看品种差异:热带花不能进低温库;软茎花不宜深泡;乙烯敏感花单独保护","标准复水动作动作为什么判定工具锋利、切口平整减少导管被压扁切口无毛边、无挤裂","清洗容器与工具,避免旧水生物膜污染新切口","0‒2°C 玫瑰、康乃馨、菊花、郁金香、鸢尾、芍药等多数温带切花;避免结冰,优先维持冷链","2‒8°C 百合、洋桔梗、非洲菊等依品种与链路调整参考供应商资料;避免把“所有花都0°C”当定律","花瓣表面凝露会显著增加灰霉风险"],"rest":["先做通用底座:洁净容器、合适温度、新鲜切口、正确水位。1","再看品种差异:热带花不能进低温库;软茎花不宜深泡;乙烯敏感花单独保护。2","经验法先小试:热水、铁丝、整花泡水等均标为“经验建议”或“有争议”,不可代替冷链与卫生。3","第一篇 · 采后生理学第一篇采后生理学水分平衡:吸水与蒸腾的较量瓶插寿命的核心,是茎基吸水能否补上叶片气孔与花瓣表面的蒸腾损失。吸水小于蒸腾,细胞膨压下降,花瓣和叶片随即萎蔫。","吸水端切花离株后,只能从茎基切口吸水。切口新鲜、导管畅通、水质清洁时,水流阻力较小。","失水端高温、低湿、风吹、强光、叶面积大都会提高蒸腾。包装拆开后,失水速度常突然上升。","判断端花头软垂、叶片失去光泽、茎基黏滑,分别提示失水、能量不足或微生物污染。","门店优先级科学判断 “醒花”不是泡得越深越久越好,而是让导管恢复连续水柱。水位、时长和温度必须随软茎、木质茎、热带花与球根花调整。"]},{"t":"手捧花","sub":"交付前 6 项检查：不漏水、干燥、花头不碰壁…","steps":[],"warns":["水管盖孔贴合花茎,避免过大漏水或过小挤伤;管体藏于结构内但可被后续补水","花头与袋壁保持间隙,避免急刹挤压"],"rest":["袋无渗漏。4","第五篇 · 养水管与外送第十三至十四章养水管、手捧花与外送养水管在螺旋结构中的放置易脱水花材如蝴蝶兰、绣球先插入灌满洁净水的保水管,再按螺旋方向加入花束。","水管盖孔贴合花茎,避免过大漏水或过小挤伤;管体藏于结构内但可被后续补水。","保水管不是长期容器:配送结束后尽快转瓶插或补充水源。","手捧花外送交付检查无漏水 → 包装干燥 → 花头无碰壁 → 茎端在水 → 车温合适 → 收件人有养护卡。","婚礼场景佩花、腕花、胸花等离水时间长,应缩短制作至使用间隔,并使用适配保水/整理产品;不把家用喷雾当持续供水。","手提袋完全撑开,底部放稳固防水托。1","液袋或花筒固定在袋内,所有茎端持续接触水。2"]},{"t":"花泥","sub":"**不能按压、不能重复用** —— 每个动作都说清为什么","steps":["微生物堵塞细菌和酵母在切口、桶壁与旧水中繁殖;菌体与胞外多糖封堵木质部导管。浑水、异味、茎基黏滑均为警报。","空气栓塞花茎离水过久或切口干燥,空气进入导管,连续水柱被打断。重新剪根后必须立刻入液。","生理性沉积切割伤可诱发果㬵、酚类、侵填体等沉积。某些木质枝条即使水很干净,也会逐渐吸水下降。","5°斜剪避免切口贴桶底;角度无需夸张切面完整重剪后30秒内入液降低再进气和干燥风险工位液桶就位后再剪每2‒3天重剪1‒2cm 去除污染与沉积严重的茎段同步换液、刷桶禁忌不要用钝剪“挤断”茎;不要把木本茎砸烂。需要扩大吸水面时,采用锋利纵剖或","0°C可能出现水渍状斑、变色与组织死亡。","‒2°C 玫瑰、康乃馨、菊花、郁金香、鸢尾、芍药等多数温带切花;避免结冰,优先维持冷链。"],"warns":["再看品种差异:热带花不能进低温库;软茎花不宜深泡;乙烯敏感花单独保护","标准复水动作动作为什么判定工具锋利、切口平整减少导管被压扁切口无毛边、无挤裂","清洗容器与工具,避免旧水生物膜污染新切口","0‒2°C 玫瑰、康乃馨、菊花、郁金香、鸢尾、芍药等多数温带切花;避免结冰,优先维持冷链","2‒8°C 百合、洋桔梗、非洲菊等依品种与链路调整参考供应商资料;避免把“所有花都0°C”当定律","花瓣表面凝露会显著增加灰霉风险"],"rest":["先做通用底座:洁净容器、合适温度、新鲜切口、正确水位。1","再看品种差异:热带花不能进低温库;软茎花不宜深泡;乙烯敏感花单独保护。2","经验法先小试:热水、铁丝、整花泡水等均标为“经验建议”或“有争议”,不可代替冷链与卫生。3","第一篇 · 采后生理学第一篇采后生理学水分平衡:吸水与蒸腾的较量瓶插寿命的核心,是茎基吸水能否补上叶片气孔与花瓣表面的蒸腾损失。吸水小于蒸腾,细胞膨压下降,花瓣和叶片随即萎蔫。","吸水端切花离株后,只能从茎基切口吸水。切口新鲜、导管畅通、水质清洁时,水流阻力较小。","失水端高温、低湿、风吹、强光、叶面积大都会提高蒸腾。包装拆开后,失水速度常突然上升。","判断端花头软垂、叶片失去光泽、茎基黏滑,分别提示失水、能量不足或微生物污染。","门店优先级科学判断 “醒花”不是泡得越深越久越好,而是让导管恢复连续水柱。水位、时长和温度必须随软茎、木质茎、热带花与球根花调整。"]},{"t":"其他资材","sub":"保水管 / 液袋 / 花筒 / 铁丝 / 干花泥 —— 用错会伤花","steps":[],"warns":["第五篇 · 其他资材其他资材的用途与边界资材用途风险控制保水管/营养管兰花、绣球、婚礼佩花、短时离水运输水管不可空;孔径匹配花茎;使用后回收","铁丝马蹄莲、大丽花等结构支撑不泡水、不生锈;伤口增加感染风险","干花泥干花/人造花固定不吸水,绝不能用于鲜切花","锁水/整理剂短时降低水分散失、改善表面只用切花适配产品;不能代替根部水源"],"rest":["从容器边缘缓慢补液,让花泥始终处于饱和状态。5","第五篇 · 其他资材其他资材的用途与边界资材用途风险控制保水管/营养管兰花、绣球、婚礼佩花、短时离水运输水管不可空;孔径匹配花茎;使用后回收。","花束液袋绑于花束底部,形成共同水源袋口双重固定;检查每支茎端入水。","手捧花筒带水仓的持握结构出发前补水;确认旋盖密封。","铁丝马蹄莲、大丽花等结构支撑不泡水、不生锈;伤口增加感染风险。","干花泥干花/人造花固定不吸水,绝不能用于鲜切花。","锁水/整理剂短时降低水分散失、改善表面只用切花适配产品;不能代替根部水源。","资材清单按场景准备日常花束:液袋、漏斗、擦水布、养护卡。"]},{"t":"作品质量控制","sub":"制作前 → 中 → 装袋 → 装车 → 交付，五个节点各查什么","steps":["‒3天换液、洗瓶、重剪;浑水立即处理"],"warns":[],"rest":[":温度记录、防倾倒隔板、防水托、到货复水说明。","第五篇 · 作品质量控制作品交付前质量控制节点检查不合格处理制作前花材已充分水合,花体温度合适继续水合或更换花材,不用包装遮问题。","制作中茎端新鲜,花瓣不沾水,支撑不伤组织重剪、擦干、替换生锈铁丝。","装袋每支茎端接触水源,袋体无渗漏重新绑液袋,补齐水位。","装车花头有间隙,环境温度与品种匹配加隔板、调整温区,不进暴晒后备厢。","交付包装干燥、花面完整、附养护说明现场修整或换花,不带病花交付。","消费者养护卡(简版)","拆除底部液袋,使用洁净花瓶。1"]},{"t":"急救速查","sub":"脱水 / 垂头 / 折颈，先做什么、什么只是经验","steps":[],"warns":["急救原则先排污染、温度和失水;结构固定只能改善外观,不能修复已坏死组织"],"rest":["剪;浑水立即处理。5","第六篇 · 急救与误区第六篇急救与误区急救速查问题先做经验/专业追加通用脱水重剪,深水或合适水位复水15‒20分钟,降温查导管、叶面积、风口。","绣球脱水深水重剪,湿纸巾包花头整朵泡水约2小时有争议,须甩干。","非洲菊弯头剪除软段、浅水、窄口瓶支撑养水管;热水烫根小试。","大丽花垂头低温复水、洁净液 24号铁丝固定;烫根经验法。","马蹄莲弯头浅水、洁净、窄口瓶穿铁丝至花头下或半内半外。","荷花脱水茎内注水+高身瓶深水缩短离水时间。","向日葵垂头重剪+深水醒花2‒3小时沸水烫根仅作经验小试。"]},{"t":"误区辨析","sub":"斜剪越大越好？砸茎更吸水？热水对所有花都好？—— 逐条纠","steps":[],"warns":["水;结构固定只能改善外观,不能修复已坏死组织","快速判断一个做法若没有说明“适用花材、浓度/温度、时长、对照和停用条件”,就不能直接升级为门店SOP"],"rest":["水;结构固定只能改善外观,不能修复已坏死组织。","第六篇 · 误区辨析常见误区辨析(上)","误区正解斜剪角度越大越好 45°主要防切口贴底;关键是锋利、平整与剪后立即入液。","砸碎木本茎更吸水会压碎导管。用斜剪+浅十字或纵剖。","热水烫对所有花都好只对少数花材有经验用法;多数先用合适温度水合液。","花瓶水越深越好非洲菊、马蹄莲、洋牡丹等软茎宜浅;玫瑰、荷花等按需深。","所有花都喜欢冰水球根花偏冷凉;复水液温度与品种有关;热带花忌低温。","铜钱能杀菌现代硬币难释放有效铜离子,无可靠效果。"]}],"care":["拆除底部液袋，使用洁净花瓶。","重剪 1‒2cm，去除水线以下叶片。","按水量整袋加入瓶插保鲜剂。","置于阴凉散射光处，远离水果、热源和风口。","2‒3 天换液、洗瓶、重剪；浑水立即处理。"]};
+const cards = DATA.cards, care = DATA.care;
+
+/* 包装纸数据（`_pack-build.py` 注入；没注入就是空数组，整块自动隐藏） */
+const PAPERS = [{"n":"金属银色 BOPP 环保塑包装纸","i":"img/e327e89dbabe845d.jpg"},{"n":"马蒂斯 《鹦鹉与美人鱼》白牛皮纸","i":"img/7178b66cf649a61c.jpg"},{"n":"敦煌 牛皮纸","i":"img/f8f13d092a4a6f6e.jpg"},{"n":"花囡 白牛皮纸","i":"img/eae682ab9144bf08.jpg"},{"n":"金色爱咏  夏加尔风蓝色飞龙纸","i":"img/d2587d53dd50bd7f.jpg"},{"n":"时光花刻 森绿云棉纸","i":"img/6900c8211405ebde.jpg"},{"n":"梵高 《星月夜》牛皮纸","i":"img/9948bd097b31ccf3.jpg"},{"n":"梵高 《杏花》牛皮纸","i":"img/4ffc967a6c3c75e3.jpg"},{"n":"欧姬芙 《树叶》牛皮纸","i":"img/6925c5d586ce53a8.jpg"},{"n":"莫兰迪 《静物》白牛皮纸","i":"img/30b36813112a99e0.jpg"},{"n":"欧姬芙 《白鸢尾》白牛皮纸","i":"img/df4af471fa310ee5.jpg"},{"n":"莫奈 《塞纳河畔》白牛皮纸","i":"img/b4cce1ea1890abb1.jpg"},{"n":"莫奈 《睡莲》白牛皮纸","i":"img/5b676a7c52830af5.jpg"},{"n":"梵高 《白玫瑰》牛皮纸","i":"img/1a6fe54b2cdf20a4.jpg"},{"n":"欧姬芙 《木槿》白牛皮纸","i":"img/702500e530253618.jpg"},{"n":"欧姬芙 《水下树叶》牛皮纸","i":"img/e8ae8c0952876549.jpg"},{"n":"常玉 《粉色花瓶》白牛皮纸","i":"img/b93a858f9b3d821a.jpg"},{"n":"梵高 《向日葵》牛皮纸","i":"img/d8fb91b68073352b.jpg"},{"n":"莫里斯《静物》白牛皮纸","i":"img/75c46d655374ab12.jpg"},{"n":"梵高《田野里的桃花树》牛皮纸","i":"img/14acd4daefe9a7d5.jpg"},{"n":"绿色防水牛皮纸","i":"img/2eade02863fb3aec.jpg"},{"n":"羊皮质感特制包装","i":"img/d5a956ef96ac72f7.jpg"},{"n":"黑色 BOPP 环保塑包装纸","i":"img/7b35617ffc789a67.jpg"}];
+
+const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+/* 把 `**重点**` 转成 <b> */
+const md = s => esc(s).replace(/\*\*([^*]+)\*\*/g, '<b style="color:var(--rose)">$1</b>');
+
+document.getElementById('care').innerHTML =
+  '<h2>消费者养护卡</h2>'
+  + '<div class="note">打包时随花附上 —— 顾客照着做，花能多开几天</div>'
+  + '<ol>' + care.map(x => '<li>' + esc(x) + '</li>').join('') + '</ol>'
+  + '<div class="foot"><span>只和花 · 鲜切花养护</span><b>任何问题随时联系我们</b></div>'
+  + '<button class="printbtn" onclick="window.print()">打印这张卡 / 存成 PDF</button>';
+
+document.getElementById('list').innerHTML = cards.map((c, i) => {
+  const steps = c.steps.length
+    ? '<ul class="steps">' + c.steps.map((s, k) =>
+        '<li><span class="n">' + (k+1) + '</span><span class="s">' + esc(s) + '</span></li>').join('') + '</ul>'
+    : '';
+  const warns = c.warns.length
+    ? '<div class="warns"><div class="lb">这些别做 / 为什么</div>'
+      + c.warns.map(w => '<span class="warn">' + esc(w) + '</span>').join('') + '</div>'
+    : '';
+  const rest = c.rest.length
+    ? '<div class="rest">' + c.rest.slice(0, 5).map(r => '<p>' + esc(r) + '</p>').join('') + '</div>'
+    : '';
+  return '<div class="card">'
+    + '<div class="card-h"><div class="idx">' + (i+1) + '</div>'
+    +   '<div class="tx"><h2>' + esc(c.t) + '</h2><div class="sub2">' + md(c.sub) + '</div></div></div>'
+    + '<div class="card-b">' + steps + warns + rest + '</div></div>';
+}).join('');
+
+document.getElementById('sub').textContent = cards.length + ' 个场景 · 摘自教材第五篇';
+
+/* ⭐ 店里的包装纸（点图放大） */
+(function(){
+  const host = document.getElementById('papers');
+  const zb = document.getElementById('pzoom');
+  if(!host || !zb) return;
+  if(!PAPERS.length){ host.style.display = 'none'; return; }   /* 没数据就整块不占位 */
+  host.innerHTML = '<h2>店里的包装纸</h2>'
+    + '<div class="sub">' + PAPERS.length + ' 款 · 点图看大图，客人问哪一款可以直接翻给他看</div>'
+    + '<div class="pgrid">' + PAPERS.map((x, i) =>
+        '<figure class="pcard" data-i="' + i + '">'
+        + '<img src="' + x.i.replace('w/1000', 'w/400').replace('q/80', 'q/75') + '" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer">'
+        + '<figcaption class="nm">' + esc(x.n) + '</figcaption></figure>').join('')
+    + '</div>';
+  host.addEventListener('click', e => {
+    const f = e.target.closest('.pcard'); if(!f) return;
+    const it = PAPERS[+f.dataset.i]; if(!it) return;
+    zb.querySelector('img').src = it.i;
+    zb.querySelector('.cap').textContent = it.n;
+    zb.classList.add('on');
+  });
+  zb.addEventListener('click', () => { zb.classList.remove('on'); zb.querySelector('img').src = ''; });
+})();
+
+/* ══════════════════════════════════════════════════════════
+   相关视频：按**场景名**把视频挂到卡片下面
+   ------------------------------------------------------------
+   ⚠️ 匹配键是 `cat`（上传时从固定清单里选的，值 = 场景名）。
+      不用"名字里含关键词"模糊匹配 —— 上传的人怎么写都有可能，
+      糊出来的结果就是"花泥的视频挂在手捧花下面"，比没有更糟。
+   ⚠️ 云挂了 / 没登录 ⇒ **什么都不显示**，页面照常能读。
+      视频是锦上添花，不能因为它把整页拖垮（这里全部 return，不抛）。
+   ══════════════════════════════════════════════════════════ */
+const WBCFG = {
+  endpoint: 'https://onlyflowers.app.workbuddy.host',
+  oauthRelayBaseUrl: 'https://www.workbuddy.cn/v2/as/genie-baas/oauth',
+  publishableKey: 'wbpk_1Cs9r5PmFjA8STaea6PG52_SeZHZ0BZCbrJR11M3sHjUnYQR9dEhj1B',
+};
+(async () => {
+  let CLOUD = null;
+  try{ if(window.WorkBuddyCloud) CLOUD = WorkBuddyCloud.createWorkBuddyCloud(WBCFG); }catch(e){ return; }
+  if(!CLOUD) return;
+  let rows = [], urls = {};
+  try{
+    const { data } = await CLOUD.database.from('pic_uploads')
+      .select('*').eq('kind','video').eq('st','ok').limit(120);
+    rows = data || [];
+  }catch(e){
+    /* ⚠️ 查不到（没登录/权限/网络）⇒ **整块不画**。
+       这种情况放"去传一段"是误导 —— 他点了也传不了，还以为是自己不会用。 */
+    return;
+  }
+  if(rows.length){
+    try{
+      const paths = rows.map(r=>r.obj_path).filter(Boolean);
+      const r = await CLOUD.storage.createSignedUrls(paths, 3600);
+      const list = (r && r.data) ? r.data : (r || []);
+      for(const x of list){ if(x && x.path) urls[x.path] = x.signedUrl || x.signed_url || x.url; }
+    }catch(e){ /* 签名失败就当没有，下面会显示"还没有视频" */ }
+  }
+
+  const by = {};
+  for(const r of rows){
+    const k = String(r.cat || '').trim();
+    if(!k) continue;
+    (by[k] = by[k] || []).push(r);
+  }
+  document.querySelectorAll('.card').forEach(card => {
+    const name = (card.querySelector('h2') || {}).textContent || '';
+    const list = by[name.trim()] || [];
+    let html = '';
+    if(list.length){
+      html = list.map(r => {
+        const u = urls[r.obj_path];
+        if(!u) return '';
+        const d = r.dur ? Math.floor(r.dur/60) + ':' + String(Math.round(r.dur%60)).padStart(2,'0') : '';
+        return '<div class="vid"><video controls playsinline preload="metadata" src="' + u + '"></video>'
+          + '<div class="t">' + (r.item || '') + '<span>' + d + '</span></div></div>';
+      }).join('');
+    }
+    if(!html) html = '<div class="none">这一段还没有视频 · <a href="视频学习.html">去传一段</a></div>';
+    const box = document.createElement('div');
+    box.className = 'vids';
+    box.innerHTML = '<div class="lb">🎬 看怎么做<a href="视频学习.html">全部视频 →</a></div>' + html;
+    const body = card.querySelector('.card-b');
+    if(body) body.appendChild(box);
+  });
+})();
+</script>
+<style>
+/* ⭐ 统一底部导航（_nav-build.py 注入） */
+.bnav{position:fixed; left:0; right:0; bottom:0; z-index:70; display:flex;
+  background:rgba(255,255,255,.96); backdrop-filter:blur(6px);
+  border-top:1px solid var(--line,#eee); padding-bottom:env(safe-area-inset-bottom)}
+.bnav a{flex:1; display:flex; flex-direction:column; align-items:center; gap:1px;
+  padding:7px 0 5px; text-decoration:none; color:var(--ink3,#999); font-size:10.5px; min-height:44px}
+.bnav a .bi{font-size:17px; line-height:1}
+.bnav a.on{color:var(--rose,#d66073); font-weight:600}
+body.hasbnav{padding-bottom:calc(62px + env(safe-area-inset-bottom))}
+</style><nav class="bnav"><a class="bn" href="index.html"><span class="bi">🏠</span>首页</a><a class="bn" href="识花训练.html"><span class="bi">🌷</span>认花</a><a class="bn" href="index.html#qk"><span class="bi">🔎</span>查价</a><a class="bn" href="在售图鉴.html"><span class="bi">🛒</span>图鉴</a><a class="bn" href="小游戏.html"><span class="bi">🎮</span>游戏</a></nav>
+<script>(function(){document.body.classList.add("hasbnav");var gh=document.getElementById("goHome");if(gh)gh.remove();var b=document.querySelector(".bnav a[href='打包方法.html']");if(b)b.classList.add("on");})();</script></body>
+</html>

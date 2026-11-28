@@ -1,0 +1,371 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<link rel="apple-touch-icon" href="chars/c1-mint.webp">
+<title>裁纸工作台 · 只和花</title>
+<style>
+:root{--bg:#efe6d7;--card:#fffdf9;--ink:#3b332b;--ink2:#7a6e5f;--ink3:#a89a88;
+  --line:#e6dacb;--rose:#d93f7c;--red:#d0453c;--leaf:#3d7a58;--gold:#b78b3a;--paper:#efe3cf}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0;height:100%;overflow:hidden;background:var(--bg);color:var(--ink);
+  font:400 14px/1.55 -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;user-select:none}
+#wrap{position:fixed;inset:0;display:flex;flex-direction:column}
+#top{flex:none;display:flex;align-items:center;gap:8px;padding:10px 12px;
+  padding-top:calc(10px + env(safe-area-inset-top));background:rgba(255,253,249,.94);
+  backdrop-filter:blur(10px);border-bottom:1px solid var(--line);z-index:6}
+#top .t{font-size:15px;font-weight:700;white-space:nowrap} #top .t em{font-style:normal;color:var(--rose)}
+#top .h{font-size:11.5px;color:var(--ink3);margin-left:auto;max-width:34vw;
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#top a{font-size:12px;color:var(--ink2);text-decoration:none;padding:11px 10px;
+  border:1px solid var(--line);border-radius:9px;background:var(--card);white-space:nowrap;flex:none}
+@media(max-width:360px){#top .h{display:none}}
+#stage{flex:1;position:relative;overflow:hidden}
+#cv{display:block;width:100%;height:100%;touch-action:none}
+#legend{position:absolute;left:12px;top:12px;background:rgba(255,253,249,.93);
+  border:1px solid var(--line);border-radius:12px;padding:8px 11px;font-size:11.5px;
+  color:var(--ink2);z-index:4;line-height:1.8;pointer-events:none}
+#legend b{color:var(--ink)}
+#tipbar{position:absolute;left:50%;transform:translateX(-50%);bottom:14px;
+  background:rgba(59,51,43,.9);color:#fff;padding:9px 16px;border-radius:999px;
+  font-size:12.5px;z-index:4;pointer-events:none;opacity:0;transition:opacity .2s;max-width:88vw;text-align:center}
+#tipbar.on{opacity:1}
+#toast{position:absolute;left:50%;top:44%;transform:translate(-50%,-50%) scale(.94);
+  background:var(--card);border-radius:18px;padding:22px 24px;max-width:min(340px,88vw);
+  box-shadow:0 18px 50px rgba(50,40,30,.28);border:1px solid var(--line);display:none;z-index:12;text-align:center}
+#toast.on{display:block;animation:pop .22s cubic-bezier(.2,.9,.3,1.2) forwards}
+@keyframes pop{to{transform:translate(-50%,-50%) scale(1)}}
+#toast .em{font-size:32px} #toast h3{margin:8px 0 6px;font-size:16.5px}
+#toast p{margin:0 0 14px;font-size:13px;color:var(--ink2);line-height:1.7}
+#toast button{padding:11px 22px;border-radius:11px;border:1px solid var(--line);background:#fff;font:inherit;font-weight:600;cursor:pointer}
+#panel{position:absolute;right:12px;top:12px;width:min(224px,62vw);background:var(--card);
+  border:1px solid var(--line);border-radius:14px;padding:12px;z-index:5;display:none;
+  box-shadow:0 8px 26px rgba(60,50,40,.16)}
+#panel.on{display:block;animation:pop2 .2s ease-out}
+@keyframes pop2{from{transform:translateY(-6px);opacity:0}to{transform:none;opacity:1}}
+#panel .ph{display:flex;align-items:center;gap:6px;font-size:12.5px;font-weight:700;margin-bottom:8px}
+#panel .ph button{margin-left:auto;border:0;background:none;font-size:18px;color:var(--ink3);cursor:pointer;min-width:32px;min-height:32px}
+#panel label{display:block;font-size:11px;color:var(--ink3);margin:8px 0 4px}
+#panel input{width:100%;min-height:40px;border:1px solid var(--line);border-radius:9px;
+  padding:8px 10px;font:inherit;font-size:13px;background:#fff;color:var(--ink)}
+#swatches{display:flex;gap:7px;margin-top:6px}
+#swatches button{width:30px;height:30px;border-radius:99px;border:2px solid #fff;
+  box-shadow:0 0 0 1px var(--line);cursor:pointer;padding:0}
+#swatches button.on{box-shadow:0 0 0 2px var(--ink)}
+#panel .pbtn{width:100%;margin-top:10px;min-height:40px;border:1px solid var(--line);
+  border-radius:9px;background:#faf6f0;font:inherit;font-size:12.5px;font-weight:600;cursor:pointer}
+#drawer{position:absolute;left:0;right:0;bottom:0;max-height:46%;overflow:auto;
+  background:rgba(255,253,249,.98);border-top:1px solid var(--line);z-index:6;
+  padding:12px 14px;display:none;box-shadow:0 -8px 26px rgba(60,50,40,.12)}
+#drawer.on{display:block}
+#drawer h4{margin:0 0 8px;font-size:13px}
+#drawer .row{display:flex;align-items:center;gap:8px;min-height:42px;border-bottom:1px dashed var(--line);font-size:12.5px;cursor:pointer}
+#drawer .row .dot{width:14px;height:14px;border-radius:4px;flex:none;border:1px solid var(--line)}
+#drawer .row .ar{margin-left:auto;color:var(--ink3);font-size:11px}
+#bar{flex:none;padding:10px 12px;padding-bottom:calc(10px + env(safe-area-inset-bottom));
+  background:rgba(255,253,249,.96);backdrop-filter:blur(10px);border-top:1px solid var(--line);z-index:6}
+#bar .row{display:flex;gap:8px;align-items:center}
+#bar .row + .row{margin-top:8px}
+.tool{flex:1;min-height:44px;padding:8px;border-radius:12px;border:1px solid var(--line);
+  background:#fff;font:inherit;font-size:13px;font-weight:600;color:var(--ink2);cursor:pointer;text-align:center}
+.tool.on{color:#fff;border-color:transparent}
+.tool[data-m="cut"].on{background:linear-gradient(135deg,#e06056,#d0453c)}
+.tool[data-m="move"].on{background:linear-gradient(135deg,#5fae85,#3d7a58)}
+.tool[data-m="mark"].on{background:linear-gradient(135deg,#d9a94f,#b78b3a)}
+.act{min-height:44px;padding:10px 14px;border-radius:12px;border:1px solid var(--line);background:#fff;
+  font:inherit;font-size:12.5px;font-weight:600;cursor:pointer;flex:1}
+.act.pri{background:linear-gradient(135deg,#d2456f,#d93f7c);border-color:transparent;color:#fff}
+</style>
+</head>
+<body>
+<div id="wrap">
+  <div id="top">
+    <div class="t">裁纸<em>工作台</em></div>
+    <div class="h" id="hint">从哪块起笔，就切哪块</div>
+    <a href="index.html">首页</a>
+    <a href="打包方法.html">打包方法</a>
+  </div>
+  <div id="stage">
+    <canvas id="cv"></canvas>
+    <div id="legend"><b>✂️ 切割</b>：按住拖一刀<br><b>✋ 摆放</b>：选中块拖到任意位置<br><b>🏷 标记</b>：点块改名 / 换色</div>
+    <div id="panel">
+      <div class="ph"><span id="pnName">块 1</span><button id="pnX" aria-label="关闭">×</button></div>
+      <label>标记（写在块上）</label>
+      <input id="pnLabel" maxlength="12" placeholder="例：正面 / 包边 / A 角">
+      <label>颜色</label>
+      <div id="swatches"></div>
+      <button class="pbtn" id="pnHome">↩ 放回原位</button>
+    </div>
+    <div id="drawer"><h4>切出来的块 · 点一行选中</h4><div id="dlist"></div></div>
+    <div id="tipbar"></div>
+    <div id="toast"><div class="em" id="tem">✂️</div><h3 id="ttt">—</h3><p id="tds">—</p><button id="tok">知道了</button></div>
+  </div>
+  <div id="bar">
+    <div class="row">
+      <button class="tool on" data-m="cut">✂️ 切割</button>
+      <button class="tool" data-m="move">✋ 摆放</button>
+      <button class="tool" data-m="mark">🏷 标记</button>
+    </div>
+    <div class="row">
+      <button class="act" id="undo">↩ 撤销</button>
+      <button class="act" id="reset">🔄 重来</button>
+      <button class="act pri" id="listBtn">📋 块清单</button>
+    </div>
+  </div>
+</div>
+<script>
+/* ══════════════════════════════════════════════════════════
+   裁纸工作台（2026-11-21 重新设计）
+   用户原话：「可以在一个正方形的矩形上按照我的鼠标进行切割，
+              并且可以操作分块来标记，或者放置在不同的地方。」
+   ⇒ · 从哪块起笔就切哪块，方向跟着鼠标拖的那条直线（无限延长）
+     · 切完两块都留着，可逐块命名 / 上色 / 拖动摆放
+   ⚠️ 半平面裁剪（Sutherland–Hodgman）；只有直线真正穿过该块才切。
+   ⚠️ 位移只改 off：几何 poly 不变（命中/标记都减 off）。
+   ══════════════════════════════════════════════════════════ */
+const cv = document.getElementById('cv'), ctx = cv.getContext('2d');
+let W=0,H=0,DPR=1,sheetBox=null;
+const COLORS=['#efe3cf','#f7d9df','#dcebdc','#dfe6f3','#f4e6bd','#e3dcf0'];
+const STORE='onlyflowers.cut.v1';
+let pieces=[],nextId=1,history=[],selected=null,mode='cut',drag=null,cutLine=null;
+
+function resize(){
+  DPR=Math.min(window.devicePixelRatio||1,2);
+  W=cv.clientWidth; H=cv.clientHeight;
+  cv.width=Math.round(W*DPR); cv.height=Math.round(H*DPR);
+  ctx.setTransform(DPR,0,0,DPR,0,0);
+  const side=Math.min(W-44,H-44,460);
+  sheetBox={x:(W-side)/2,y:(H-side)/2,s:side};
+  draw();
+}
+function resetPaper(){
+  const b=sheetBox||{x:22,y:22,s:Math.min(W-44,H-44,460)};
+  const s=b.s,x=b.x,y=b.y;
+  pieces=[{id:1,n:1,poly:[{x,y},{x:x+s,y},{x:x+s,y:y+s},{x,y:y+s}],off:{x:0,y:0},label:'',color:COLORS[0]}];
+  nextId=2; selected=null; history=[];
+  save(); paintPanel(); paintList(); draw();
+}
+function save(){ try{ localStorage.setItem(STORE,JSON.stringify({pieces,nextId})); }catch(e){} }
+function load(){
+  try{ const d=JSON.parse(localStorage.getItem(STORE)||'null');
+    if(d&&Array.isArray(d.pieces)&&d.pieces.length&&d.pieces[0].poly){ pieces=d.pieces; nextId=d.nextId||(pieces.length+1); return true; }
+  }catch(e){}
+  return false;
+}
+function snapshot(){ history.push(JSON.stringify({pieces,nextId})); if(history.length>30) history.shift(); }
+function undo(){
+  if(!history.length){ tip('没有可撤销的了'); return; }
+  try{ const d=JSON.parse(history.pop()); pieces=d.pieces; nextId=d.nextId; }catch(e){ return; }
+  selected=null; save(); paintPanel(); paintList(); draw(); tip('撤销了一步');
+}
+const sub=(a,b)=>({x:a.x-b.x,y:a.y-b.y});
+const dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
+function area(P){ let s=0; for(let i=0;i<P.length;i++){const a=P[i],b=P[(i+1)%P.length]; s+=a.x*b.y-b.x*a.y;} return Math.abs(s)/2; }
+function centroid(P){ let x=0,y=0,a2=0; for(let i=0;i<P.length;i++){const p=P[i],q=P[(i+1)%P.length];
+  const c=p.x*q.y-q.x*p.y; a2+=c; x+=(p.x+q.x)*c; y+=(p.y+q.y)*c; }
+  if(Math.abs(a2)<1e-6) return {x:P[0].x,y:P[0].y}; return {x:x/(3*a2),y:y/(3*a2)}; }
+function pointInPoly(pt,poly){
+  let inside=false;
+  for(let i=0,j=poly.length-1;i<poly.length;j=i++){
+    const xi=poly[i].x,yi=poly[i].y,xj=poly[j].x,yj=poly[j].y;
+    if(((yi>pt.y)!==(yj>pt.y))&&(pt.x<(xj-xi)*(pt.y-yi)/(yj-yi)+xi)) inside=!inside;
+  }
+  return inside;
+}
+function splitPoly(poly,a,b){
+  const side=p=>(b.x-a.x)*(p.y-a.y)-(b.y-a.y)*(p.x-a.x);
+  const A=[],B=[];
+  for(let i=0;i<poly.length;i++){
+    const p=poly[i],q=poly[(i+1)%poly.length],sp=side(p),sq=side(q);
+    if(sp>=-1e-6) A.push(p);
+    if(sp<=1e-6) B.push(p);
+    if((sp<-1e-6&&sq>1e-6)||(sp>1e-6&&sq<-1e-6)){
+      const t=sp/(sp-sq),m={x:p.x+(q.x-p.x)*t,y:p.y+(q.y-p.y)*t};
+      A.push(m); B.push(m);
+    }
+  }
+  return {A,B};
+}
+function hitPiece(p){
+  for(let i=pieces.length-1;i>=0;i--){
+    const pc=pieces[i];
+    if(pointInPoly({x:p.x-pc.off.x,y:p.y-pc.off.y},pc.poly)) return pc;
+  }
+  return null;
+}
+function draw(){
+  ctx.clearRect(0,0,W,H);
+  ctx.fillStyle='#e8dcc9'; ctx.fillRect(0,0,W,H);
+  ctx.strokeStyle='rgba(200,182,155,.35)'; ctx.lineWidth=1;
+  for(let y=0;y<H;y+=26){ ctx.beginPath(); ctx.moveTo(0,y); ctx.lineTo(W,y); ctx.stroke(); }
+  if(sheetBox){
+    ctx.save(); ctx.setLineDash([7,7]); ctx.strokeStyle='rgba(160,140,110,.45)'; ctx.lineWidth=1.5;
+    ctx.strokeRect(sheetBox.x-8,sheetBox.y-8,sheetBox.s+16,sheetBox.s+16); ctx.restore();
+    ctx.fillStyle='rgba(140,120,95,.6)'; ctx.font='11px sans-serif';
+    ctx.fillText('原纸位置',sheetBox.x-4,sheetBox.y-14);
+  }
+  for(const pc of pieces){
+    const P=pc.poly;
+    ctx.save(); ctx.translate(pc.off.x,pc.off.y);
+    ctx.shadowColor='rgba(70,50,30,.22)'; ctx.shadowBlur=pc===selected?20:10;
+    ctx.shadowOffsetY=pc===selected?9:4;
+    ctx.beginPath(); ctx.moveTo(P[0].x,P[0].y);
+    for(let i=1;i<P.length;i++) ctx.lineTo(P[i].x,P[i].y);
+    ctx.closePath(); ctx.fillStyle=pc.color||COLORS[0]; ctx.fill(); ctx.restore();
+    ctx.save(); ctx.translate(pc.off.x,pc.off.y); ctx.beginPath();
+    ctx.moveTo(P[0].x,P[0].y); for(let i=1;i<P.length;i++) ctx.lineTo(P[i].x,P[i].y); ctx.closePath(); ctx.clip();
+    ctx.strokeStyle='rgba(180,158,124,.25)'; ctx.lineWidth=1;
+    for(let x=-H;x<W+H;x+=11){ ctx.beginPath(); ctx.moveTo(x,0); ctx.lineTo(x+H,H); ctx.stroke(); }
+    ctx.restore();
+    ctx.save(); ctx.translate(pc.off.x,pc.off.y); ctx.beginPath();
+    ctx.moveTo(P[0].x,P[0].y); for(let i=1;i<P.length;i++) ctx.lineTo(P[i].x,P[i].y); ctx.closePath();
+    ctx.strokeStyle=pc===selected?'#d93f7c':'#c2ac8b'; ctx.lineWidth=pc===selected?3:1.6;
+    if(pc===selected) ctx.setLineDash([6,4]);
+    ctx.stroke(); ctx.restore();
+    const c=centroid(P),tx=c.x+pc.off.x,ty=c.y+pc.off.y;
+    ctx.textAlign='center'; ctx.textBaseline='middle';
+    ctx.fillStyle=pc===selected?'#a52f5e':'#6a5a44'; ctx.font='600 12px sans-serif';
+    ctx.fillText(pc.label||('块 '+pc.n),tx,ty-(pc.label?8:0));
+    if(pc.label){ ctx.font='11px sans-serif'; ctx.fillStyle='rgba(90,75,55,.75)'; ctx.fillText('#'+pc.n,tx,ty+9); }
+  }
+  if(cutLine){
+    ctx.save(); ctx.setLineDash([9,6]); ctx.strokeStyle='#d0453c'; ctx.lineWidth=3;
+    ctx.beginPath(); ctx.moveTo(cutLine.a.x,cutLine.a.y); ctx.lineTo(cutLine.b.x,cutLine.b.y); ctx.stroke();
+    ctx.setLineDash([]);
+    for(const p of [cutLine.a,cutLine.b]){
+      ctx.beginPath(); ctx.arc(p.x,p.y,7,0,Math.PI*2); ctx.fillStyle='#fff'; ctx.fill();
+      ctx.strokeStyle='#d0453c'; ctx.lineWidth=2.4; ctx.stroke();
+    }
+    const dx=cutLine.b.x-cutLine.a.x,dy=cutLine.b.y-cutLine.a.y;
+    if(Math.hypot(dx,dy)>1){
+      const k=1200/Math.hypot(dx,dy);
+      ctx.globalAlpha=.18; ctx.setLineDash([4,8]); ctx.strokeStyle='#d0453c'; ctx.lineWidth=2;
+      ctx.beginPath(); ctx.moveTo(cutLine.a.x-dx*k,cutLine.a.y-dy*k); ctx.lineTo(cutLine.b.x+dx*k,cutLine.b.y+dy*k); ctx.stroke();
+    }
+    ctx.restore();
+  }
+}
+function tip(t){ const e=document.getElementById('tipbar'); e.textContent=t; e.classList.add('on');
+  clearTimeout(tip._t); tip._t=setTimeout(()=>e.classList.remove('on'),1900); }
+function toast(em,t,d){
+  document.getElementById('tem').textContent=em; document.getElementById('ttt').textContent=t;
+  document.getElementById('tds').innerHTML=d; document.getElementById('toast').classList.add('on');
+}
+document.getElementById('tok').onclick=()=>document.getElementById('toast').classList.remove('on');
+function clickSound(){
+  try{ const AC=window.AudioContext||window.webkitAudioContext; if(!AC) return;
+    clickSound.c=clickSound.c||new AC(); const c=clickSound.c,o=c.createOscillator(),g=c.createGain();
+    o.type='triangle'; o.frequency.setValueAtTime(900,c.currentTime);
+    o.frequency.exponentialRampToValueAtTime(220,c.currentTime+.07);
+    g.gain.setValueAtTime(.08,c.currentTime); g.gain.exponentialRampToValueAtTime(.001,c.currentTime+.09);
+    o.connect(g); g.connect(c.destination); o.start(); o.stop(c.currentTime+.1);
+  }catch(e){}
+}
+function paintPanel(){
+  const el=document.getElementById('panel'), lg=document.getElementById('legend');
+  if(!selected){ el.classList.remove('on'); if(lg) lg.style.display=''; return; }
+  document.getElementById('hint').textContent='块 '+selected.n+(selected.label?' · '+selected.label:'');
+  /* ⭐ 面板躲到选中块的反侧：别把正在标记的那一块盖住；图例先让位 */
+  const c=centroid(selected.poly), cx=c.x+selected.off.x;
+  if(cx > W/2){ el.style.left='12px'; el.style.right='auto'; }
+  else { el.style.right='12px'; el.style.left='auto'; }
+  if(lg) lg.style.display='none';
+  el.classList.add('on');
+  document.getElementById('pnName').textContent='块 '+selected.n;
+  document.getElementById('pnLabel').value=selected.label||'';
+  const sw=document.getElementById('swatches');
+  sw.innerHTML=COLORS.map((c,i)=>'<button data-c="'+i+'" style="background:'+c+'" class="'+((selected.color||COLORS[0])===c?'on':'')+'" aria-label="颜色'+(i+1)+'"></button>').join('');
+  sw.onclick=e=>{ const b=e.target.closest('button'); if(!b||!selected) return;
+    snapshot(); selected.color=COLORS[+b.dataset.c]; save(); paintPanel(); draw();
+    document.getElementById('hint').textContent='块 '+selected.n+(selected.label?' · '+selected.label:''); };
+}
+function paintList(){
+  const d=document.getElementById('dlist');
+  d.innerHTML=pieces.map(pc=>'<div class="row" data-id="'+pc.id+'">'+
+    '<span class="dot" style="background:'+(pc.color||COLORS[0])+'"></span>'+
+    '<span>块 '+pc.n+(pc.label?' · '+pc.label:'')+'</span>'+
+    '<span class="ar">'+Math.round(area(pc.poly))+' px²</span></div>').join('');
+  d.onclick=e=>{ const r=e.target.closest('.row'); if(!r) return;
+    selected=pieces.find(x=>x.id===+r.dataset.id)||null; paintPanel(); draw(); };
+}
+function localXY(e){ const r=cv.getBoundingClientRect(); return {x:e.clientX-r.left,y:e.clientY-r.top}; }
+cv.addEventListener('pointerdown',e=>{
+  const p=localXY(e); cv.setPointerCapture(e.pointerId);
+  if(mode==='cut'){ cutLine={a:p,b:{x:p.x,y:p.y},piece:hitPiece(p)}; drag={kind:'cut'}; return; }
+  const pc=hitPiece(p); selected=pc||null; paintPanel();
+  if(pc){ drag={kind:'move',id:pc.id,from:{x:pc.off.x,y:pc.off.y},p0:p,moved:false}; snapshot(); }
+  else drag=null;
+  draw();
+});
+cv.addEventListener('pointermove',e=>{
+  if(!drag) return; const p=localXY(e);
+  if(drag.kind==='cut'){ cutLine.b=p; draw(); return; }
+  const pc=pieces.find(x=>x.id===drag.id); if(!pc) return;
+  pc.off.x=drag.from.x+(p.x-drag.p0.x); pc.off.y=drag.from.y+(p.y-drag.p0.y);
+  if(dist(p,drag.p0)>3) drag.moved=true;
+  draw();
+});
+function endPointer(e){
+  if(drag&&drag.kind==='cut'){
+    const a=cutLine.a,b=cutLine.b;
+    if(dist(a,b)>=28){
+      const pc=cutLine.piece;
+      if(!pc){ tip('这一刀要从纸块上起笔'); }
+      else{
+        const la={x:a.x-pc.off.x,y:a.y-pc.off.y},lb={x:b.x-pc.off.x,y:b.y-pc.off.y};
+        const r=splitPoly(pc.poly,la,lb);
+        if(r.A.length>=3&&r.B.length>=3&&area(r.A)>180&&area(r.B)>180){
+          snapshot();
+          const A={id:nextId++,n:pc.n,poly:r.A,off:{x:pc.off.x,y:pc.off.y},label:pc.label,color:pc.color};
+          const B={id:nextId++,n:nextId-1,poly:r.B,off:{x:pc.off.x,y:pc.off.y},label:'',color:pc.color};
+          A.off.x-=3; A.off.y-=2; B.off.x+=3; B.off.y+=2;
+          pieces=pieces.filter(x=>x!==pc).concat([A,B]);
+          pieces.forEach((x,i)=>{ x.n=i+1; });   /* ⭐ 重编号：切完显示块 1/2/3，不跳号 */
+          selected=null; clickSound(); save(); paintPanel(); paintList();
+          tip('✓ 切成 '+pieces.length+' 块了 · 换「摆放」或「标记」试试');
+        } else tip('这一刀没穿过整块 · 换个方向再画');
+      }
+    } else tip('拖长一点（沿着想剪的方向）');
+    cutLine=null;
+  }
+  if(drag&&drag.kind==='move'){
+    if(!drag.moved) history.pop(); else { save(); paintList(); }
+  }
+  drag=null; draw();
+  try{ cv.releasePointerCapture(e.pointerId); }catch(_){}
+}
+cv.addEventListener('pointerup',endPointer);
+cv.addEventListener('pointercancel',endPointer);
+document.querySelectorAll('.tool').forEach(b=>{
+  b.onclick=()=>{
+    mode=b.dataset.m;
+    document.querySelectorAll('.tool').forEach(x=>x.classList.toggle('on',x===b));
+    document.getElementById('hint').textContent=
+      mode==='cut'?'从哪块起笔，就切哪块':mode==='move'?'选中块，拖到任意位置':'点块，写名字 / 换颜色';
+    draw();
+  };
+});
+document.getElementById('undo').onclick=undo;
+document.getElementById('reset').onclick=()=>{ snapshot(); resetPaper(); tip('换了一张新方纸'); };
+document.getElementById('listBtn').onclick=()=>{ document.getElementById('drawer').classList.toggle('on'); paintList(); };
+document.getElementById('pnX').onclick=()=>{ selected=null; paintPanel(); draw(); };
+document.getElementById('pnLabel').addEventListener('input',e=>{
+  if(!selected) return; selected.label=e.target.value.slice(0,12); save(); paintList(); draw();
+  document.getElementById('hint').textContent='块 '+selected.n+(selected.label?' · '+selected.label:'');
+});
+document.getElementById('pnHome').onclick=()=>{
+  if(!selected) return; snapshot(); selected.off={x:0,y:0}; save(); draw(); tip('放回原位了');
+};
+window.__CUT={
+  pieces:()=>pieces.map(p=>({id:p.id,n:p.n,v:p.poly.length,off:{...p.off},label:p.label,color:p.color})),
+  mode:()=>mode, selected:()=>selected?selected.id:null,
+  rect:()=>({...sheetBox}), reset:()=>resetPaper()
+};
+window.addEventListener('resize',resize);
+resize();
+if(!load()) resetPaper(); else { paintPanel(); paintList(); draw(); }
+</script>
+</body>
+</html>

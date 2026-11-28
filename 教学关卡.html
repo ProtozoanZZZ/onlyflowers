@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#fff8fb">
+<title>教学关卡 · 只和花</title>
+<style>
+:root{
+  /* 全站统一：奶油底 + 玫瑰粉主色 + 薄荷点缀
+     ⚠️ 文字用的 --rose 不能太浅（#ff6f9c 在白底只有 2.9:1，12px 小字看不清）⇒ 用 #d93f7c */
+  --bg:#fff8fb; --card:#fff; --ink:#43343f; --ink2:#7a6874; --ink3:#8f7986;
+  --line:#ffe3ef; --rose:#d93f7c; --rose-l:#f04e85; --leaf:#2f8f72;
+  --gold:#b8791b; --purple:#8a6bd0; --r:22px;
+  --grad:linear-gradient(135deg,#f04e85 0%,#d93f7c 100%);
+  --sh:0 2px 10px rgba(199,120,160,.08), 0 12px 28px rgba(199,120,160,.10);
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{
+  background:
+    radial-gradient(900px 420px at 18% -120px, #ffe3ef 0%, rgba(255,227,239,0) 60%),
+    radial-gradient(760px 380px at 88% -60px, #e6f8f0 0%, rgba(230,248,240,0) 62%),
+    linear-gradient(180deg,#fff8fb 0%,#fdf3f8 55%,#f7f1fb 100%);
+  background-attachment:fixed; color:var(--ink); min-height:100vh;
+  font:15px/1.55 -apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+  -webkit-tap-highlight-color:transparent;
+}
+.wrap{max-width:520px; margin:0 auto; padding:14px 14px calc(28px + env(safe-area-inset-bottom))}
+.top{display:flex; align-items:center; gap:12px; padding:6px 2px 14px}
+.top img{width:52px; height:70px; object-fit:contain; filter:drop-shadow(0 6px 12px rgba(199,120,160,.18))}
+.top .tx{flex:1; min-width:0}
+.top h1{margin:0; font-size:19px; letter-spacing:.5px}
+.top h1 em{font-style:normal; color:var(--rose)}
+.top p{margin:3px 0 0; font-size:12.5px; color:var(--ink3)}
+.bar{height:7px; border-radius:99px; background:#f6e6ef; overflow:hidden; margin-top:7px}
+.bar i{display:block; height:100%; width:0; border-radius:99px; background:var(--grad); transition:width .5s}
+.sum{margin:0 0 14px; font-size:12.5px; color:var(--ink3); display:flex; justify-content:space-between}
+
+.ch{background:var(--card); border-radius:var(--r); box-shadow:var(--sh); padding:14px 14px 6px; margin-bottom:14px}
+.chh{display:flex; align-items:center; gap:9px; margin-bottom:2px}
+.chh .ic{width:30px; height:30px; border-radius:11px; display:grid; place-items:center; font-size:16px;
+  background:#fff0f6; border:1px solid var(--line)}
+.chh b{font-size:15px}
+.chh .tag{margin-left:auto; font-size:11.5px; color:var(--ink3); background:#fff7fb; border:1px solid var(--line);
+  border-radius:99px; padding:2px 9px}
+.chd{margin:2px 0 10px 39px; font-size:12px; color:var(--ink3)}
+.ch.lock{opacity:.72}
+
+.lv{display:flex; align-items:center; gap:10px; padding:10px 2px; border-top:1px dashed #ffeaf3}
+.lv:first-of-type{border-top:0}
+.dot{width:22px; height:22px; border-radius:50%; flex:none; display:grid; place-items:center; font-size:12px;
+  background:#fff3f8; color:var(--ink3); border:1px solid var(--line)}
+.lv.done .dot{background:#e8f8f1; color:#2c8567; border-color:#cdeee1}
+.lv.now .dot{background:var(--grad); color:#fff; border-color:transparent}
+.lv .nm{flex:1; min-width:0; font-size:14px}
+.lv .nm small{display:block; font-size:11.5px; color:var(--ink3); margin-top:2px}
+/* ⚠️ 主操作 ≥42px：36px 在手机上"点三次中一次"（全站体检也会报） */
+.lv .go{flex:none; font-size:13px; color:#fff; background:var(--grad); border:0; border-radius:99px;
+  padding:0 15px; min-height:42px; min-width:74px; justify-content:center;
+  text-decoration:none; display:inline-flex; align-items:center}
+.lv.done .go{background:#f4fbf8; color:#2c8567; border:1px solid #cdeee1}
+.lv.lock .nm{color:var(--ink3)}
+.lv .pv{flex:none; font-size:12px; color:var(--ink3); font-variant-numeric:tabular-nums}
+.foot{margin-top:6px; text-align:center; font-size:12px; color:var(--ink3)}
+.foot a{color:var(--rose); text-decoration:none}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <img id="face" src="chars/c2-rose.webp" alt="">
+    <div class="tx">
+      <h1>教学<em>关卡</em></h1>
+      <p id="who">花艺学徒 · 今天也来练两关</p>
+      <div class="bar"><i id="allBar"></i></div>
+    </div>
+  </div>
+  <div class="sum"><span id="sumL">已完成 0 / 15 关</span><span id="sumR"></span></div>
+
+  <div id="list"></div>
+
+  <div class="foot">
+    成绩全部来自你真实的练习记录 · <a href="学习档案.html">看学习档案 →</a>
+  </div>
+</div>
+
+<script>
+/* ══════════════════════════════════════════════════════════
+   🎓 教学关卡
+   ------------------------------------------------------------
+   ⭐ 为什么要有：20 个页面 + 21 个游戏，新人不知道该按什么顺序学。
+      关卡把"该练什么"排成一条线，练完一章再进下一章。
+
+   ⚠️⚠️ 进度**不单独存**：每关都是"查已有数据够不够"（项目原则：能算的就不存）。
+      存的通关标记一旦和真实成绩脱节（换手机/清缓存/成绩被重置），
+      就会出现"显示通关了、其实什么都不会"。
+   ⚠️ 关卡数值要**够笨**：新人也知道怎么达成，不要"综合评分"这种看不见的东西。
+   ══════════════════════════════════════════════════════════ */
+const K = {
+  me: 'onlyflowers.me.v1',
+  learn: 'onlyflowers.learn.v1',
+  best: 'onlyflowers.minigame.v1',
+  dq: 'onlyflowers.dailyquiz.v1'
+};
+function read(k){ try{ return JSON.parse(localStorage.getItem(k) || 'null') || null; }catch(e){ return null; } }
+function learnedN(){
+  const s = read(K.learn) || {};
+  const items = s.items || {};
+  return Object.keys(items).filter(function(n){ return (items[n] || {}).st > 0; }).length;
+}
+function okN(){
+  const s = read(K.learn) || {};
+  const items = s.items || {};
+  return Object.keys(items).reduce(function(a, n){ return a + ((items[n] || {}).ok || 0); }, 0);
+}
+function bestOf(g){
+  const b = read(K.best) || {};
+  return b[g] || 0;
+}
+function playedN(){
+  const b = read(K.best) || {};
+  return Object.keys(b).length;
+}
+function streakN(){
+  const d = read(K.dq) || {};
+  return d.streak || 0;
+}
+
+/* 关卡表：kind 决定怎么算进度 */
+const CH = [
+  { id:'ch1', ico:'🌷', nm:'第一章 · 认花', ds:'先把店里在卖的花认出来', lv:[
+    { nm:'认下 10 款花', tip:'识花训练里认过的都算', kind:'learned', goal:10, href:'识花训练.html?go=1' },
+    { nm:'认名字拿到 60 分', tip:'看图选名字，60 秒', kind:'best', g:'name', goal:60, href:'小游戏.html?g=name' },
+    { nm:'分门别类拿到 50 分', tip:'鲜花 / 绿植 / 资材 / 套餐', kind:'best', g:'kind', goal:50, href:'小游戏.html?g=kind' }
+  ]},
+  { id:'ch2', ico:'💰', nm:'第二章 · 报价', ds:'顾客问价，报得准、报得对', lv:[
+    { nm:'猜售价拿到 60 分', tip:'60 秒看图猜价', kind:'best', g:'price', goal:60, href:'小游戏.html?g=price' },
+    { nm:'毛利计算拿到 60 分', tip:'进价 / 售价 / 赚几成', kind:'best', g:'margin', goal:60, href:'小游戏.html?g=margin' },
+    { nm:'精准估价拿到 60 分', tip:'自己填一个数，越准越高', kind:'best', g:'slide', goal:60, href:'小游戏.html?g=slide' }
+  ]},
+  { id:'ch3', ico:'💧', nm:'第三章 · 养护', ds:'花蔫了、弯头了，先做什么', lv:[
+    { nm:'温区速判拿到 50 分', tip:'这种花该放几度', kind:'best', g:'temp', goal:50, href:'小游戏.html?g=temp' },
+    { nm:'急救判断拿到 60 分', tip:'一局 3 题：2 道急救 + 1 道误区', kind:'best', g:'aid', goal:60, href:'小游戏.html?g=aid' },
+    { nm:'养花值班拿到 50 分', tip:'60 秒把四盆花救下来', kind:'best', g:'care', goal:50, href:'小游戏.html?g=care' }
+  ]},
+  { id:'ch4', ico:'💐', nm:'第四章 · 配花与打包', ds:'一束花是怎么配出来的', lv:[
+    { nm:'套餐三问拿到 60 分', tip:'有什么花 · 用几枝 · 卖多少', kind:'best', g:'combo', goal:60, href:'小游戏.html?g=combo' },
+    { nm:'读文案猜花拿到 60 分', tip:'给一句文案，猜是哪束', kind:'best', g:'copy', goal:60, href:'小游戏.html?g=copy' },
+    { nm:'跟同事开一局派对', tip:'2–6 个人一台手机轮流玩', kind:'best', g:'party', goal:1, href:'小游戏.html?g=party' }
+  ]},
+  { id:'ch5', ico:'🎓', nm:'第五章 · 出师', ds:'能独立顶一天班', lv:[
+    { nm:'今日一题连对 3 天', tip:'每天一题，别断', kind:'streak', goal:3, href:'index.html' },
+    { nm:'玩过 8 款小游戏', tip:'熟能生巧，换着练', kind:'played', goal:8, href:'小游戏.html' },
+    { nm:'复习答对累计 10 次', tip:'认过会回来考你，答对就 +1', kind:'ok', goal:10, href:'识花训练.html?go=1' }
+  ]}
+];
+
+const READER = {
+  learned: learnedN, streak: streakN, played: playedN, ok: okN,
+  best: function(l){ return bestOf(l.g); }
+};
+function curOf(l){
+  const v = READER[l.kind](l);
+  return Math.min(v, l.goal);
+}
+function doneOf(l){ return curOf(l) >= l.goal; }
+
+/* 章节解锁：第一章永远开；后面要求上一章**至少做完 2 关**（不是全做完，别卡死） */
+function chDone(ch){ return ch.lv.filter(doneOf).length; }
+/* ⚠️ 除了"上一章做完 2 关"，**自己已经有完成项也算解锁** ——
+   否则会出现"章节打着🔒、里面却有一关已经✓"（第五章的复习类关卡很容易先达成）。 */
+function unlocked(i){
+  if(i === 0) return true;
+  if(chDone(CH[i]) >= 1) return true;
+  return chDone(CH[i-1]) >= 2;
+}
+
+function esc(s){ return String(s).replace(/[&<>"]/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
+
+function render(){
+  const me = read(K.me) || {};
+  const face = document.getElementById('face');
+  if(face && me.c) face.src = 'chars/' + me.c + '.webp';
+
+  let total = 0, doneAll = 0;
+  CH.forEach(function(c){ c.lv.forEach(function(l){ total++; if(doneOf(l)) doneAll++; }); });
+
+  let h = '';
+  CH.forEach(function(c, i){
+    const open = unlocked(i);
+    const d = chDone(c);
+    h += '<div class="ch' + (open ? '' : ' lock') + '">'
+      + '<div class="chh"><span class="ic">' + c.ico + '</span><b>' + esc(c.nm) + '</b>'
+      + '<span class="tag">' + d + '/3</span></div>'
+      + '<div class="chd">' + esc(c.ds) + (open ? '' : ' · 上一章完成 2 关解锁') + '</div>';
+    c.lv.forEach(function(l){
+      const cur = curOf(l), ok = cur >= l.goal;
+      const cls = ok ? 'done' : (open ? 'now' : 'lock');
+      h += '<div class="lv ' + cls + '">'
+        + '<span class="dot">' + (ok ? '✓' : (open ? '●' : '🔒')) + '</span>'
+        + '<span class="nm">' + esc(l.nm) + '<small>' + esc(l.tip) + '</small></span>'
+        + (ok
+            ? '<a class="go" href="' + esc(l.href) + '">再玩一次</a>'
+            : (open
+                ? '<span class="pv">' + cur + '/' + l.goal + '</span><a class="go" href="' + esc(l.href) + '">去挑战</a>'
+                : '<span class="pv">' + cur + '/' + l.goal + '</span>'))
+        + '</div>';
+    });
+    h += '</div>';
+  });
+  document.getElementById('list').innerHTML = h;
+
+  document.getElementById('sumL').textContent = '已完成 ' + doneAll + ' / ' + total + ' 关';
+  document.getElementById('allBar').style.width = Math.round(100 * doneAll / total) + '%';
+
+  /* 头衔跟首页同一套门槛（20×L×(L−1)） */
+  let exp = 0;
+  const s = read(K.learn) || {}; const items = s.items || {};
+  Object.keys(items).forEach(function(n){
+    const it = items[n] || {};
+    if((it.st || 0) > 0) exp += 10;
+    exp += (it.ok || 0) * 2;
+  });
+  exp += streakN() * 15;
+  let lv = 1; while(exp >= 20 * (lv + 1) * lv && lv < 99) lv++;
+  const TITLES = [[1,'见习店员'],[3,'花艺学徒'],[6,'熟手店员'],[10,'花艺师'],[15,'首席花艺师']];
+  let title = TITLES[0][1];
+  TITLES.forEach(function(t){ if(lv >= t[0]) title = t[1]; });
+  document.getElementById('who').textContent = 'Lv.' + lv + ' ' + title
+    + (doneAll === total ? ' · 全部通关，厉害' : ' · 今天也来练两关');
+  document.getElementById('sumR').textContent = doneAll === total ? '已通关' : '按顺序练最省力';
+}
+
+render();
+</script>
+<style>
+/* ⭐ 统一底部导航（_nav-build.py 注入） */
+.bnav{position:fixed; left:0; right:0; bottom:0; z-index:70; display:flex;
+  background:rgba(255,255,255,.96); backdrop-filter:blur(6px);
+  border-top:1px solid var(--line,#eee); padding-bottom:env(safe-area-inset-bottom)}
+.bnav a{flex:1; display:flex; flex-direction:column; align-items:center; gap:1px;
+  padding:7px 0 5px; text-decoration:none; color:var(--ink3,#999); font-size:10.5px; min-height:44px}
+.bnav a .bi{font-size:17px; line-height:1}
+.bnav a.on{color:var(--rose,#d66073); font-weight:600}
+body.hasbnav{padding-bottom:calc(62px + env(safe-area-inset-bottom))}
+</style><nav class="bnav"><a class="bn" href="index.html"><span class="bi">🏠</span>首页</a><a class="bn" href="识花训练.html"><span class="bi">🌷</span>认花</a><a class="bn" href="index.html#qk"><span class="bi">🔎</span>查价</a><a class="bn" href="在售图鉴.html"><span class="bi">🛒</span>图鉴</a><a class="bn" href="小游戏.html"><span class="bi">🎮</span>游戏</a></nav>
+<script>(function(){document.body.classList.add("hasbnav");var gh=document.getElementById("goHome");if(gh)gh.remove();var b=document.querySelector(".bnav a[href='教学关卡.html']");if(b)b.classList.add("on");})();</script></body>
+</html>

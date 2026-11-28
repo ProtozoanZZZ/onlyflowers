@@ -1,0 +1,1054 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="只和花">
+<meta name="mobile-web-app-capable" content="yes">
+<title>花店漫游 · 只和花</title>
+<style>
+:root{ --ink:#3b332b; --ink2:#7a6e5f; --card:#fffdf9; --line:#e6dacb; --rose:#d93f7c; }
+*{box-sizing:border-box; -webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0;height:100%;overflow:hidden;background:#f3e8d8;color:var(--ink);
+  font:400 14px/1.5 -apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+  -webkit-font-smoothing:antialiased; user-select:none}
+#wrap{position:fixed;inset:0;display:flex;flex-direction:column}
+#top{flex:none;display:flex;align-items:center;gap:10px;padding:10px 14px;
+  padding-top:calc(10px + env(safe-area-inset-top));background:rgba(255,253,249,.92);
+  backdrop-filter:blur(10px);border-bottom:1px solid var(--line);z-index:5}
+#top .t{font-size:15px;font-weight:600} #top .t em{font-style:normal;color:var(--rose)}
+#top .h{font-size:11.5px;color:#a89a88;margin-left:auto}
+#top .h.done{color:var(--rose); font-weight:600}
+#top .h{cursor:pointer}
+#top .h::after{content:' ›'; opacity:.5}
+#top a{font-size:12px;color:var(--ink2);text-decoration:none;padding:11px 12px;
+  border:1px solid var(--line);border-radius:9px;background:var(--card)}
+#stage{flex:1;position:relative;overflow:hidden;background:#d9c8ae}
+#cv{display:block;width:100%;height:100%}
+#hint{position:absolute;left:50%;bottom:calc(104px + env(safe-area-inset-bottom));
+  transform:translateX(-50%);display:none;align-items:center;gap:8px;
+  background:rgba(59,51,43,.93);color:#fff;padding:9px 15px;border-radius:999px;
+  font-size:13.5px;box-shadow:0 6px 20px rgba(40,30,20,.3);white-space:nowrap;z-index:4}
+#hint b{color:#ffd9e6}
+#hint .k{display:inline-grid;place-items:center;min-width:24px;height:22px;border-radius:6px;
+  background:rgba(255,255,255,.22);font-size:11.5px;font-weight:600;padding:0 6px}
+#stick{position:absolute;left:16px;bottom:calc(16px + env(safe-area-inset-bottom));
+  width:120px;height:120px;border-radius:50%;display:none;
+  background:rgba(255,253,249,.5);border:2px solid rgba(255,255,255,.85);
+  box-shadow:0 4px 16px rgba(60,45,30,.16);z-index:3;touch-action:none}
+#knob{position:absolute;left:50%;top:50%;width:50px;height:50px;margin:-25px 0 0 -25px;
+  border-radius:50%;background:rgba(194,24,91,.7);box-shadow:0 3px 10px rgba(120,20,60,.35)}
+@media (hover:none),(pointer:coarse){ #stick{display:block} }
+#tip{position:absolute;right:14px;bottom:calc(20px + env(safe-area-inset-bottom));
+  font-size:11px;color:#fff;opacity:.5;z-index:3;pointer-events:none}
+#vlist{position:absolute; inset:0; display:none; place-items:center; z-index:11;
+  background:rgba(48,40,32,.45); backdrop-filter:blur(3px); padding:22px}
+#vlist.on{display:grid}
+.vlbox{width:100%; max-width:340px; max-height:76vh; display:flex; flex-direction:column;
+  background:var(--card); border-radius:20px; padding:18px 18px 14px;
+  box-shadow:0 18px 50px rgba(40,30,20,.32); border:1px solid var(--line)}
+.vlhd{font-size:14px; font-weight:600; margin-bottom:10px}
+.vlhd span{font-weight:400; font-size:12px; color:var(--ink3); margin-left:6px}
+.vlrows{overflow-y:auto; -webkit-overflow-scrolling:touch; margin:0 -4px 10px; padding:0 4px}
+.vlrow{display:flex; align-items:center; gap:9px; padding:9px 0; border-top:1px solid #f4ece1}
+.vlrow:first-child{border-top:0}
+.vlrow i{font-style:normal; font-size:13px; width:16px; flex:none; text-align:center}
+.vlrow.done i{color:var(--leaf)}
+.vlrow.todo i{color:#cbbba6}
+.vlrow b{font-size:13px; font-weight:500; flex:none}
+.vlrow.done b{color:var(--ink3)}
+.vlrow span{font-size:11px; color:var(--ink3); margin-left:auto; text-align:right;
+  white-space:nowrap; overflow:hidden; text-overflow:ellipsis; max-width:52%}
+.vlclose{width:100%; padding:12px; border-radius:12px; border:1px solid var(--line);
+  background:var(--card); color:var(--ink); font:inherit; font-weight:600; cursor:pointer}
+#panel{position:absolute;inset:0;display:none;place-items:center;z-index:10;
+  background:rgba(48,40,32,.45);backdrop-filter:blur(3px);padding:22px}
+#panel.on{display:grid}
+/* 店内小挑战 */
+#quiz{position:absolute;inset:0;display:none;place-items:center;z-index:9;
+  background:rgba(48,40,32,.5);backdrop-filter:blur(4px);padding:20px}
+#quiz.on{display:grid}
+.qbox{width:min(340px,92vw);background:var(--card);border-radius:20px;padding:16px;
+  box-shadow:0 18px 50px rgba(40,30,20,.32);border:1px solid var(--line);
+  animation:pop .2s cubic-bezier(.2,.9,.3,1.2)}
+.qhd{display:flex;justify-content:space-between;font-size:12px;color:var(--ink3);margin-bottom:9px}
+.qpic{aspect-ratio:1/1;background:#f4efe7;border-radius:13px;overflow:hidden;margin-bottom:11px}
+.qpic img{width:100%;height:100%;object-fit:cover;display:block}
+.qname{display:none; margin-bottom:11px; padding:20px 12px; border-radius:13px;
+  background:linear-gradient(140deg,#f7f0e7,#eee4d6); text-align:center; border:1px solid var(--line)}
+.qname.on{display:block}
+.qname b{display:block; font-size:23px; letter-spacing:2px; color:var(--ink)}
+.qname span{display:block; font-size:11.5px; color:#a89a88; margin-top:7px}
+.qq{font-size:14.5px;font-weight:600;margin-bottom:9px;text-align:center}
+.qopts{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+.qopts button{padding:12px 6px;border-radius:11px;border:1px solid var(--line);background:#fff;
+  font:inherit;font-size:12.5px;line-height:1.3;cursor:pointer;color:var(--ink);
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.qopts button.ok{background:#eef7f0;border-color:var(--leaf);color:var(--leaf);font-weight:600}
+.qopts button.no{background:#fdeeee;border-color:#d0453c;color:#a33b34}
+.qopts button:disabled{cursor:default}
+.qtip{font-size:12px;color:var(--ink3);text-align:center;min-height:18px;margin-top:9px}
+.qalt{display:none; text-align:center; margin-top:9px}
+.qalt.on{display:block}
+.qalt button{background:none; border:1px solid var(--line); border-radius:999px;
+  padding:7px 13px; font:inherit; font-size:12px; color:var(--ink2); cursor:pointer}
+.qgo{display:none; text-align:center; margin-top:9px}
+.qgo.on{display:block}
+.qgo a{font-size:12px; color:#a89a88; text-decoration:none; border-bottom:1px dotted var(--line); padding-bottom:2px}
+.qclose{width:100%;margin-top:11px;padding:11px;border-radius:11px;border:1px solid var(--line);
+  background:#faf6f0;color:var(--ink2);font:inherit;font-size:12.5px;cursor:pointer}
+.pbox{width:min(350px,92vw);background:var(--card);border-radius:20px;padding:19px 19px 15px;
+  box-shadow:0 18px 50px rgba(40,30,20,.32);border:1px solid var(--line);
+  animation:pop .2s cubic-bezier(.2,.9,.3,1.2)}
+@keyframes pop{from{transform:scale(.92);opacity:0}to{transform:scale(1);opacity:1}}
+.pbox .ic{font-size:32px;line-height:1}
+.pbox h3{margin:7px 0 5px;font-size:17.5px}
+.pbox p{margin:0 0 13px;font-size:13px;color:var(--ink2);line-height:1.6}
+.pbox .btns{display:flex;gap:9px}
+.pbox button{flex:1;padding:13px;border-radius:12px;border:1px solid var(--line);
+  background:#fff;color:var(--ink);font:inherit;font-weight:600;cursor:pointer}
+.pbox button.pri{background:linear-gradient(135deg,#d2456f,#d93f7c);border-color:transparent;color:#fff}
+.pbox .meta{font-size:11.5px;color:#a89a88;margin-top:9px}
+/*__iostap__*/
+/* iOS 手感：点按不闪灰块；按钮上的连点不触发双击缩放（双指缩放仍然可用） */
+*{-webkit-tap-highlight-color:transparent}
+button,a,input,select,textarea,label,[role="button"]{touch-action:manipulation}
+</style>
+</head>
+<body>
+<div id="wrap">
+  <div id="top">
+    <div class="t">花店<em>漫游</em></div>
+    <div class="h" id="pos">—</div>
+    <a href="index.html">首页</a>
+  </div>
+  <div id="stage">
+    <canvas id="cv"></canvas>
+    <div id="hint"><span class="k" id="hk">E</span><span id="ht"></span></div>
+    <div id="stick"><div id="knob"></div></div>
+    <div id="tip">靠近就点它</div>
+    <!-- ⭐ 店内小挑战：不跳页面，就在地图上盖一层 -->
+    <div id="quiz">
+      <div class="qbox">
+        <div class="qhd"><span id="qprog">1/5</span><span id="qscore">0 分</span></div>
+        <div class="qpic" id="qpic"><img id="qimg" alt=""></div>
+        <!-- ⭐ 温区题不给图（给图就变成"认花"了）：只给花名，考的是"该放几度" -->
+        <div class="qname" id="qname"><b>—</b><span>只看名字 · 凭记忆</span></div>
+        <div class="qq">这是哪种花？</div>
+        <div class="qopts" id="qopts"></div>
+        <div class="qtip" id="qtip"></div>
+        <button class="qclose" id="qclose">不玩了，继续走</button>
+        <!-- ⚠️ 能玩的点原来**只能玩**，图鉴入口就没了（E 直接开局、走不到面板）
+             ⇒ 留一条低调的"先去看看"，别把原来的路堵死 -->
+        <div class="qalt" id="qalt"></div>
+        <div class="qgo" id="qgo"></div>
+      </div>
+    </div>
+    <!-- 逛遍清单：点顶栏「逛了 x/9」打开 -->
+    <div id="vlist">
+      <div class="vlbox">
+        <div class="vlhd" id="vlhd">—</div>
+        <div class="vlrows" id="vlrows"></div>
+        <button class="vlclose" id="vlclose">关掉，继续走</button>
+      </div>
+    </div>
+    <div id="panel">
+      <div class="pbox">
+        <div class="ic" id="pic">🌷</div>
+        <h3 id="ptt">—</h3>
+        <p id="pds">—</p>
+        <div class="btns"><button id="pgo" class="pri">进去看看</button><button id="pno">再走走</button></div>
+        <div class="meta" id="pmt"></div>
+      </div>
+    </div>
+  </div>
+</div>
+<script>
+/* ══════════════════════════════════════════════════════════════
+   花店漫游 v2 —— 2D 大地图，走进去就能学
+   ──────────────────────────────────────────────────────────────
+   用户 2026-10-18：「做地图的**第一要务是好玩，好用**。**小镇设计的太难看了**所以不喜欢。
+   2D 游戏，可以移动的大地图是非常不错的效果」
+
+   ⚠️⚠️ v1 被我自己否掉（看了截图才发现）：
+     · 地图 40×28 太大 ⇒ 视野里**大片空地板**，像空仓库
+     · 家具全堆在墙边 ⇒ 中间全空
+     · 角色只有 30px ⇒ 看不清是谁
+   ⇒ v2 四条改法：
+     ① 地图缩到 **26×20**（走两步就有东西）
+     ② **家具铺满**：花架×3 / 收银台 / 工作台 / 绿植×3 / 冷柜 / 展架 / 书架 / 窗×3 / 吊灯×3 / 黑板 / 地毯
+     ③ **角色放大 1.45 倍**（有表情、有围裙、走路摆腿）
+     ④ **墙上贴满花架** —— 花店的"像花店"主要来自这个
+
+   ⚠️ 为什么全部手绘不拼图：上一版"小镇"难看正是因为拼了网图，风格不统一
+      （写实/卡通/带水印混在一起）。这里全用 PAL 色板，改一处全图统一。
+   ══════════════════════════════════════════════════════════════ */
+
+const PAL = {
+  floorA:'#ead9bf', floorB:'#e4d1b4',
+  wall:'#f7ecd9', wallTop:'#e8d6bb', wallLine:'#d5c2a5',
+  wood:'#c0925f', woodDk:'#9a7041', woodLt:'#d8b184',
+  leaf:'#3f7d5a', leafDk:'#2d5c41', leafLt:'#63a37f',
+  rose:'#d93f7c', roseLt:'#e5678f', gold:'#dd9f3a', purple:'#8f6bb5', coral:'#d9603f',
+  cream:'#fff8ee', glass:'#cfe6ea', sun:'rgba(255,232,190,.30)',
+  shadow:'rgba(84,62,40,.15)'
+};
+const TS=32, MW=26, MH=26;
+const MAP=[]; for(let y=0;y<MH;y++) MAP.push(new Array(MW).fill(0));
+const rect=(x0,y0,x1,y1,v)=>{for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++)if(MAP[y]&&MAP[y][x]!==undefined)MAP[y][x]=v;};
+
+rect(0,0,MW-1,0,1); rect(0,MH-1,MW-1,MH-1,1); rect(0,0,0,MH-1,1); rect(MW-1,0,MW-1,MH-1,1);
+MAP[MH-1][12]=0; MAP[MH-1][13]=0;                      // 门
+rect(2,1,6,1,3); rect(9,1,14,1,3); rect(17,1,23,1,3);   // 上墙花架 ×3
+rect(1,3,1,6,9);                                        // 左墙书架
+rect(1,8,4,10,5);                                       // 工作台
+rect(24,3,24,7,4);                                      // 右墙绿植
+rect(22,9,24,10,4);
+rect(9,4,15,5,2);                                       // 收银台
+rect(8,8,17,13,8);                                      // 地毯
+rect(2,14,4,15,6);                                      // 冷柜
+rect(21,14,23,15,7);                                    // 展架
+rect(7,16,8,16,3); rect(17,16,18,16,3);                 // 地上两桶花
+
+/* ⚠️ 2026-10-18：门口那半张（y=17..24）原来是**纯地板**，人物出生点就在 y=14.6，
+   一进店往下看全是空的 —— 截图一眼就看出来"像个空仓库"。
+   ⇒ 加**入口陈列**：两排矮架 + 两盆大绿植 + 等位长凳 + 门垫。
+   碰撞值沿用现有约定（3=花架 4=绿植 5=长凳/工作台），和画面上的位置**对齐**。 */
+rect(6,21,10,21,3);  rect(15,21,19,21,3);               // 门口两侧矮架（迎宾陈列）
+rect(3,19,3,19,4);   rect(22,19,22,19,4);               // 两盆大绿植
+rect(2,23,5,23,5);                                      // 等位长凳
+
+/* ⚠️ 中间那块（地毯下半 + 门口之间）原来是**空的**，走动时视野里就是一片地板。
+   ⇒ 加一张"中岛圆台"摆当季花（可走上去，不挡路），既是视觉重心也是试花的地方。 */
+const ISLAND = { x: 12.5, y: 11.2 };
+
+const COMPOS=[["B1458 蓝海之恋",["绣球 浅紫 初恋","绣球 蓝色白边 孔雀","大刺芹","重瓣百合白色 多头 冰美人 爱莎","染色康乃馨薄荷绿","剑兰 白色","大飞燕 蓝","郁金香白色","马蹄莲切枝紫色 指挥官","蝴蝶兰切枝白色","黄金球 金槌花"]],["B1454 轻甜Mello",["喷泉草","牡丹菊芙蓉粉","黄玫瑰 月光漫步 金枝玉叶","郁金香黄色","珍珠项链 双鱼座","蕾丝花白色 白飞香 雪珠","马蹄莲切枝白色 白色艺术","白星花 圆瓣","洋桔梗 龙胆花白色","尤加利大叶"]],["20261008P 寒露瓶",["大丽花 小丽花 肉橙色 奶油桃子","火焰兰果","火焰兰","康乃馨 可可西里","魔术先生","卡布奇诺","玛格丽特菊白色 茼蒿菊","雏菊 小扣菊橙色 布鲁诺橙","芦苇草鲜切","玫瑰果 大果子","琥珀花瓶 20CM"]],["B1450 旖旎",["只和花玫瑰","彼岸花 石蒜","新娘花","康乃馨 奶油浅黄","大头洋牡丹 河内粉","康乃馨浅粉色 流光","洋桔梗 龙胆花白色","蕾丝花白色 白飞香 雪珠","绣球 浅粉色 甜蜜璀璨","洋桔梗 龙胆花香槟"]],["20260922p 秋分瓶",["大丽花 小丽花 肉橙色 奶油桃子","染色千层金 橘色","黄玫瑰 月光漫步 金枝玉叶","橙玫瑰 国王日 埃及艳后","火焰兰","火焰兰果","洋桔梗 龙胆花香槟","康乃馨橙边黄 狂欢","康乃馨 可可西里","大喷泉","秋风草芦苇花 永生干花","尤加利大叶","秋分花瓶"]],["20260902P 白露瓶",["锥形绣球 宝塔绣球 浅绿色","大飞燕 蓝","白荔枝 贝拉","康乃馨白色 白雪公主","洋桔梗 龙胆花白色","玛格丽特菊白色 茼蒿菊","小盼草 绿色","松虫草白色 珍珠劲浪","蓝星球 蓝刺头","尤加利大叶","大喷泉","白露花瓶"]],["B1441 兰铃花",["洋桔梗 龙胆花白色","松虫草蓝色 清新劲浪","进口玫瑰 蓝薰衣草 BLUE LAV","绿铃草","喷泉草","鼠尾草 紫色","蓝星花 圆瓣"]],["B1443 晴漾",["大丽花 小丽花 肉橙色 奶油桃子","紫罗兰白色","洋桔梗 龙胆花香槟","洋桔梗 龙胆花白色","康乃馨 可可西里","喷泉草","黄蝴蝶 单头玫瑰","绿铃草","尤加利圆叶 苹果叶","玛格丽特菊白色 茼蒿菊"]],["B1338 森泽",["大丽花 小丽花 肉橙色 奶油桃子","香槟玫瑰 蜜桃雪山","天鹅绒 伯利恒之星","单头菊 烟花菊绿色","洋甘菊单瓣","康乃馨 可可西里","喷泉草","绿枫叶 风箱叶绿色","凤尾蕨叶","洋桔梗 龙胆花香槟"]],["B1440-2 晴澜盛境",["进口玫瑰蓝色白心 LAUREL","乒乓球菊 全圆乒乓菊黄色","黄玫瑰 月光漫步 金枝玉叶","牡丹菊晶蓝 宝蓝天蓝","白荔枝 贝拉","金百合竹 切枝","大飞燕 蓝","雪柳叶绿色","染色康乃馨薄荷绿","绣球 海蓝","锥形绣球 宝塔绣球 浅绿色","多头康乃馨染色 蓝色"]],["20260822P 处暑",["红玫瑰 娜欧米","喷泉草","木百合","蓝星球 蓝刺头","大飞燕 蓝","绿枫叶 风箱叶绿色","荚米果","大喷泉","琥珀复古几何浮雕花瓶 花器 25CM"]],["B1439 青绿",["锥形绣球 宝塔绣球 浅绿色","牡丹菊晶蓝 宝蓝天蓝","大飞燕 蓝","进口玫瑰蓝色白心 LAUREL","蝴蝶兰切枝白色","金边春兰叶","天鹅绒 伯利恒之星","掌花绿色 米多蕊 大满贯","喷泉草","九星叶","洋桔梗 龙胆花白色"]],["B1429 粉色所有花",["绣球 粉色 初恋粉","绣球 浅粉色 甜蜜璀璨","帝王花粉色","进口玫瑰 欧若拉 AURORA BO","剑兰 白色","马蹄莲切枝粉色 丹佛","珍珠项链 双鱼座","凯瑟琳","粉荔枝","大丽花 小丽花 浅粉色 奶油泡芙","康乃馨浅粉色 流光","多头康乃馨 浅粉太子","雏菊 小扣菊粉色","鸵鸟羽毛 大号"]],["B1433-2橙黄橘绿",["金百合竹 切枝","向日葵 橘色绿心","重瓣向日葵 泰迪","大丽花 小丽花 肉橙色 奶油桃子","牡丹菊橙色","绣球 翠绿","雏菊 小扣菊黄色","绿枫叶 风箱叶绿色","洋桔梗 龙胆花波浪浅绿","单头菊 烟花菊绿色","南天竺切枝 绿色","染色千层金 橘色","喷泉草"]],["B1432-2蓝境序曲",["绣球 翠绿","绣球 海蓝","进口玫瑰蓝色白心 LAUREL","白荔枝 贝拉","洋桔梗 龙胆花农民浅紫","洋桔梗 龙胆花白色","紫罗兰白色","康乃馨白色 白雪公主","大飞燕 白","喷泉草","雪柳叶绿色","墨西哥桔叶"]],["20260806B 立秋花",["大丽花 小丽花 浅粉色 奶油泡芙","魔术先生","朱丽叶","曼塔","洋桔梗 龙胆花香槟","洋桔梗 龙胆花白色","松虫草白色 珍珠劲浪","黄金球 金槌花","玛格丽特菊白色 茼蒿菊","秋风草芦苇花 永生干花","荚米果","金鹅绒","尤加利大叶","大喷泉"]],["B1427 青岚序曲",["绣球 翠绿","绿石竹 绿毛球","康乃馨白色 白雪公主","牡丹菊果绿","洋桔梗 龙胆花波浪浅绿","绿玫瑰 小乔","康乃馨绿色 海贝","喷泉草","九星叶","绿枫叶 风箱叶绿色","商陆","地芙","秋海棠叶"]],["B1422 梦境序章",["绣球 粉色 初恋粉","重瓣百合白色 单头","商陆","乒乓球菊 全圆乒乓菊粉色","永生风车果","珍珠项链 双鱼座","凯瑟琳","洋桔梗 龙胆花白色","白星花 圆瓣","康乃馨浅粉色 流光","绿枫叶 风箱叶绿色","染色康乃馨薄荷绿"]],["B1421 娇妍",["红玫瑰 娜欧米","凯瑟琳","闺蜜","多头康乃馨 浅粉太子","星芹 红色","木百合","尤加利大叶"]],["20260714P 大暑瓶",["向日葵 橘黄黑心","洋桔梗 龙胆花农民浅紫","多头康乃馨白色 公主","小盼草 绿色","康乃馨 可可西里","商陆","洋桔梗 龙胆花白色","中国桔梗浅紫色","雏菊 小扣菊黄色","尤加利大叶","大暑花瓶"]],["20260706P 小暑瓶",["大丽花 小丽花 肉橙色 奶油桃子","黄蝴蝶 单头玫瑰","小盼草 绿色","绿枫叶 风箱叶绿色","洋桔梗 龙胆花香槟","康乃馨白色 白雪公主","康乃馨 可可西里","商陆","紫罗兰白色","剑兰 白色","小暑花瓶"]],["20260622P 夏至瓶",["凯瑟琳","洋桔梗 龙胆花波浪浅绿","康乃馨绿色 海贝","康乃馨浅粉色 流光","风铃草切花白色","雏菊 小扣菊马蒂斯","雏菊 小扣菊绿色","喷泉草","尤加利圆叶 苹果叶","大暑花瓶","福禄考 粉色"]],["20260608P 芒种瓶",["珍珠项链 双鱼座","绿石竹 绿毛球","康乃馨绿色 海贝","蓝星花 圆瓣","松虫草白色 珍珠劲浪","玛格丽特菊白色 茼蒿菊","喷泉草","薄荷切枝 清香翠绿的切叶花材","绿枫叶 风箱叶绿色","多头康乃馨 浅粉太子","小盼草 绿色","芒种蓝色花瓶"]],["B1409艾意安然",["艾草","清香木切枝","香樟果 繁星花","尤加利圆叶 苹果叶","薄荷切枝 清香翠绿的切叶花材","兔尾毛","带果尤加利叶 小米杨果"]],["B1407晴屿",["进口玫瑰蓝色白心 LAUREL","紫罗兰白色","康乃馨白色 白雪公主","多头康乃馨染色 蓝色","风铃草切花白色","贝壳草","喷泉草","绿铃草","洋桔梗 龙胆花白色"]],["B1402青柠云朵",["进口玫瑰 苹果绿 POWDER GR","洋桔梗 龙胆花白色","喷泉草","多头康乃馨 浅粉太子","白星花 圆瓣","松虫草白色 珍珠劲浪","九星叶"]],["B1047 所有玫瑰花束",["白玫瑰 白雪山 白色双鱼座白沙","九星叶","闺蜜","入梦 特蕾莎","桃玫瑰 弗洛伊德","白荔枝 贝拉","粉荔枝"]],["B1299 花娇",["喷泉草","绿铃草","单头重瓣芍药浅粉色 沙拉","蕾丝花白色 白飞香 雪珠","针毛","尤加利串叶"]],["B1391 月光来信",["进口玫瑰 蓝薰衣草 BLUE LAV","曼塔","奶油杯","紫罗兰浅紫","大飞燕 浅紫","玛格丽特菊白色 茼蒿菊","洋桔梗 龙胆花白色","康乃馨 奶油浅黄","康乃馨黄色 喜欢","圣心百合 雀梅 白色","铁线莲","松虫草蓝色 清新劲浪"]],["谷雨花束款",["珍珠项链 双鱼座","绣球 粉色 初恋粉","紫罗兰浅紫","紫罗兰粉色","小飞燕草粉色","巧克力秋英","玛格丽特菊 圆瓣粉色","洋桔梗 龙胆花白色","洋桔梗 龙胆花肉粉","喷泉草","康乃馨白色 白雪公主","风铃草切花白色","松虫草蓝色 清新劲浪","油菜花"]],["春分花束",["洛神","洋牡丹奶油黄浅黄","紫罗兰白色","雪柳 雪柳花 殊胜 丰收","小盼草 绿色","玛格丽特菊白色 茼蒿菊","喷泉草","洋桔梗 龙胆花白色","洋桔梗 龙胆花香槟","松虫草蓝色 清新劲浪","康乃馨粉色 粉佳人"]],["开门红",["红玫瑰 娜欧米","北美冬青果 红色","洋牡丹 毛茛红色","大丽花 小丽花 肉橙色 奶油桃子","金合欢 圣诞花苞","康乃馨黑红 红绸 王冠","康乃馨红色 洪福","腊梅红色","永生绣球 红色冻龄绣球","雪柳 雪柳花 殊胜 丰收","永生花 白香果 乌桕果 小白果","只和花小方盒"]],["花火",["单头重瓣芍药肉色 落日珊瑚","猪小姐 心火","曼塔","北美冬青果 红色","针垫红色","绣球 白色","洋桔梗 龙胆花白色","腊梅红色"]],["寒露瓶插花",["大丽花 小丽花 肉橙色 奶油桃子","大丽花 小丽花 浅粉色 奶油泡芙","曼塔","孔雀草白色","紫苏叶","静美花瓶 全圆波纹瓶 花器"]],["秋分",["鸡冠花红色","鸡冠花橙色","鸡冠花黄色","喷泉草","大丽花 小丽花 肉橙色 奶油桃子","绿枫叶 风箱叶绿色","香槟玫瑰 蜜桃雪山","康乃馨橙边黄 狂欢","风铃椒 铃铛椒"]],["白露瓶插 奶油桃子款",["大丽花 小丽花 肉橙色 奶油桃子","白玫瑰 白雪山 白色双鱼座白沙","铁炮百合 单头 白色","康乃馨白色 白雪公主","曼塔","洋桔梗 龙胆花白色","雏菊 小扣菊白色 瑞多斯特白","红辣椒果 苹果椒"]],["处暑花瓶",["大丽花 小丽花 肉橙色 奶油桃子","蓝星花 圆瓣","康乃馨绿色 海贝","莲蓬","喷泉草","绿枫叶 风箱叶绿色","姜荷花粉色","静美花瓶 全圆波纹瓶 花器","多头康乃馨染色 蓝色"]],["B1324L 绮斓大",["大丽花 小丽花 肉橙色 奶油桃子","奶油杯","商陆","康乃馨浅粉色 流光","康乃馨黄色 喜欢","蓝星花 圆瓣","珍珠项链 双鱼座","绣球 粉色 初恋粉","墨西哥桔叶","入梦 特蕾莎","大飞燕 蓝","洋桔梗 龙胆花波浪浅绿","贝壳草","康乃馨绿色 海贝"]],["20250625P 新夏至",["中国桔梗白色","薄荷切枝 清香翠绿的切叶花材","蕾丝花白色 白飞香 雪珠","洋桔梗 龙胆花波浪浅绿","大飞燕 浅蓝","静美花瓶 全圆波纹瓶 花器"]],["20250606P 芒种带",["向日葵 橘色绿心","风铃草切花白色","蕾丝花白色 白飞香 雪珠","尤加利串叶","康乃馨绿色 海贝","大麦鲜切枝","绿枫叶 风箱叶绿色","静美花瓶 全圆波纹瓶 花器"]],["20250521P 小满瓶",["九星叶","静美花瓶 全圆波纹瓶 花器","康乃馨白色 白雪公主","康乃馨绿色 海贝","绿石竹 绿毛球","洋桔梗 龙胆花翠绿色","喷泉草","绿铃草","小盼草 绿色","蓝星花 圆瓣"]],["立夏带花瓶",["康乃馨 可可西里","玛格丽特菊白色 茼蒿菊","九星叶","黑种草","静美花瓶 全圆波纹瓶 花器","非洲菊 卷边 空气卷奶白 瑞典","风铃草切花白色"]],["20250325P 清明带",["大头洋牡丹 樱花粉","小飞燕草浅蓝色","静美花瓶 全圆波纹瓶 花器","紫罗兰浅紫"]],["B1289 颐和园联名",["牡丹菊芙蓉粉","粉红雪山","绣球 蓝色白边 孔雀","康乃馨浅粉色 流光","奶油杯","紫罗兰黄色","乒乓球菊 全圆乒乓菊粉色","尤加利串叶","锦鲤洋牡丹粉色"]],["B1277 圣诞只和花2",["腊梅红色","红玫瑰 娜欧米","红边绿玫瑰 苹果杰克","诺贝松 进口花材","雪花松","康乃馨红色 洪福"]],["B1143 娇兰",["单头重瓣芍药深粉色","艾莎玫瑰","粉红雪山","桃玫瑰 弗洛伊德","珍珠项链 双鱼座","猪小姐 心火","紫玫瑰 气场","尤加利串叶","蓝星花 圆瓣","情人果","鲜花保鲜剂 园艺用品"]],["B1018 春彩",["单头重瓣芍药浅粉色 沙拉","蝴蝶兰切枝白色","进口玫瑰 欧若拉 AURORA BO","绣球 粉色 初恋粉","Ostrich Feather 驼鸟","绣球荚蒾 木绣球","公主花","尤加利串叶","鲜花保鲜剂 园艺用品","紫罗兰粉色","彼岸花 石蒜"]],["B1092 妈妈花瓶款",["洋桔梗 龙胆花肉粉","非洲菊 卷边 空气卷嫣粉 雅加达 亚","粉红雪山","尤加利串叶","桃玫瑰 弗洛伊德","康乃馨粉色 粉佳人","康乃馨桃色 拜特","松虫草白色 珍珠劲浪","多头康乃馨粉色 诺言"]],["B1086 鬼怪花园",["雪柳叶红色","大丽花 小丽花 肉橙色 奶油桃子","蜘蛛太阳花 拉丝非洲菊橙红","掌花黑色 尼诺","针垫红色","耐心 泰勒","橙玫瑰 国王日 埃及艳后","嘉兰 变色兰","小盼草 绿色","黄金球 金槌花"]],["B1068 晨光",["洋桔梗 龙胆花香槟","向日葵 橘黄黑心","康乃馨黄色 喜欢","雏菊 小扣菊橙色 布鲁诺橙","多头玫瑰橙色 橙色芭比","香槟玫瑰 蜜桃雪山","橙玫瑰 国王日 埃及艳后","喷泉草","红叶 红叶李 紫叶李","鲜花保鲜剂 园艺用品"]],["20250707B 小暑",["蓝星球 蓝刺头","尤加利圆叶 苹果叶","白星花 圆瓣","喷泉草","曼塔","洋桔梗 龙胆花白色","洋桔梗 龙胆花翠绿色","大飞燕 蓝","莲蓬","松虫草白色 珍珠劲浪"]],["B1005 初夏",["单头重瓣芍药浅粉色 沙拉","单头重瓣芍药深粉色","紫罗兰浅紫","康乃馨粉色 粉佳人","绿铃草","贝壳草","风铃草切花浅紫","雪柳 雪柳花 殊胜 丰收","喷泉草","洛神","鲜花保鲜剂 园艺用品"]],["B1019 斗粉",["单头重瓣芍药浅粉色 沙拉","绣球 粉色 初恋粉","单颗蝴蝶兰 盆栽","马蹄莲切枝白色 白色艺术","进口玫瑰 欧若拉 AURORA BO","紫罗兰粉色","鼠刺 白色"]],["B1060 甜蜜艾沙",["雏菊 小扣菊粉色","艾莎玫瑰","珍珠梅","尤加利圆叶 苹果叶","鲜花保鲜剂 园艺用品"]],["B1142 克里姆特之吻",["红玫瑰 娜欧米","向日葵 橘黄黑心","情人果","鼠刺 白色"]],["B1217 嫣然",["桃玫瑰 弗洛伊德","红玫瑰 娜欧米","洛神","康乃馨桃色 拜特","绣球 粉色 初恋粉","大花蕙兰切枝粉色","洋牡丹 毛茛粉色"]],["B955 晚秋",["卡布奇诺","魔术先生","大花蕙兰切枝绿色","喷泉草","洋桔梗 龙胆花波浪浅绿","雪柳叶红色"]],["B1344 辉煌",["红玫瑰 娜欧米","白荔枝 贝拉","牡丹菊芙蓉粉","新娘花","大丽花 小丽花 肉橙色 奶油桃子","大飞燕 蓝","重瓣向日葵 泰迪","向日葵 橘黄黑心","木百合","紫罗兰白色","凯拉"]],["射手座",["紫玫瑰 气场","曼塔","三公紫 蓝莓","闺蜜","牡丹菊梦幻浅紫 极光","染色康乃馨午夜蓝","单头菊 烟花菊绿色","紫罗兰浅紫","天堂鸟","掌花绿色 米多蕊 大满贯","蕾丝花白色 白飞香 雪珠","鬃毛橙红色"]],["B1030 翡丽",["珍珠梅","翠珠白色","雪柳叶绿色","香槟玫瑰 蜜桃雪山","喷泉草","绿玫瑰 小乔","水仙百合 六出花白色"]],["B1169 悦容",["只和花金色宽丝带","紫玫瑰 气场","吊米 山里红 红小米","绣球 粉紫","多头康乃馨 浅粉太子","松虫草粉色 草莓琥珀","乒乓球菊 全圆乒乓菊粉色","尤加利圆叶 苹果叶","荚米果"]],["B1358 嘉泽",["大花蕙兰切枝咖啡色 漫月","牡丹菊梦幻浅紫 极光","曼塔","郁金香 染色 蓝色","大飞燕 浅蓝","进口玫瑰蓝色白心 LAUREL"]],["B1106 梵高的白玫瑰",["洋桔梗 龙胆花白色","白荔枝 贝拉","耐心 泰勒","奶油杯","康乃馨白色 白雪公主","雏菊 小扣菊白色 瑞多斯特白","紫罗兰白色","尤加利串叶","尤加利圆叶 苹果叶","香槟玫瑰 蜜桃雪山","白玫瑰 白雪山 白色双鱼座白沙"]],["B1264 染秋花盒",["大丽花 小丽花 肉橙色 奶油桃子","卡布奇诺","康乃馨 可可西里","染色千层金 橘色","大花蕙兰切枝橙色","马蹄莲切枝橙色 布鲁内洛","朱丽叶","单颗蝴蝶兰 盆栽","洋桔梗 龙胆花香槟"]],["B1400 向阳而往",["重瓣向日葵 泰迪","绣球荚蒾 木绣球","贝壳草","紫罗兰浅紫","玛格丽特菊白色 茼蒿菊","喷泉草","香槟玫瑰 蜜桃雪山","洋桔梗 龙胆花白色","松虫草蓝色 清新劲浪","康乃馨绿色 海贝"]],["B1380 春日来信",["进口玫瑰 欧若拉 AURORA BO","绣球荚蒾 木绣球","马蹄莲切枝白色 白色艺术","绣球 粉色 初恋粉","凯瑟琳","康乃馨浅粉色 流光","洋桔梗 龙胆花白色","紫罗兰白色","白荔枝 贝拉","多头玫瑰粉色 仙子之吻","喷泉草"]],["B1291 四月天",["洋甘菊单瓣","风铃草切花白色","绣球荚蒾 木绣球","绣球 粉色 初恋粉","大飞燕 浅蓝","康乃馨黄色 喜欢","玛格丽特菊白色 茼蒿菊","单头重瓣芍药肉色 落日珊瑚"]],["B1189 清晨的拿铁",["洋桔梗 龙胆花白色","郁金香白色","卡布奇诺","曼塔","凯瑟琳","康乃馨复古色 雷格马龙","尤加利串叶","洋牡丹 毛茛白色","澳洲米花小","多头玫瑰花色 折射"]],["B1361 暄和",["洋牡丹 毛茛黄色","金合欢 圣诞花苞","彩叶墨西哥桔叶","掌花黄绿","朱顶红切枝","金百合竹 切枝","牡丹菊橙色","进口玫瑰 暮色秋 DUSK AUTU"]],["欣荣",["大花蕙兰切枝咖啡色 漫月","大丽花 小丽花 肉橙色 奶油桃子","绣球 海蓝","巧克力朱蕉","观赏小凤梨 日本小菠萝","跳舞兰 柠檬黄","墨西哥桔叶","多头玫瑰红色 红蕾丝","多头玫瑰 黄蝴蝶多头","珍珠项链 双鱼座","黄玫瑰 月光漫步 金枝玉叶"]],["B1288 双鱼座",["曼塔","绣球 粉色 初恋粉","澳洲米花小","牡丹菊青花瓷","康乃馨浅粉色 流光","洋桔梗 龙胆花白色","洋桔梗 龙胆花肉粉","单头重瓣芍药浅粉色 沙拉","剑兰 白色"]],["B1329 常玉的花",["白荔枝 贝拉","粉红雪山","紫玫瑰 气场","染色康乃馨薄荷绿","康乃馨紫帛 野马","紫罗兰浅紫","地芙","永生蓬莱松","尤加利串叶","洋桔梗 龙胆花白色"]],["霜降花束",["乒乓球菊 全圆乒乓菊橙色","红玫瑰 娜欧米","卡布奇诺","灯台树果","吊米 山里红 红小米","尤加利果","松虫草黑红 甜樱桃","红叶 红叶李 紫叶李"]],["冬至例花花束",["中国腊梅 黄金梅 中国蜡梅","洋牡丹 毛茛白色","洋牡丹 毛茛黄色","洋牡丹奶油黄浅黄","洋桔梗 龙胆花白色","腊梅白色","尤加利圆叶 苹果叶","尤加利串叶","腊梅黄色","康乃馨黄色 喜欢"]],["谷雨不带瓶",["稠李 枝","喷泉草","小飞燕草浅蓝色","大丽花 小丽花 肉橙色 奶油桃子","大飞燕 白","澳洲米花大"]],["B1296 晨光",["香槟玫瑰 蜜桃雪山","小飞燕草浅蓝色","玛格丽特菊白色 茼蒿菊","蓝星花 圆瓣","喷泉草","绿铃草","澳洲米花小","松虫草白色 珍珠劲浪","松虫草黑红 甜樱桃","大丽花 小丽花 肉橙色 奶油桃子","风铃草切花白色"]],["B1366 灼华",["红边绿玫瑰 苹果杰克","牡丹菊桃红色","朱丽叶塔","康乃馨黑红 红绸 王冠","染色洋牡丹 毛茛咖啡色","北美冬青果 红色","红玫瑰 娜欧米","剑兰 粉色","闺蜜","鬃毛橙红色","兔尾毛","染色九星叶红色"]],["B1278 紫冠蓝山",["绣球 蓝色白边 孔雀","大刺芹","曼塔","洋桔梗 龙胆花紫色","剑兰 浅紫色","大丽花 小丽花 肉橙色 奶油桃子","牡丹菊青花瓷","大飞燕 浅蓝","水仙百合 六出花紫色","牡丹菊雨墨蓝"]],["B1301 春夏",["重瓣向日葵 泰迪","艾洛尔","康乃馨绿色 海贝","大飞燕 白","喷泉草","绣球荚蒾 木绣球","九星叶","康乃馨 可可西里","跳舞兰 柠檬黄","绣球 翠绿"]],["B1159 娇妍",["红玫瑰 娜欧米","闺蜜","三公紫 蓝莓","咖喱花","尤加利串叶","凯瑟琳"]],["B1174 花园只和花",["奶油杯","凯瑟琳","朱丽叶","凯拉","多头玫瑰粉色 仙子之吻","洋甘菊单瓣","蓝星花 圆瓣","雪柳叶绿色","珍珠梅","商陆","松虫草粉色 草莓琥珀","三公紫 蓝莓"]],["B1165 私语",["洋桔梗 龙胆花香槟","多头玫瑰粉色 仙子之吻","商陆","尤加利圆叶 苹果叶","白玫瑰 白雪山 白色双鱼座白沙","猪小姐 心火","蓝星花 圆瓣","流沙 银溪","凯拉","朱丽叶"]],["B1240 织梦",["帝王花粉色","郁金香白色","大飞燕 蓝","绣球 海蓝","大刺芹","蝴蝶兰切枝白色","袋鼠爪 黄色","掌花白色 那一刻","小飞燕草浅蓝色","重瓣百合粉色 多头 伊莎贝拉","猪小姐 心火"]],["B1280 橙黄橘绿",["金百合竹 切枝","冬青果 橙黄色 海棠果","嘉兰 变色兰","进口玫瑰 欧若拉 AURORA BO","大花蕙兰切枝黄色 杨贵妃","染色千层金 橘色","金合欢 圣诞花苞","黄玫瑰 月光漫步 金枝玉叶","郁金香橙色","大丽花 小丽花 肉橙色 奶油桃子","牡丹菊橙色"]],["B1211 紫气东来",["牡丹菊梦幻浅紫 极光","马蹄莲切枝紫色 指挥官","染色康乃馨紫色","康乃馨紫帛 野马","魔术先生","紫罗兰浅紫","掌花黑色 尼诺","木百合","彼岸花 石蒜","洋牡丹 毛茛紫色","绣球 浅紫 初恋","星芹 红色","多头玫瑰浅紫 燕巢舒芙蕾"]],["B1087 明媚",["桃玫瑰 弗洛伊德","鸢尾蓝紫色","掌花紫色 普利维亚","大飞燕 蓝","蜘蛛太阳花 拉丝非洲菊桃色","绣球 紫色","绣球 粉紫","鲜花保鲜剂 园艺用品"]],["B676 法兰西女人",["紫罗兰粉色","绣球 粉色 初恋粉","大飞燕 蓝","风铃草切花粉色","粉荔枝","桃玫瑰 弗洛伊德","Bluebird 蓝鸟 石莲属多肉中","粉红雪山","龙柳枝原色","风铃草切花浅紫","雏菊 小扣菊粉色","白玫瑰 白雪山 白色双鱼座白沙"]],["同淋雪",["诺贝松 进口花材","北美冬青果 红色","红玫瑰 娜欧米","乒乓球菊 全圆乒乓菊白色","康乃馨白色 白雪公主","白荔枝 贝拉","绣球 白色","多头玫瑰红色 红蕾丝"]],["大雪花束",["白玫瑰 白雪山 白色双鱼座白沙","腊梅白色","洋桔梗 龙胆花白色","彩叶墨西哥桔叶","小盼草 绿色","尤加利果","康乃馨白色 白雪公主"]],["B1232 黄油杯只和花",["洋牡丹 毛茛粉色","洋牡丹 毛茛白色","大头洋牡丹 河内粉","绣球 粉色 初恋粉","紫罗兰白色","康乃馨粉色 粉佳人","绣线菊 手球花小","松虫草粉色 草莓琥珀","凯拉"]],["B1393 月光情书",["单头重瓣芍药浅粉色 沙拉","单头重瓣芍药白色 奶油碗","铁线莲","进口玫瑰 蓝色沙子 Sweet Sa","蓝星花 圆瓣","康乃馨浅粉色 流光","康乃馨白色 白雪公主","银叶菊","松虫草浅粉色 浅浅粉","小飞燕草粉色","多头康乃馨 浅粉太子"]],["B781 翠堤春晓",["洋桔梗 龙胆花香槟","洋桔梗 龙胆花波浪浅绿","乒乓球菊 全圆乒乓菊白色","香槟玫瑰 蜜桃雪山","洋甘菊单瓣","雏菊 小扣菊橙色 布鲁诺橙","腊梅白色","紫罗兰白色","雏菊 小扣菊马蒂斯","鲜花保鲜剂 园艺用品"]],["B784",["洋桔梗 龙胆花白色","洋桔梗 龙胆花香槟","向日葵 橘黄黑心","黄玫瑰 月光漫步 金枝玉叶","绣球 海蓝","蜘蛛太阳花 拉丝非洲菊白色","尤加利串叶"]],["B786 红系礼盒",["红玫瑰 娜欧米","雏菊 小扣菊橙色 布鲁诺橙","尤加利串叶","银叶菊","橙玫瑰 国王日 埃及艳后","彩色尤加利 永生花","鲜花保鲜剂 园艺用品"]],["B792 挚爱 红橙玫瑰",["雏菊 小扣菊橙色 布鲁诺橙","红玫瑰 娜欧米","橙玫瑰 国王日 埃及艳后","尤加利串叶","银叶菊","彩色尤加利 永生花"]],["B1275 雪の恋",["帝王花粉色","进口玫瑰 红玫瑰Exploer","北美冬青果 红色","大头洋牡丹 河内粉","乒乓球菊 全圆乒乓菊白色","洋牡丹 毛茛白色","康乃馨白色 白雪公主","白玫瑰 白雪山 白色双鱼座白沙","诺贝松 进口花材"]],["B1304 暖云",["康乃馨粉色 粉佳人","康乃馨浅粉色 流光","绣球 粉色 初恋粉","绣球 白色","粉红雪山","单头重瓣芍药浅粉色 沙拉"]],["B915 橙黄桔绿时开业蓝",["香槟玫瑰 蜜桃雪山","橙玫瑰 国王日 埃及艳后","黄玫瑰 月光漫步 金枝玉叶","鲜花保鲜剂 园艺用品"]],["B960 海洋之心",["洋桔梗 龙胆花白色","大飞燕 蓝","郁金香白色","白玫瑰 白雪山 白色双鱼座白沙","鲜花保鲜剂 园艺用品"]],["B957 春潮",["洋桔梗 龙胆花波浪浅绿","大飞燕 蓝","帝王花粉色","尤加利串叶","喷泉草","火龙珠绿色","雪柳叶红色","雏菊 小扣菊绿色","绿石竹 绿毛球","绿玫瑰 小乔"]],["B990 春意盎然",["松虫草蓝色 清新劲浪","康乃馨粉色 粉佳人","康乃馨桃色 拜特","澳洲米花小","风铃草切花浅紫","粉荔枝","洛神","洋牡丹 毛茛粉色","多头玫瑰花色 折射","鲜花保鲜剂 园艺用品"]],["B1131 向日葵阳光",["洋桔梗 龙胆花波浪浅绿","洋甘菊单瓣","向日葵 橘黄黑心","尤加利串叶","香槟玫瑰 蜜桃雪山","绿石竹 绿毛球"]],["日落威士忌",["大刺芹","尤加利果","风车果","尤加利串叶","进口玫瑰 暮色秋 DUSK AUTU"]],["B846 岁月静好",["洋桔梗 龙胆花白色","黄玫瑰 月光漫步 金枝玉叶","绣球 白色","蜘蛛太阳花 拉丝非洲菊白色","白玫瑰 白雪山 白色双鱼座白沙","大丽花 小丽花 米白色"]],["B852 笑靥",["洋桔梗 龙胆花白色","洋桔梗 龙胆花波浪浅绿","帝王花粉色","雏菊 小扣菊白色 瑞多斯特白","香槟玫瑰 蜜桃雪山","绿玫瑰 小乔","黄玫瑰 月光漫步 金枝玉叶","尤加利串叶","鲜花保鲜剂 园艺用品"]],["B1327 虹斓",["红玫瑰 娜欧米","金百合竹 切枝","宫灯百合","大丽花 小丽花 肉橙色 奶油桃子","牡丹菊青花瓷"]],["B892 阳光少年",["洋桔梗 龙胆花香槟","向日葵 橘黄黑心","跳舞兰 柠檬黄","尤加利圆叶 苹果叶","黄玫瑰 月光漫步 金枝玉叶","乒乓球菊 全圆乒乓菊黄色","香槟玫瑰 蜜桃雪山","洋甘菊单瓣","尤加利串叶","绿玫瑰 小乔","喷泉草","鲜花保鲜剂 园艺用品"]],["B1343 浅遇",["紫罗兰白色","入梦 特蕾莎","白荔枝 贝拉","黄玫瑰 月光漫步 金枝玉叶","艾洛尔","黄蝴蝶 单头玫瑰","九星叶","喷泉草","洋桔梗 龙胆花白色","康乃馨 可可西里"]],["B1312 向日葵只和花",["向日葵 橘黄黑心","康乃馨黄色 喜欢","康乃馨绿色 海贝","康乃馨白色 白雪公主","九星叶","喷泉草","蓝星花 圆瓣","雏菊 小扣菊黄色","朱丽叶","洋桔梗 龙胆花白色","贝壳草","康乃馨 可可西里","风铃草切花白色"]],["B991 小阳春 温馨",["康乃馨粉色 粉佳人","康乃馨桃色 拜特","多头康乃馨绿色","松虫草蓝色 清新劲浪","紫罗兰白色","粉红雪山","洋牡丹 毛茛粉色","风铃草切花浅紫","澳洲米花小","康乃馨白色 白雪公主","洛神","鲜花保鲜剂 园艺用品"]],["B1252 金玉",["洋桔梗 龙胆花白色","洋桔梗 龙胆花香槟","剑兰 白色","绣球 白色","奶油杯","朱丽叶","永生蓬莱松"]],["B1130 妈妈我爱你",["粉红雪山","贝壳草","Bluebird 蓝鸟 石莲属多肉中","康乃馨粉色 粉佳人","康乃馨绿色 海贝","康乃馨白色 白雪公主","多头康乃馨粉色 诺言","蕾丝花白色 白飞香 雪珠","尤加利串叶","洋桔梗 龙胆花白色","单头重瓣芍药浅粉色 沙拉"]],["B1152 恬静",["单头菊花 烟花菊粉色","洋桔梗 龙胆花茶色","帝王花粉色","掌花黄绿","风车果","尤加利串叶","曼塔","大飞燕 白","康乃馨复古色 雷格马龙"]],["B1243 月色花园",["单颗蝴蝶兰 盆栽","单头重瓣芍药白色 奶油碗","白荔枝 贝拉","大飞燕 白","重瓣百合白色 多头 冰美人 爱莎","绣球荚蒾 木绣球","绣球 白色","风铃草切花浅紫","永生蓬莱松"]],["立夏",["绣球荚蒾 木绣球","单头重瓣芍药浅粉色 沙拉","松虫草粉色 草莓琥珀","玛格丽特菊白色 茼蒿菊","喷泉草","白玫瑰 白雪山 白色双鱼座白沙","洋桔梗 龙胆花白色","康乃馨白色 白雪公主","荷包牡丹"]],["B1201 春暖花开",["朱丽叶","凯瑟琳","猪小姐 心火","火焰兰果","火焰兰","灯台树果","紫罗兰白色","洋牡丹 毛茛香槟","康乃馨 可可西里","小苍兰 香雪兰白色","洋桔梗 龙胆花白色","洋桔梗 龙胆花香槟"]],["摩羯座",["墨西哥桔叶","洋桔梗 龙胆花茶色","康乃馨紫帛 野马","单头菊 烟花菊 紫色","巧克力朱蕉","小盼草 绿色","曼塔","卡布奇诺","大丽花 小丽花 紫红色","绣球 翠绿","多头玫瑰粉色 仙子之吻"]],["B1293 新繁花",["只和花金色圆桶","进口玫瑰 欧若拉 AURORA BO","桃玫瑰 弗洛伊德","朱顶红切枝","大头洋牡丹 河内粉","单头重瓣芍药肉色 落日珊瑚","单头重瓣芍药浅粉色 沙拉","剑兰 白色","大丽花 小丽花 肉橙色 奶油桃子","大飞燕 浅紫","针垫橙色","洋牡丹 毛茛白色"]],["B1213S 花开富贵花束",["康乃馨红色 洪福","单头菊 烟花菊橙色","大花蕙兰切枝黄色 杨贵妃","大花蕙兰切枝红色 红宝石","火龙珠红色","红玫瑰 娜欧米","腊梅红色","尤加利串叶","木百合"]],["20250625B 新夏至",["中国桔梗白色","薄荷切枝 清香翠绿的切叶花材","蕾丝花白色 白飞香 雪珠","洋桔梗 龙胆花波浪浅绿","大飞燕 浅蓝"]]];
+
+/* ══════════════════════════════════════════════════════════
+   配花题的数据：**真实套餐配方**（从 `_shop-data/game-combos.json` 取的 120 个，
+   每个 4~14 种成分，名字去掉括号补充、截到 18 字）
+   ------------------------------------------------------------
+   ⚠️ 为什么只取 120 个而不是 379 个：页面体积 30KB 已经够用（5 题只吃 5 条），
+      而地图页是**每次进来都要下载**的，不是列表页。
+   ══════════════════════════════════════════════════════════ */
+
+const TEMPS=[["玫瑰","0‒2°C","中深","中"],["康乃馨","0‒2°C","中","高"],["百合","2‒4°C","中深","低‒中"],["郁金香","1‒2°C","低‒中","低"],["满天星","0‒2°C*","常规","中"],["菊花","0‒2°C","中","低"],["唐菖蒲","2‒5°C","中深","中"],["红掌","12.5‒18°C","常规","低"],["鹤望兰","8‒13°C","中深","低"],["情人草","0‒2°C*","常规","中"],["尤加利","0‒5°C*","常规","低"],["洋牡丹","0‒5°C","浅‒中","中"],["银莲花","0‒5°C*","浅‒中","中"],["风信子","0.6‒1.7°C","低","低"],["芍药","0‒2°C","中深","低‒中"],["非洲菊","4‒6°C","5‒7cm","低"],["向日葵","2‒5°C","5‒8cm","低"],["绣球","0‒5°C*","深","低"],["大丽花","0‒5°C*","常规","低‒中"],["洋桔梗","2‒5°C","常规","低"],["蝴蝶兰","7‒10°C*","—","高"],["水仙","0‒2°C*","常规","1级"],["小苍兰","0‒2°C*","常规","2级"]];
+
+/* ══════════════════════════════════════════════════════════
+   冷柜题的数据：**教材附录 A 的 29 种花材表**（与「养护速查」同一份）
+   ------------------------------------------------------------
+   行 = [花名, 温区, 水位, 乙烯]
+   ⚠️ 只收**温区能解析成数字范围**的（23 种）；"待验证"/"按供应商"的 6 种**不进题库** ——
+      拿"待验证"去当题目，等于让学生背一个教材自己都没定的答案。
+   ══════════════════════════════════════════════════════════ */
+
+const SHOP=[["只和花玫瑰","img/23ab6bdb48383fc2.jpg","鲜花",19.9],["染色康乃馨紫色","img/5111a67ea30f81e4.jpg","鲜花",9.9],["花园玫瑰 映君","img/24729f4ff3548d0c.jpg","鲜花",19.0],["粗陶褐罐瓶","img/31dc161961f55fc0.jpg","资材",49.0],["秋海棠叶","img/28ecdfedd582fc32.jpg","鲜花",19.9],["绣球 浅粉色 甜蜜璀璨","img/37fc2f99e357e485.jpg","鲜花",49.0],["瓜皮佛手虎尾兰","img/9c48173199a3c7b2.png","绿植",99.0],["惠比寿大黑系块根多肉","img/302deb7988db498e.jpg","绿植",169.0],["金刺乳突球属迷你仙人球","img/46f14e3a9a58988b.png","绿植",29.9],["福禄桐小","img/feda898154bba210.jpg","绿植",49.0],["琥珀花瓶","img/e982302b5c011230.png","资材",69.0],["小暑花瓶","img/_dead.svg","资材",49.0],["小山地玫瑰 咖啡","img/7d751a138bbbde67.jpg","绿植",39.9],["牡丹菊梦幻浅紫 极光","img/c33fe3d154b6eed3.jpg","鲜花",19.9],["重瓣百合粉色 多头 伊莎贝","img/b8f2ac21dfbaf501.jpg","鲜花",29.9],["向日葵 橘黄黑心","img/8bb826913987f687.jpg","鲜花",9.9],["绣球 蓝色白边 孔雀","img/785c2e9195f4e16b.jpg","鲜花",49.0],["三公紫 蓝莓","img/55141b00f208fcbd.jpg","鲜花",9.9],["重瓣向日葵 泰迪","img/4cd6adcfb9114246.jpg","鲜花",19.9],["绿铃草","img/299968152b093d45.jpg","鲜花",9.9],["锥形绣球 宝塔绣球 浅绿色","img/4f36ad976c37900a.jpg","鲜花",29.9],["红玫瑰 娜欧米","img/155f8b48b52dfdfa.jpg","鲜花",9.9],["橙玫瑰 国王日 埃及艳后","img/205f41926139b758.jpg","鲜花",19.9],["黄玫瑰 月光漫步 金枝玉叶","img/71959af34d3dff46.jpg","鲜花",9.9],["火焰兰","img/7e4ec62ab421e460.jpg","鲜花",9.9],["绿玫瑰 小乔","img/274bc8cb2b3b5fe6.jpg","鲜花",9.9],["浅紫玫瑰 海洋之歌","img/309e447639a132bb.jpg","鲜花",9.9],["紫玫瑰 气场","img/1cacebd78d77e829.jpg","鲜花",19.9],["桃玫瑰 弗洛伊德","img/dca30696ababee30.jpg","鲜花",19.9],["兔葵 菟葵 铁筷子","img/bbad815804b16f83.jpg","鲜花",19.9],["大头洋牡丹 河内粉","img/68d2193ac5bdae5b.jpg","鲜花",19.9],["香槟玫瑰 蜜桃雪山","img/48a08ea80bc6d228.jpg","鲜花",9.9],["白玫瑰 白雪山 白色双鱼座","img/ea8457e189e66922.jpg","鲜花",9.9],["魔术先生","img/6b75d2944e305bd4.jpg","鲜花",9.9],["金鹅绒","img/fae3b57bd0a177fd.jpg","鲜花",29.9],["耐心 泰勒","img/8f97698e8e037968.jpg","鲜花",19.9],["金百合竹 切枝","img/a94553d2700d6ead.jpg","鲜花",29.9],["蔷薇果 红色果实","img/e53ee2d8f8d6d828.jpg","鲜花",9.9],["富贵鸟蕉 蟹钳","img/bfc09495f5efaa58.jpg","鲜花",69.0],["朱丽叶","img/9a9cc556461730e3.jpg","鲜花",19.9]];
+
+/* ══════════════════════════════════════════════════════════
+   店内小挑战 —— **不跳页面，就在店里玩**
+   ------------------------------------------------------------
+   ⚠️ 用户：「有些**操控角色进行游玩**的游戏也可以增加上」。
+      之前地图只是"走到门口 → 跳去另一个页面"，那不是"在地图里玩"。
+   ⇒ 走近花架/绿植架，直接弹一局 5 题：**给 1 张图 + 4 个花名**，
+      答完原地继续走，不用离开地图。
+   ⚠️ 只嵌 40 个商品（图+名+类+价）—— 页面体积可控，也不至于一局全是同一类。
+   ══════════════════════════════════════════════════════════ */
+
+const SPOTS=[
+  {x:4,   y:2.4, ic:'🌷',nm:'鲜花花架',  ds:'今天有什么花、什么价、什么规格',go:'鲜花图鉴.html',mt:'442 种 · 价格 / 规格 / 编码', game:'name'},
+  {x:11.5,y:2.4, ic:'🌸',nm:'本季新品',  ds:'刚上的几款，带文案和真实售价',    go:'在售图鉴.html',mt:'627 款 · 顾客看到的价'},
+  {x:20,  y:2.4, ic:'🌿',nm:'绿植架',    ds:'观叶、多肉、盆栽，按价位分好',    go:'绿植图鉴.html',mt:'314 款 · 按价位', game:'name'},
+  {x:12.5,y:5.7, ic:'💰',nm:'收银台',    ds:'练价格：这束卖多少、能赚多少',    go:'小游戏.html',  mt:'猜售价 / 精准估价 / 毛利计算', game:'price'},
+  {x:3,   y:9.6, ic:'💐',nm:'包花工作台',ds:'学每个套餐由什么组成、各用几枝',  go:'套餐配花.html',mt:'457 个套餐 · 完整配方', game:'combo'},
+  {x:23,  y:5.4, ic:'🪴',nm:'绿植养护角',ds:'这盆怎么养、放哪儿合适',          go:'经验.html',    mt:'店员经验 · 养护要点'},
+  {x:3,   y:13.4,ic:'❄️',nm:'保鲜冷柜',  ds:'温度、水位、哪些花不能混放',      go:'养护速查.html', mt:'29 种花材 · 温区 / 水位 / 乙烯', game:'temp', alt:'mix'},
+  {x:22,  y:13.4,ic:'🛒',nm:'在售展示架',ds:'现在真的在卖的、顾客看到的价',    go:'在售图鉴.html',mt:'627 款 · 实时售价'},
+  {x:12.5,y:18.4,ic:'🚪',nm:'店门口',    ds:'出去看看所有小游戏',              go:'小游戏.html',  mt:'12 个游戏 · 按"学什么"分了 4 组'}
+];
+
+/* ⚠️ 出生点别太靠下 —— 实测 y=16.4 时角色正好压在左下角虚拟摇杆上，看不见人。
+   ⇒ 挪到地毯下方一点（y=14.6），一进来就站在店中间。 */
+const P={x:12.5,y:14.6,dir:1,walk:0,speed:2.6,moving:false};   /* ⭐ 2026-11-08 用户反馈太快：5.2→2.6（约每秒 15 格，原来 31 格失控）*/
+const keys={}; let near=null;
+const cv=document.getElementById('cv'), ctx=cv.getContext('2d');
+let W=0,H=0,DPR=1,cam={x:0,y:0};
+
+function resize(){
+  DPR=Math.min(window.devicePixelRatio||1,2);
+  W=cv.clientWidth; H=cv.clientHeight;
+  cv.width=Math.round(W*DPR); cv.height=Math.round(H*DPR);
+  ctx.setTransform(DPR,0,0,DPR,0,0);
+}
+addEventListener('resize',resize);
+function rr(x,y,w,h,r){
+  ctx.beginPath(); r=Math.min(r,w/2,h/2);
+  ctx.moveTo(x+r,y); ctx.arcTo(x+w,y,x+w,y+h,r); ctx.arcTo(x+w,y+h,x,y+h,r);
+  ctx.arcTo(x,y+h,x,y,r); ctx.arcTo(x,y,x+w,y,r); ctx.closePath();
+}
+const SOLID={1:1,2:1,3:1,5:1,6:1,9:1};
+const isBlocked=(tx,ty)=> tx<0||ty<0||tx>=MW||ty>=MH ? true : !!SOLID[MAP[ty][tx]];
+
+function drawFloor(){
+  const x0=Math.max(0,Math.floor(cam.x/TS)),x1=Math.min(MW-1,Math.ceil((cam.x+W)/TS));
+  const y0=Math.max(0,Math.floor(cam.y/TS)),y1=Math.min(MH-1,Math.ceil((cam.y+H)/TS));
+  for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++){
+    const v=MAP[y][x],px=x*TS-cam.x,py=y*TS-cam.y;
+    if(v===1){
+      ctx.fillStyle=PAL.wall; ctx.fillRect(px,py,TS,TS);
+      ctx.fillStyle=PAL.wallTop; ctx.fillRect(px,py,TS,10);
+      ctx.fillStyle=PAL.wallLine; ctx.fillRect(px,py+TS-4,TS,4);
+      ctx.strokeStyle='rgba(213,194,165,.5)'; ctx.lineWidth=1; ctx.strokeRect(px+.5,py+.5,TS-1,TS-1);
+    } else if(v===8){
+      ctx.fillStyle='#f0e0c6'; ctx.fillRect(px,py,TS,TS);
+      ctx.strokeStyle='rgba(190,158,116,.2)'; ctx.strokeRect(px+3.5,py+3.5,TS-7,TS-7);
+    } else {
+      ctx.fillStyle=((x+y)%2===0)?PAL.floorA:PAL.floorB; ctx.fillRect(px,py,TS,TS);
+    }
+  }
+}
+const sh=(px,py,w,h)=>{ctx.fillStyle=PAL.shadow;ctx.beginPath();ctx.ellipse(px,py,w,h,0,0,Math.PI*2);ctx.fill();};
+
+function shelf(tx,ty,wT){
+  const px=tx*TS-cam.x,py=ty*TS-cam.y,w=wT*TS,h=TS*2.1;
+  sh(px+w/2,py+h-3,w*.46,6.5);
+  ctx.fillStyle=PAL.woodDk; rr(px+1,py+8,w-2,h-10,5); ctx.fill();
+  ctx.fillStyle=PAL.wood;   rr(px+1,py+8,w-2,h-14,5); ctx.fill();
+  ctx.fillStyle='rgba(255,255,255,.3)'; ctx.fillRect(px+5,py+22,w-10,2.5); ctx.fillRect(px+5,py+40,w-10,2.5);
+  const cols=[PAL.rose,PAL.roseLt,PAL.gold,PAL.purple,PAL.coral,PAL.leafLt];
+  for(let r=0;r<2;r++)for(let i=0;i<wT*3;i++){
+    const cx=px+9+i*((w-18)/Math.max(1,wT*3-1)), cy=py+13+r*18+(i%2)*3;
+    ctx.fillStyle='#e9d6ba'; rr(cx-3.6,cy+3,7.2,5,1.6); ctx.fill();
+    ctx.fillStyle=cols[(i+r)%cols.length];
+    ctx.beginPath(); ctx.arc(cx,cy,4.6,0,Math.PI*2); ctx.fill();
+    ctx.fillStyle='rgba(255,255,255,.55)'; ctx.beginPath(); ctx.arc(cx-1.4,cy-1.5,1.5,0,Math.PI*2); ctx.fill();
+  }
+}
+function counter(tx,ty,wT){
+  const px=tx*TS-cam.x,py=ty*TS-cam.y,w=wT*TS,h=TS*1.9;
+  sh(px+w/2,py+h-2,w*.47,6.5);
+  ctx.fillStyle=PAL.woodDk; rr(px+1,py+6,w-2,h-8,5); ctx.fill();
+  ctx.fillStyle=PAL.wood;   rr(px+1,py+6,w-2,h-12,5); ctx.fill();
+  ctx.fillStyle=PAL.woodLt; rr(px+1,py+6,w-2,9,5); ctx.fill();
+  const mx=px+w/2-15;
+  ctx.fillStyle='#4a4038'; rr(mx,py+11,30,16,3); ctx.fill();
+  ctx.fillStyle='#a8ddc9'; rr(mx+3,py+14,24,8,2); ctx.fill();
+  ctx.fillStyle='rgba(70,60,50,.55)'; ctx.fillRect(mx+6,py+16,7,1.4); ctx.fillRect(mx+6,py+19,12,1.4);
+  ctx.fillStyle=PAL.cream; rr(px+w-42,py+10,33,13,3); ctx.fill();
+  ctx.fillStyle=PAL.rose; ctx.font='600 7px -apple-system,sans-serif'; ctx.textAlign='center';
+  ctx.fillText('扫码点单',px+w-25,py+19); ctx.textAlign='left';
+}
+function bench(tx,ty,wT){
+  const px=tx*TS-cam.x,py=ty*TS-cam.y,w=wT*TS,h=TS*2;
+  sh(px+w/2,py+h-2,w*.46,7);
+  ctx.fillStyle=PAL.woodDk; rr(px+1,py+14,w-2,h-18,5); ctx.fill();
+  ctx.fillStyle=PAL.woodLt; rr(px+1,py+14,w-2,10,5); ctx.fill();
+  const bx=px+20;
+  for(let i=0;i<6;i++){
+    const a=-Math.PI/2+(i-2.5)*.22;
+    ctx.strokeStyle=i%2?PAL.leafDk:PAL.leaf; ctx.lineWidth=1.7; ctx.lineCap='round';
+    ctx.beginPath(); ctx.moveTo(bx,py+13); ctx.lineTo(bx+Math.cos(a)*13,py+13+Math.sin(a)*13); ctx.stroke();
+    ctx.fillStyle=[PAL.rose,PAL.coral,PAL.gold][i%3];
+    ctx.beginPath(); ctx.arc(bx+Math.cos(a)*14,py+13+Math.sin(a)*14,3.4,0,Math.PI*2); ctx.fill();
+  }
+  ctx.lineCap='butt';
+  ctx.fillStyle='#cbb797'; rr(bx-5,py+11,10,4,2); ctx.fill();
+  ctx.strokeStyle='#868c93'; ctx.lineWidth=1.7;
+  ctx.beginPath(); ctx.moveTo(px+w-24,py+17); ctx.lineTo(px+w-14,py+23); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(px+w-14,py+17); ctx.lineTo(px+w-24,py+23); ctx.stroke();
+}
+function plant(tx,ty,s){
+  s=s||1;
+  const px=tx*TS-cam.x+TS/2, py=ty*TS-cam.y+TS*1.5;
+  sh(px,py+13*s,15*s,4.6*s);
+  ctx.fillStyle='#cf8a63'; rr(px-11*s,py+1,22*s,14*s,4); ctx.fill();
+  ctx.fillStyle='#b8734f'; rr(px-11*s,py+1,22*s,5*s,3); ctx.fill();
+  for(let k=0;k<8;k++){
+    const a=-Math.PI/2+(k-3.5)*.38;
+    ctx.strokeStyle=k%2?PAL.leaf:PAL.leafLt; ctx.lineWidth=3.2*s; ctx.lineCap='round';
+    ctx.beginPath(); ctx.moveTo(px,py+2);
+    ctx.quadraticCurveTo(px+Math.cos(a)*10*s,py-6*s+Math.sin(a)*10*s,
+                         px+Math.cos(a)*18*s,py-4*s+Math.sin(a)*18*s);
+    ctx.stroke();
+  }
+  ctx.lineCap='butt';
+}
+function fridge(tx,ty,wT){
+  const px=tx*TS-cam.x,py=ty*TS-cam.y,w=wT*TS,h=TS*1.9;
+  sh(px+w/2,py+h-2,w*.46,6);
+  ctx.fillStyle='#e9eff1'; rr(px+1,py+5,w-2,h-8,6); ctx.fill();
+  ctx.fillStyle=PAL.glass; rr(px+5,py+10,w-10,h-17,4); ctx.fill();
+  const cols=[PAL.rose,PAL.gold,PAL.roseLt,PAL.purple,PAL.coral];
+  for(let i=0;i<wT*4;i++){
+    ctx.fillStyle=cols[i%cols.length];
+    ctx.beginPath(); ctx.arc(px+12+i*((w-24)/Math.max(1,wT*4-1)),py+24+(i%2)*8,4,0,Math.PI*2); ctx.fill();
+  }
+  ctx.strokeStyle='rgba(255,255,255,.8)'; ctx.lineWidth=2.4;
+  ctx.beginPath(); ctx.moveTo(px+9,py+h-13); ctx.lineTo(px+19,py+13); ctx.stroke();
+}
+function display(tx,ty,wT){
+  const px=tx*TS-cam.x,py=ty*TS-cam.y,w=wT*TS,h=TS*1.9;
+  sh(px+w/2,py+h-2,w*.46,6);
+  ctx.fillStyle='#f3e7d3'; rr(px+1,py+6,w-2,h-9,5); ctx.fill();
+  ctx.fillStyle=PAL.wood; ctx.fillRect(px+3,py+19,w-6,3.5); ctx.fillRect(px+3,py+36,w-6,3.5);
+  const cols=[PAL.rose,PAL.gold,PAL.leafLt,PAL.coral,PAL.purple];
+  for(let r=0;r<2;r++)for(let i=0;i<wT*2;i++){
+    ctx.fillStyle=cols[(r*2+i)%cols.length];
+    ctx.beginPath(); ctx.arc(px+11+i*((w-22)/Math.max(1,wT*2-1)),py+14+r*17,3.8,0,Math.PI*2); ctx.fill();
+  }
+}
+function bookcase(tx,ty){
+  const px=tx*TS-cam.x,py=ty*TS-cam.y,w=TS*1.6,h=TS*2.3;
+  sh(px+w/2,py+h-2,w*.44,6);
+  ctx.fillStyle=PAL.woodDk; rr(px+1,py+4,w-2,h-6,4); ctx.fill();
+  ctx.fillStyle=PAL.wood;   rr(px+2,py+5,w-4,h-8,3); ctx.fill();
+  const cols=['#c86b6b','#6b8ec8','#c8a86b','#7fb08a','#9a7fb0'];
+  for(let r=0;r<3;r++)for(let i=0;i<4;i++){
+    ctx.fillStyle=cols[(r+i)%cols.length]; ctx.fillRect(px+5+i*7,py+9+r*17,5,13);
+  }
+}
+function windowOn(tx,ty){
+  const px=tx*TS-cam.x,py=ty*TS-cam.y;
+  ctx.fillStyle='#cfe3ea'; rr(px+4,py+2,TS-8,TS-8,3); ctx.fill();
+  ctx.strokeStyle=PAL.wood; ctx.lineWidth=2.4; rr(px+4,py+2,TS-8,TS-8,3); ctx.stroke();
+  ctx.strokeStyle='rgba(255,255,255,.75)'; ctx.lineWidth=1.6;
+  ctx.beginPath(); ctx.moveTo(px+TS/2,py+3); ctx.lineTo(px+TS/2,py+TS-4); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(px+5,py+TS/2); ctx.lineTo(px+TS-4,py+TS/2); ctx.stroke();
+  ctx.fillStyle=PAL.sun;
+  ctx.beginPath(); ctx.moveTo(px+6,py+TS-4); ctx.lineTo(px+TS-6,py+TS-4);
+  ctx.lineTo(px+TS-14,py+TS+22); ctx.lineTo(px-2,py+TS+22); ctx.closePath(); ctx.fill();
+}
+function lamp(tx,ty){
+  const px=tx*TS-cam.x+TS/2,py=ty*TS-cam.y;
+  ctx.strokeStyle='rgba(120,100,80,.5)'; ctx.lineWidth=1.6;
+  ctx.beginPath(); ctx.moveTo(px,py-34); ctx.lineTo(px,py-8); ctx.stroke();
+  ctx.fillStyle='#f2d79a'; ctx.beginPath(); ctx.ellipse(px,py-6,11,6.5,0,0,Math.PI); ctx.fill();
+  ctx.fillStyle='rgba(255,236,180,.28)';
+  ctx.beginPath(); ctx.ellipse(px,py+10,26,16,0,0,Math.PI*2); ctx.fill();
+}
+function carpet(){
+  const x0=8*TS-cam.x,y0=8*TS-cam.y;
+  ctx.strokeStyle='rgba(198,166,124,.4)'; ctx.lineWidth=2; rr(x0+8,y0+8,10*TS-16,6*TS-16,12); ctx.stroke();
+  ctx.strokeStyle='rgba(194,24,91,.12)'; ctx.lineWidth=1.4; rr(x0+16,y0+16,10*TS-32,6*TS-32,9); ctx.stroke();
+}
+function board(tx,ty){
+  const px=tx*TS-cam.x,py=ty*TS-cam.y;
+  ctx.fillStyle='#2f3a34'; rr(px,py,80,52,4); ctx.fill();
+  ctx.strokeStyle=PAL.wood; ctx.lineWidth=4; rr(px-1,py-1,82,54,4); ctx.stroke();
+  ctx.fillStyle='rgba(255,255,255,.88)'; ctx.font='600 9px -apple-system,sans-serif';
+  ctx.fillText('今日推荐',px+8,py+15);
+  ctx.fillStyle='rgba(255,255,255,.58)'; ctx.font='8px -apple-system,sans-serif';
+  ctx.fillText('· 温润如兰 ¥199',px+8,py+28);
+  ctx.fillText('· 日出印象 ¥499',px+8,py+38);
+  ctx.fillText('· 寒露    ¥99',px+8,py+48);
+}
+
+const K=1.45;
+function drawPlayer(){
+  const px=P.x*TS-cam.x, py=P.y*TS-cam.y;
+  const bob=P.moving?Math.sin(P.walk*10)*2.2:0;
+  sh(px,py+2,11*K,4*K);
+  const hy=py-27*K+bob;
+  ctx.strokeStyle='#5b4b3d'; ctx.lineWidth=3.6*K; ctx.lineCap='round';
+  const sw=P.moving?Math.sin(P.walk*10)*4.5:0;
+  ctx.beginPath(); ctx.moveTo(px-3.4*K,py-9*K); ctx.lineTo(px-3.4*K+sw,py-1); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(px+3.4*K,py-9*K); ctx.lineTo(px+3.4*K-sw,py-1); ctx.stroke();
+  ctx.fillStyle='#fbf3e6'; rr(px-8.6*K,hy+9*K,17.2*K,15*K,5*K); ctx.fill();
+  ctx.fillStyle=PAL.leaf;  rr(px-6.2*K,hy+12*K,12.4*K,11.4*K,4*K); ctx.fill();
+  ctx.strokeStyle='#eccdab'; ctx.lineWidth=3.4*K;
+  ctx.beginPath(); ctx.moveTo(px-8.6*K,hy+13*K); ctx.lineTo(px-11.5*K,hy+20*K-bob*.4); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(px+8.6*K,hy+13*K); ctx.lineTo(px+11.5*K,hy+20*K-bob*.4); ctx.stroke();
+  ctx.fillStyle='#f4d6b6'; ctx.beginPath(); ctx.arc(px,hy+4*K,8.8*K,0,Math.PI*2); ctx.fill();
+  ctx.fillStyle='#43332a';
+  ctx.beginPath(); ctx.ellipse(px,hy+1.4*K,8.5*K,5.6*K,0,Math.PI,Math.PI*2); ctx.fill();
+  ctx.beginPath(); ctx.arc(px,hy+2.4*K,9.1*K,Math.PI*1.04,Math.PI*1.96); ctx.fill();
+  ctx.fillStyle='#3b332b';
+  const ex=P.dir*1.9*K;
+  ctx.beginPath(); ctx.arc(px-2.8*K+ex,hy+5.6*K,1.25*K,0,Math.PI*2); ctx.fill();
+  ctx.beginPath(); ctx.arc(px+2.8*K+ex,hy+5.6*K,1.25*K,0,Math.PI*2); ctx.fill();
+  ctx.fillStyle='rgba(232,142,142,.32)';
+  ctx.beginPath(); ctx.arc(px-4.8*K+ex,hy+7.8*K,1.8*K,0,Math.PI*2); ctx.fill();
+  ctx.beginPath(); ctx.arc(px+4.8*K+ex,hy+7.8*K,1.8*K,0,Math.PI*2); ctx.fill();
+  ctx.lineCap='butt';
+}
+/* 中岛圆台：木圆台 + 一束当季花 + 小价签 */
+/* 走道毯：从店里地毯一路铺到门口（纯装饰，不挡路）
+   ⚠️ 这段（y≈16~22）原来是一大片空地板，人站在中间时**四周什么都没有**。
+      一条毯子把视线从地毯带到门口，比再摆家具轻、也不会挡路。 */
+function runner(tx,ty,wT,hT){
+  const px=tx*TS-cam.x, py=ty*TS-cam.y, w=wT*TS, h=hT*TS;
+  /* ⚠️ 第一版做成了"米色大矩形" —— 和地板几乎同色，看着像**一块空面板**，
+     不像地毯。⇒ 换成红陶色 + 奶油边 + 菱形纹，和店里的木色/玫瑰色是一套。 */
+  ctx.fillStyle='rgba(120,80,60,.13)'; rr(px+3, py+5, w-6, h-6, 8); ctx.fill();
+  ctx.fillStyle='#c98b74'; rr(px+1, py+1, w-2, h-4, 7); ctx.fill();
+  ctx.fillStyle='#e9cdb8'; rr(px+6, py+6, w-12, h-14, 5); ctx.fill();
+  ctx.fillStyle='#c98b74'; rr(px+10, py+10, w-20, h-22, 4); ctx.fill();
+  /* 中间一排菱形 */
+  ctx.fillStyle='rgba(255,244,232,.62)';
+  for(let i=0;i<4;i++){
+    const cy = py + 16 + i*((h-30)/4), cx = px + w/2;
+    ctx.beginPath();
+    ctx.moveTo(cx, cy-6); ctx.lineTo(cx+7, cy); ctx.lineTo(cx, cy+6); ctx.lineTo(cx-7, cy);
+    ctx.closePath(); ctx.fill();
+  }
+}
+
+/* 门口地垫：一块带斜纹的深色垫子（纯装饰，不挡路） */
+function doormat(tx,ty,wT){
+  const px=tx*TS-cam.x, py=ty*TS-cam.y, w=wT*TS;
+  ctx.fillStyle='rgba(90,74,60,.22)';
+  rr(px+3, py+5, w-6, 20, 5); ctx.fill();
+  ctx.fillStyle='#7d6a58';
+  rr(px+2, py+2, w-4, 19, 5); ctx.fill();
+  ctx.strokeStyle='rgba(255,255,255,.16)'; ctx.lineWidth=1.6;
+  for(let i=0;i<wT*3;i++){
+    ctx.beginPath(); ctx.moveTo(px+8+i*13, py+4); ctx.lineTo(px+2+i*13, py+19); ctx.stroke();
+  }
+  ctx.fillStyle='rgba(255,255,255,.5)';
+  ctx.font='600 7px -apple-system,sans-serif'; ctx.textAlign='center'; ctx.textBaseline='middle';
+  ctx.fillText('欢迎光临', px+w/2, py+12);
+  ctx.textAlign='left'; ctx.textBaseline='alphabetic';
+}
+
+function drawIsland(){
+  const px=ISLAND.x*TS-cam.x, py=ISLAND.y*TS-cam.y;
+  sh(px, py+12, 40, 13);
+  // 台身
+  ctx.fillStyle=PAL.woodDk; ctx.beginPath(); ctx.ellipse(px, py+8, 36, 15, 0, 0, Math.PI*2); ctx.fill();
+  ctx.fillStyle=PAL.wood;   ctx.beginPath(); ctx.ellipse(px, py+5, 36, 15, 0, 0, Math.PI*2); ctx.fill();
+  ctx.fillStyle=PAL.woodLt; ctx.beginPath(); ctx.ellipse(px, py+3, 33, 13, 0, 0, Math.PI*2); ctx.fill();
+  // 台面上的花束（三丛）
+  const cs=[PAL.rose,PAL.gold,PAL.roseLt];
+  for(let g=0;g<3;g++){
+    const gx=px-16+g*16, gy=py+1;
+    for(let i=0;i<4;i++){
+      const a=-Math.PI/2+(i-1.5)*0.34;
+      ctx.strokeStyle=PAL.leafDk; ctx.lineWidth=1.6;
+      ctx.beginPath(); ctx.moveTo(gx,gy+3); ctx.lineTo(gx+Math.cos(a)*9,gy+3+Math.sin(a)*9); ctx.stroke();
+      ctx.fillStyle=cs[g];
+      ctx.beginPath(); ctx.arc(gx+Math.cos(a)*10,gy+3+Math.sin(a)*10,3,0,Math.PI*2); ctx.fill();
+    }
+  }
+  // 价签
+  ctx.fillStyle=PAL.cream; rr(px+18, py+10, 30, 11, 3); ctx.fill();
+  ctx.fillStyle=PAL.rose; ctx.font='600 7px -apple-system,sans-serif'; ctx.textAlign='center';
+  ctx.fillText('当季 ¥99起', px+33, py+18); ctx.textAlign='left';
+}
+
+function drawSpots(t){
+  for(const s of SPOTS){
+    const px=s.x*TS-cam.x, py=s.y*TS-cam.y;
+    const on=(near===s), fy=Math.sin(t/500+s.x*1.3)*3;
+    ctx.save();
+    ctx.fillStyle=on?'rgba(194,24,91,.22)':'rgba(255,250,240,.5)';
+    ctx.beginPath(); ctx.ellipse(px,py+4,18,7.5,0,0,Math.PI*2); ctx.fill();
+    ctx.fillStyle=on?'#d93f7c':'rgba(255,253,249,.96)';
+    ctx.beginPath(); ctx.arc(px,py-17+fy,12.5,0,Math.PI*2); ctx.fill();
+    ctx.strokeStyle=on?'rgba(194,24,91,.55)':'rgba(190,166,138,.85)'; ctx.lineWidth=2; ctx.stroke();
+    ctx.font='14px -apple-system,sans-serif'; ctx.textAlign='center'; ctx.textBaseline='middle';
+    ctx.fillText(s.ic,px,py-16+fy);
+    /* 玩过的点：头顶挂一枚"最好 xx" —— 让"还没满分"这件事一直看得见 */
+    if(s.game && bestOf(s.game) > 0){
+      const txt = '最好 ' + bestOf(s.game);
+      ctx.font = '600 9px -apple-system,sans-serif';
+      const w = ctx.measureText(txt).width + 11;
+      ctx.fillStyle = 'rgba(194,24,91,.9)';
+      rr(px - w/2, py - 40 + fy, w, 13, 6); ctx.fill();
+      ctx.fillStyle = '#fff';
+      ctx.fillText(txt, px, py - 33 + fy);
+    }
+    ctx.restore();
+  }
+  ctx.textAlign='left'; ctx.textBaseline='alphabetic';
+}
+
+let last=performance.now(), tt=0;
+function loop(now){
+  const dt=Math.min(.05,(now-last)/1000); last=now; tt=now;
+  let ix=0,iy=0;
+  if(keys['ArrowLeft']||keys['a']||keys['A']) ix-=1;
+  if(keys['ArrowRight']||keys['d']||keys['D']) ix+=1;
+  if(keys['ArrowUp']||keys['w']||keys['W']) iy-=1;
+  if(keys['ArrowDown']||keys['s']||keys['S']) iy+=1;
+  ix+=stick.x; iy+=stick.y;
+  const len=Math.hypot(ix,iy); if(len>1){ix/=len;iy/=len;}
+  /* ⚠️ 答小挑战时角色要站住 —— 否则一边答题一边乱走，还会撞到墙卡住 */
+  P.moving = len>.06 && !QZ;
+  if(QZ){ ix=0; iy=0; }
+  if(P.moving){
+    P.walk+=dt;
+    if(ix>.15)P.dir=1; else if(ix<-.15)P.dir=-1;
+    const sp=P.speed*dt*6, nx=P.x+ix*sp, ny=P.y+iy*sp;
+    if(!isBlocked(Math.floor(nx),Math.floor(P.y))) P.x=nx;
+    if(!isBlocked(Math.floor(P.x),Math.floor(ny))) P.y=ny;
+  }
+  const vw=W/TS, vh=H/TS;
+  let tx=P.x-vw/2, ty=P.y-vh/2+.6;
+  /* ⚠️⚠️ 这里踩过一个很隐蔽的坑：
+     手机上 H≈740 ⇒ vh≈23格，而地图只有 20 格高 ⇒ `MH-vh = -3`（负数）
+     ⇒ `Math.min(-3, ty)` 永远是负 ⇒ `Math.max(0, 负)` ⇒ **相机永远钉在 y=0**
+     ⇒ 角色永远出现在屏幕最底下、地图上半截永远看不到。
+     ⇒ 正解：**地图比视口小时要"居中"**（允许负偏移），只有比视口大时才夹住。 */
+  if(MW > vw) tx = Math.max(0, Math.min(MW - vw, tx)); else tx = (MW - vw) / 2;
+  if(MH > vh) ty = Math.max(0, Math.min(MH - vh, ty)); else ty = (MH - vh) / 2;
+  cam.x+=(tx*TS-cam.x)*Math.min(1,dt*10);
+  cam.y+=(ty*TS-cam.y)*Math.min(1,dt*10);
+
+  let best=null,bd=1e9;
+  for(const s of SPOTS){const d=Math.hypot(P.x-s.x,P.y-s.y); if(d<bd){bd=d;best=s;}}
+  near=bd<1.5?best:null;
+  if(near) markVisit(near.nm);   /* 记过的会立刻 return，不会每帧写盘 */
+  const hint=document.getElementById('hint');
+  if(near){
+    hint.style.display='flex';
+    document.getElementById('ht').innerHTML = near.ic + ' <b>' + near.nm + '</b>'
+      + (near.game ? ' <span style="opacity:.75;font-size:12px">'
+          + (near.game === 'price' ? '· 猜个价'
+             : near.game === 'temp' ? '· 记温区'
+             : near.game === 'combo' ? '· 配花' : '· 认一认') + '</span>' : '')
+      /* 玩过的点报"最好 xx 分"——这是**再来一局**的理由 */
+      + (near.game && bestOf(near.game) ? ' <span style="color:var(--rose);font-size:12px">最好 '
+          + bestOf(near.game) + '</span>' : '');
+    document.getElementById('hk').textContent = near.game ? (isTouch ? '玩一局' : 'E 玩一局') : (isTouch ? '点我' : 'E');
+  } else hint.style.display='none';
+
+  ctx.clearRect(0,0,W,H);
+  drawFloor();
+  carpet();
+  /* ⚠️ 黑板原来在 x=6：手机视口只有 12 格宽，角色站中间时相机左边正好卡在 x≈6
+     ⇒ 黑板有一半在屏幕外。挪到 x=9（地毯左沿），始终完整可见。 */
+  board(9,12);
+  windowOn(7,0); windowOn(15,0); windowOn(21,0);
+  lamp(6,5); lamp(13,4); lamp(20,6);
+  shelf(2,1,5); shelf(9,1,6); shelf(17,1,7);
+  counter(9,4,7);
+  bookcase(1,3);
+  plant(24,3,1); plant(23,9,1.05); plant(24,9,1);
+  bench(1,8,4);
+  fridge(2,14,3); display(21,14,3);
+  shelf(6,21,5); shelf(15,21,5);      // 门口两侧矮架
+  plant(3,19,1.2); plant(22,19,1.2);  // 两盆大绿植
+  bench(2,23,4);                      // 等位长凳
+  runner(11.7,14.3,2.7,7.3);          // 走道毯（从大毯一路铺到门口，中间不留断口）
+  doormat(10.6,23.1,4.6);             // 门口地垫
+  drawIsland();
+  drawSpots(tt);
+  drawPlayer();
+  paintVisit();   /* 顶栏：逛了 x/9（改造前这里写死"花店一层"） */
+  requestAnimationFrame(loop);
+}
+
+const isTouch=matchMedia('(hover:none)').matches;
+let openSpot=null;
+/* ══════════════════════════════════════════════════════════
+   店内小挑战：5 题「看图选名」
+   ⚠️ 干扰项**优先同品类**（玫瑰考玫瑰）—— 拿玫瑰去比绿植，等于送分。
+   ⚠️ 答完**不跳页面**，回到店里继续走（这才是"在地图里玩"）。
+   ══════════════════════════════════════════════════════════ */
+let QZ = null;
+function shuffle(a){ a = a.slice(); for(let i=a.length-1;i>0;i--){ const j=(Math.random()*(i+1))|0; const t=a[i]; a[i]=a[j]; a[j]=t; } return a; }
+/* ⭐ 两种模式：
+     'name'  —— 给图选花名（花架 / 绿植架）
+     'price' —— 给图猜售价（收银台）
+   ⚠️ 猜售价的**干扰价必须同品类**（鲜花 9.9 对资材 5999 = 送分）；
+      而且要在真价附近（±40%），太远的选项一眼假。
+*/
+/* ══════════════════════════════════════════════════════════
+   本地成绩：每种玩法记一个"最好成绩"（`onlyflowers.map.v1`）
+   ------------------------------------------------------------
+   ⭐ 为什么必须存：**分数不留下来，就没有"再来一局"的理由** ——
+      玩完看到 60 分，下次进来还是第一次。存下最好成绩，才有"打自己"的目标。
+   ⚠️ 只存 `{best: {mode: 分}, plays, last}` 这种几字节的东西；
+      图片/视频**绝不进 localStorage**（MEMORY A10：配额约 4MB，两三张照片就爆）。
+   ⚠️ 每帧都要读它（地图上画"最好 xx 分"），所以**读一次放内存**，
+      写的时候同时更新内存 —— 不能每帧 JSON.parse。
+   ══════════════════════════════════════════════════════════ */
+const MKEY = 'onlyflowers.map.v1';
+let MAPREC = (function(){
+  try{ return JSON.parse(localStorage.getItem(MKEY) || '{}') || {}; }catch(e){ return {}; }
+})();
+function bestOf(mode){ return (MAPREC.best && MAPREC.best[mode]) || 0; }
+
+/* ⭐ 逛过哪些点（用户：「走遍」这件事得有完成感，不然只是路过）
+   ⚠️ 这个函数**每帧都会被调**（角色一直站在某个点旁边）
+      ⇒ 必须"已经记过就立刻 return"，否则每帧一次 localStorage 写入，手机很快发烫。 */
+let VISIT_N = 0;
+function markVisit(name){
+  if(!name) return;
+  MAPREC.visit = MAPREC.visit || {};
+  if(MAPREC.visit[name]) return;
+  MAPREC.visit[name] = 1;
+  VISIT_N++;
+  try{ localStorage.setItem(MKEY, JSON.stringify(MAPREC)); }catch(e){}
+  paintVisit();
+}
+/* 逛遍清单：点顶栏那行「逛了 x/9」 */
+function openVisitList(){
+  const rows = SPOTS.map(s => ({ s: s, done: !!(MAPREC.visit && MAPREC.visit[s.nm]) }))
+    .sort((a, b) => (a.done - b.done));          /* 没逛的排前面 */
+  const n = rows.filter(r => r.done).length, all = rows.length;
+  document.getElementById('vlhd').innerHTML = (n >= all)
+    ? '都逛遍了 <span>9 个点都走到了</span>'
+    : ('逛了 ' + n + '/' + all + ' <span>还差 ' + (all - n) + ' 个</span>');
+  document.getElementById('vlrows').innerHTML = rows.map(r =>
+    '<div class="vlrow ' + (r.done ? 'done' : 'todo') + '">'
+    + '<i>' + (r.done ? '✓' : '○') + '</i>'
+    + '<b>' + r.s.ic + ' ' + r.s.nm + '</b>'
+    + '<span>' + (r.done ? '' : (r.s.game ? '能玩一局' : '点进去看')) + '</span></div>').join('');
+  document.getElementById('vlist').classList.add('on');
+}
+function closeVisitList(){ document.getElementById('vlist').classList.remove('on'); }
+
+function paintVisit(){
+  const n = Object.keys(MAPREC.visit || {}).length, all = SPOTS.length;
+  const el = document.getElementById('pos');
+  if(!el) return;
+  const txt = (n >= all) ? ('花店一层 · 都逛遍了 ✓') : ('花店一层 · 逛了 ' + n + '/' + all);
+  if(el.textContent !== txt){
+    el.textContent = txt;
+    el.classList.toggle('done', n >= all);
+  }
+}
+function notePlay(mode, score){
+  MAPREC.best = MAPREC.best || {};
+  const prev = MAPREC.best[mode] || 0;
+  MAPREC.best[mode] = Math.max(prev, score);
+  MAPREC.plays = (MAPREC.plays || 0) + 1;
+  MAPREC.last = Date.now();
+  try{ localStorage.setItem(MKEY, JSON.stringify(MAPREC)); }catch(e){ /* 隐私模式写不进去就算了 */ }
+  return { prev: prev, isNew: score > prev, best: MAPREC.best[mode] };
+}
+
+/* ⚠️ 显示用归一：中文字体（PingFang/雅黑）会把 `°` 和 `C` 按**全宽**排，
+   实测渲染成「0‒2° C」—— 中间裂开一道缝，看着像打错了。
+   ⇒ `°C` 合成为 `℃`（一个字形），`‒`（figure dash）换成更常见的 `–`。
+   ⚠️ 只改**显示**，TEMPS 里的原始值不动（要跟教材逐字对得上）。 */
+const fmtT = t => String(t).replace(/°\s*C/g, '℃').replace(/‒/g, '–');
+
+/* ⭐ 「能不能放一起」用的两组：
+   ⚠️ 只取乙烯**明确是「高」**和**明确是「低」**的 —— 「低‒中 / 1级 / 2级 / 可能敏感 / 不详」
+      这些拿来做对错题会变成抠字眼（"1级"到底算不算敏感？）。教材没定的，不问。 */
+const MIX_HIGH = TEMPS.filter(x => String(x[3]).trim() === '高');
+const MIX_LOW  = TEMPS.filter(x => String(x[3]).trim() === '低').map(x => x[0]);
+
+function startQuiz(mode, spot){
+  mode = mode || 'name';
+  /* ⭐ 三种模式：
+       'name'  给图选花名（花架 / 绿植架）
+       'price' 给图猜售价（收银台）
+       'temp'  只给花名，问它该放几度（保鲜冷柜，数据出自教材附录 A）
+     ⚠️ temp 的题库是 **TEMPS（花材）**，不是 SHOP（商品）—— 两者别混用，
+        混了就会问"这朵玫瑰该放几度"却给出"99 元"这种选项。 */
+  /* mix（能不能放一起）的题库只有两种"高"的 ⇒ 每局 3 题就够，5 题会一直重复同两种花 */
+  const src = (mode === 'temp') ? TEMPS
+    : (mode === 'mix') ? shuffle(MIX_HIGH).concat(shuffle(MIX_HIGH))
+    : (mode === 'combo') ? COMPOS
+    : SHOP.filter(x => x[0] && x[1] && (mode !== 'price' || x[3] > 0));
+  if(!src || src.length < (mode === 'mix' ? 2 : 8)) return;
+  const N = (mode === 'mix') ? 3 : 5;
+  QZ = { i:0, n:N, score:0, mode:mode, spot:spot || null, list:shuffle(src).slice(0, N), locked:false };
+  document.getElementById('quiz').classList.add('on');
+  document.getElementById('qpic').style.display = '';
+  document.querySelector('.qq').style.display = '';
+  document.getElementById('qclose').textContent = '不玩了，继续走';
+  /* 「换一种题」：冷柜有两种玩法（温区 / 能不能放一起），给个显式入口 */
+  const altEl = document.getElementById('qalt');
+  if(spot && spot.alt){
+    const other = (mode === spot.game) ? spot.alt : spot.game;
+    const label = (other === 'mix') ? '换一种：哪种要单独放（乙烯）' : '换一种：它该放几度（温区）';
+    altEl.innerHTML = '<button type="button" id="qaltBtn">' + label + '</button>';
+    altEl.classList.add('on');
+    document.getElementById('qaltBtn').onclick = () => startQuiz(other, spot);
+  } else { altEl.innerHTML = ''; altEl.classList.remove('on'); }
+  const goEl = document.getElementById('qgo');
+  if(spot && spot.go){
+    goEl.innerHTML = '<a href="' + spot.go + '">先去「' + spot.nm + '」看看 →</a>';
+    goEl.classList.add('on');
+  } else { goEl.innerHTML = ''; goEl.classList.remove('on'); }
+  document.querySelector('.qq').textContent = (QZ.mode === 'price') ? '这束卖多少钱？'
+    : (QZ.mode === 'temp') ? '它该放几度？'
+    : (QZ.mode === 'mix') ? '哪种花最怕乙烯，要单独放？'
+    : (QZ.mode === 'combo') ? '这个套餐的成分里有哪一个？' : '这是哪种花？';
+  /* 卡片副标题按模式换 —— 配花题给的是**套餐名**，不是花名 */
+  const subEl = document.querySelector('#qname span');
+  if(subEl) subEl.textContent = ((QZ.mode === 'combo') ? '这是套餐名 · 想想它的配方' : '只看名字 · 凭记忆')
+    + (bestOf(mode) ? ' · 最好 ' + bestOf(mode) + ' 分' : '');
+  drawQ();
+}
+function drawQ(){
+  const q = QZ.list[QZ.i];
+  const same = SHOP.filter(x => x[2] === q[2] && x[0] !== q[0]);
+  const others = SHOP.filter(x => x[0] !== q[0] && x[2] !== q[2]);
+  const cand = (same.length >= 3 ? same : others);
+  let opts;
+  if(QZ.mode === 'mix'){
+    /* 选项 = 1 种"最怕乙烯"的花 + 3 种"低敏感"的花。
+       ⚠️ 答案只从 MIX_HIGH（康乃馨/蝴蝶兰）里出 —— 教材标"高"的只有这两种，
+          这不是偷懒，是数据本来就只有两条明确结论。 */
+    const ans = q[0];
+    const low = shuffle(MIX_LOW.filter(n => n !== ans)).slice(0, 3);
+    if(low.length < 3){ QZ.i++; if(QZ.i >= QZ.n) endQuiz(); else drawQ(); return; }
+    opts = shuffle(low.concat([ans]));
+    QZ.answer = ans;
+  } else if(QZ.mode === 'combo'){
+    /* 选项 = 1 个**真的在这份配方里**的成分 + 3 个**一定不在**的成分。
+       ⚠️ 干扰项必须同时满足两条，否则题目本身是错的（"学错比没学更糟"）：
+         ① 完整串不在配方里；
+         ② 它的**首个词**（"绣球 浅蓝 初恋"→"绣球"）在这份配方的全部文字里没出现过。
+            否则会出现"配方里有绣球 A，选项给绣球 B" —— 玩家知道这束有绣球，
+            但他选的 B 确实不在配方里，这题就变成了抠字眼。
+       ⚠️ 还要**按显示串去重**：两个长名字截断后可能长得一样。 */
+    const recipe = q[1] || [];
+    if(recipe.length < 4){ QZ.i++; if(QZ.i >= QZ.n) endQuiz(); else drawQ(); return; }
+    const rText = recipe.join('|').toLowerCase();
+    const keyOf = x => String(x).toLowerCase().split(/[\s　]/)[0];
+    const short = x => x.length > 12 ? x.slice(0, 12) + '…' : x;
+    const ans = recipe[(Math.random() * recipe.length) | 0];
+    const seen = new Set([short(ans)]);
+    const picks = [];
+    const pool = shuffle(COMPOS.reduce((a, c) => a.concat(c[1]), []));
+    for(const d of pool){
+      if(picks.length >= 3) break;
+      if(d === ans || recipe.indexOf(d) >= 0) continue;
+      const k = keyOf(d);
+      if(!k || rText.indexOf(k) >= 0) continue;
+      if(seen.has(short(d))) continue;
+      seen.add(short(d)); picks.push(d);
+    }
+    if(picks.length < 3){ QZ.i++; if(QZ.i >= QZ.n) endQuiz(); else drawQ(); return; }
+    opts = shuffle(picks.concat([ans]));
+    QZ.answer = ans;
+  } else if(QZ.mode === 'temp'){
+    /* 选项 = **同一份表里的真实温区**（不是编的）。
+       ⚠️ 三条硬规矩，全是踩出来的：
+       ① **必须去重**：`0‒2°C` 有 8 种花共用 ⇒ 直接抽会出现两个一样的选项；
+       ② **太近的不当干扰项**：答案是 `0‒2°C` 时给 `1‒2°C`，玩家分不清是"没记住"还是"题有问题"
+          ⇒ 下限相差 < 1.5 的不要；
+       ③ `*` 是教材标的"经验范围"，**选项里去掉**（留着等于给答案打标记），答完再说明。 */
+    const plain = t => fmtT(String(t).replace(/\*/g, '').trim());
+    const lo = t => { const m = String(t).match(/([\d.]+)\s*[‒\-–~]\s*([\d.]+)/); return m ? parseFloat(m[1]) : null; };
+    const ans = plain(q[1]);
+    const ansLo = lo(q[1]);
+    const used = new Set([ans]);
+    const pool = shuffle(TEMPS.map(x => plain(x[1]))
+      .filter(v => v !== ans && (ansLo == null || lo(v) == null || Math.abs(lo(v) - ansLo) >= 1.5)));
+    for(const v of pool){ if(used.size >= 4) break; used.add(v); }
+    opts = shuffle([...used]);
+    QZ.answer = ans;
+  } else if(QZ.mode === 'price'){
+    /* 干扰价：同品类里**价格接近**的三束；不够就用真价 ×0.55 / 1.6 … 造。
+       ⚠️⚠️ 必须**去重**！实测出过 `¥9.9 ¥19.9 ¥19.9 ¥9.9` 这种 ——
+          同品类里两件商品恰好同价，四个选项里出现两个一样的，
+          玩家根本分不清该点哪个（而且"正确答案"有两个位置）。
+       ⇒ 用 Set 收，凑不满 3 个就继续用倍数补，**补到 4 个互不相同为止**。 */
+    const used = new Set([q[3]]);
+    const near = shuffle(same.filter(x => x[3] > 0 && Math.abs(x[3] - q[3]) / q[3] < 0.6).map(x => x[3]));
+    for(const v of near){ if(used.size >= 4) break; used.add(v); }
+    const factors = [0.55, 1.6, 2.2, 0.7, 1.35, 2.9, 0.42, 0.8, 1.15];
+    let fi = 0;
+    while(used.size < 4 && fi < factors.length){
+      const v = Math.max(1, Math.round(q[3] * factors[fi] * 10) / 10);
+      fi++;
+      used.add(v);
+    }
+    const picks = [...used].filter(v => v !== q[3]);
+    opts = shuffle(picks.concat([q[3]])).map(v => '¥' + (v % 1 === 0 ? v : v.toFixed(1)));
+    QZ.answer = '¥' + (q[3] % 1 === 0 ? q[3] : q[3].toFixed(1));
+  } else {
+    opts = shuffle(shuffle(cand).slice(0,3).map(x=>x[0]).concat([q[0]]));
+    QZ.answer = q[0];
+  }
+  QZ.locked = false;
+  document.getElementById('qprog').textContent = (QZ.i+1) + '/' + QZ.n;
+  document.getElementById('qscore').textContent = QZ.score + ' 分';
+  /* 温区题**不给图**：给了就变成"认花"了，考的东西就没了 */
+  const isTemp = QZ.mode === 'temp';
+  const isText = isTemp || QZ.mode === 'combo';
+  const isMix = QZ.mode === 'mix';
+  document.getElementById('qpic').style.display = (isText || isMix) ? 'none' : '';
+  document.getElementById('qname').classList.toggle('on', isText);
+  if(isText){
+    const nb = document.querySelector('#qname b');
+    nb.textContent = q[0];
+    /* 套餐名可能十几个字，23px 会挤成两行 ⇒ 按长度收字号 */
+    nb.style.fontSize = q[0].length > 12 ? '18px' : (q[0].length > 9 ? '20px' : '23px');
+  } else {
+    document.getElementById('qimg').style.display = '';
+    document.getElementById('qimg').src = q[1];
+  }
+  const tipEl = document.getElementById('qtip');
+  tipEl.style.fontSize = isTemp ? '12.5px' : '';
+  tipEl.style.lineHeight = isTemp ? '1.7' : '';
+  tipEl.textContent = '';
+  document.getElementById('qopts').innerHTML = opts.map(v =>
+    '<button data-v="' + v.replace(/"/g,'&quot;') + '"'
+      + (QZ.mode === 'temp' ? ' style="font-size:14.5px;letter-spacing:.5px"'
+         : QZ.mode === 'combo' ? ' style="white-space:normal;font-size:12px;line-height:1.35;padding:10px 8px"'
+         : '') + '>'
+      + (QZ.mode === 'combo' && v.length > 12 ? v.slice(0, 12) + '…' : v) + '</button>').join('');
+  document.querySelectorAll('#qopts button').forEach(b => {
+    b.onclick = () => {
+      if(QZ.locked) return;
+      QZ.locked = true;
+      const ok = b.dataset.v === QZ.answer;
+      document.querySelectorAll('#qopts button').forEach(x => {
+        x.disabled = true;
+        if(x.dataset.v === QZ.answer) x.classList.add('ok');
+        else if(x === b) x.classList.add('no');
+      });
+      /* 温区题答完要把**整张卡**说出来 —— 只报一个温度，学不到"怎么养" */
+      const star = (QZ.mode === 'temp' && String(q[1]).indexOf('*') >= 0) ? '（* 经验范围）' : '';
+      let card = (QZ.mode === 'temp') ? ('　水位 ' + q[2] + ' · 乙烯 ' + q[3] + star) : '';
+      if(QZ.mode === 'combo'){
+        const r = q[1] || [];
+        card = '配方：' + r.slice(0, 4).join('、') + (r.length > 4 ? ' 等 ' + r.length + ' 种' : '');
+      }
+      if(isMix){
+        card = '　乙烯敏感：高 —— 要单独放，别和水果放一起、别和别的花挤着';
+      }
+      if(ok){
+        QZ.score += 20;
+        document.getElementById('qtip').textContent = (QZ.mode === 'price')
+          ? ('✓ 对！就是 ' + QZ.answer)
+          : (QZ.mode === 'temp')
+            ? ('✓ 对！' + q[0] + ' ' + QZ.answer + card)
+            : (QZ.mode === 'combo')
+              ? ('✓ 对！' + card)
+              : (QZ.mode === 'mix')
+                ? ('✓ 对！' + QZ.answer + card)
+                : ('✓ 对！' + (q[3] ? '　¥' + q[3] : ''));
+      } else {
+        document.getElementById('qtip').textContent = (QZ.mode === 'price')
+          ? ('✗ 是 ' + QZ.answer + '（' + q[0] + '）')
+          : (QZ.mode === 'temp')
+            ? ('✗ 是 ' + QZ.answer + card)
+            : (QZ.mode === 'combo')
+              ? ('✗「' + QZ.answer + '」才是这里面的 · ' + card)
+              : (QZ.mode === 'mix')
+                ? ('✗ 是「' + QZ.answer + '」' + card)
+                : ('✗ 是「' + q[0] + '」');
+      }
+      document.getElementById('qscore').textContent = QZ.score + ' 分';
+      /* ⚠️ 温区题答完要读**一整张卡**（温区 + 水位 + 乙烯），700ms 根本读不完 ——
+         实测切下一题时提示已被清空，学不到东西。⇒ 温区题给更长的阅读时间。 */
+      const waitMs = (QZ.mode === 'temp') ? (ok ? 1700 : 2400)
+        : (QZ.mode === 'mix') ? (ok ? 1800 : 2500)
+        : (QZ.mode === 'combo') ? (ok ? 1900 : 2600)
+        : (ok ? 700 : 1400);
+      setTimeout(() => {
+        QZ.i++;
+        if(QZ.i >= QZ.n) endQuiz(); else drawQ();
+      }, waitMs);
+    };
+  });
+}
+function endQuiz(){
+  const mode = QZ.mode;
+  document.getElementById('qprog').textContent = '完成';
+  document.getElementById('qimg').style.display = 'none';
+  document.getElementById('qname').classList.remove('on');
+  /* ⚠️ 图容器也要整块收掉 —— 只藏 `<img>` 会留一个空米色方块，看着像加载失败 */
+  document.getElementById('qpic').style.display = 'none';
+  document.querySelector('.qq').style.display = 'none';
+  const rec = notePlay(mode, QZ.score);
+  document.getElementById('qtip').innerHTML = '这一局 <b style="color:var(--rose);font-size:15px">'
+    + QZ.score + '</b> 分　（满分 ' + (QZ.n*20) + '）'
+    + (QZ.score >= QZ.n * 20 ? '　全对，可以啊' : '')
+    /* ⚠️ 只说真话：真破了纪录才提"新纪录"，否则报"最好多少"。
+       差 200 分还喊"就差一点"是骗人（MEMORY A3 那条）。 */
+    + (rec.isNew && rec.prev > 0 ? '<br><b style="color:var(--rose)">新纪录</b>（原来 ' + rec.prev + '）'
+       : rec.best > 0 ? '<br><span style="color:#a89a88">最好 ' + rec.best + ' 分</span>' : '');
+  /* ⭐ 结算必须给"再来一局" —— 只有"走"等于**默认玩家不会玩第二局**。
+     同一处题池连开两局很正常（5 题只吃到 23/40 条里的一小撮）。 */
+  document.getElementById('qopts').innerHTML =
+    '<button id="qagain" style="grid-column:1/-1;padding:13px;font-size:14px;'
+    + 'font-weight:600;color:var(--rose);background:#fff;border:1px solid var(--line);'
+    + 'border-radius:11px;cursor:pointer">再来一局</button>';
+  document.getElementById('qagain').onclick = () => startQuiz(mode, QZ && QZ.spot);
+  document.getElementById('qclose').textContent = '回店里继续走';
+}
+function closeQuiz(){
+  document.getElementById('quiz').classList.remove('on');
+  document.getElementById('qimg').style.display = '';
+  document.getElementById('qname').classList.remove('on');
+  document.getElementById('qpic').style.display = '';
+  document.getElementById('qopts').innerHTML = '';
+  document.getElementById('qtip').textContent = '';
+  document.querySelector('.qq').style.display = '';
+  document.getElementById('qgo').classList.remove('on');
+  document.getElementById('qalt').classList.remove('on');
+  document.getElementById('qclose').textContent = '不玩了，继续走';
+  QZ = null;
+}
+
+function openPanel(s){
+  openSpot=s;
+  document.getElementById('pic').textContent=s.ic;
+  document.getElementById('ptt').textContent=s.nm;
+  document.getElementById('pds').textContent=s.ds;
+  document.getElementById('pmt').textContent=s.mt;
+  document.getElementById('panel').classList.add('on');
+}
+document.getElementById('pgo').onclick=()=>{ if(openSpot) location.href=openSpot.go; };
+document.getElementById('pno').onclick=()=>{ document.getElementById('panel').classList.remove('on'); openSpot=null; };
+document.getElementById('pos').onclick = openVisitList;
+document.getElementById('vlclose').onclick = closeVisitList;
+document.getElementById('vlist').onclick = e => { if(e.target.id === 'vlist') closeVisitList(); };
+
+document.getElementById('hint').onclick = () => {
+  if(!near) return;
+  if(near.game && !QZ) startQuiz(near.game, near); else openPanel(near);
+};
+document.getElementById('qclose').onclick = closeQuiz;
+document.addEventListener('keydown',e=>{
+  keys[e.key]=true;
+  if((e.key==='e'||e.key==='E')&&near){ if(near.game && !QZ) startQuiz(near.game, near); else openPanel(near); }
+  if(e.key==='Escape' && QZ) closeQuiz();
+  if(e.key==='Escape'){ document.getElementById('panel').classList.remove('on'); closeVisitList(); }
+});
+document.addEventListener('keyup',e=>{keys[e.key]=false;});
+
+const stick={x:0,y:0};
+(function(){
+  const el=document.getElementById('stick'), knob=document.getElementById('knob');
+  let id=null,cx=0,cy=0,R=42;
+  const start=e=>{
+    const t=e.changedTouches?e.changedTouches[0]:e;
+    id=t.identifier??'m';
+    const r=el.getBoundingClientRect(); cx=r.left+r.width/2; cy=r.top+r.height/2; R=r.width/2-20;
+    move(e);
+  };
+  const move=e=>{
+    if(id===null) return;
+    const list=e.changedTouches?[...e.changedTouches]:[e];
+    const t=list.find(x=>(x.identifier??'m')===id); if(!t) return;
+    let dx=t.clientX-cx, dy=t.clientY-cy;
+    const d=Math.hypot(dx,dy); if(d>R){dx=dx/d*R;dy=dy/d*R;}
+    knob.style.transform='translate('+dx+'px,'+dy+'px)';
+    stick.x=dx/R; stick.y=dy/R;
+    if(e.cancelable) e.preventDefault();
+  };
+  const end=()=>{ id=null; stick.x=stick.y=0; knob.style.transform='translate(0,0)'; };
+  el.addEventListener('touchstart',start,{passive:false});
+  el.addEventListener('touchmove',move,{passive:false});
+  el.addEventListener('touchend',end); el.addEventListener('touchcancel',end);
+  el.addEventListener('mousedown',start);
+  addEventListener('mousemove',move); addEventListener('mouseup',end);
+})();
+
+resize();
+requestAnimationFrame(loop);
+</script>
+<style>
+/* ⭐ 统一底部导航（_nav-build.py 注入） */
+.bnav{position:fixed; left:0; right:0; bottom:0; z-index:70; display:flex;
+  background:rgba(255,255,255,.96); backdrop-filter:blur(6px);
+  border-top:1px solid var(--line,#eee); padding-bottom:env(safe-area-inset-bottom)}
+.bnav a{flex:1; display:flex; flex-direction:column; align-items:center; gap:1px;
+  padding:7px 0 5px; text-decoration:none; color:var(--ink3,#999); font-size:10.5px; min-height:44px}
+.bnav a .bi{font-size:17px; line-height:1}
+.bnav a.on{color:var(--rose,#d66073); font-weight:600}
+body.hasbnav{padding-bottom:calc(62px + env(safe-area-inset-bottom))}
+</style><nav class="bnav"><a class="bn" href="index.html"><span class="bi">🏠</span>首页</a><a class="bn" href="识花训练.html"><span class="bi">🌷</span>认花</a><a class="bn" href="index.html#qk"><span class="bi">🔎</span>查价</a><a class="bn" href="在售图鉴.html"><span class="bi">🛒</span>图鉴</a><a class="bn" href="小游戏.html"><span class="bi">🎮</span>游戏</a></nav>
+<script>(function(){document.body.classList.add("hasbnav");var gh=document.getElementById("goHome");if(gh)gh.remove();var b=document.querySelector(".bnav a[href='花店漫游.html']");if(b)b.classList.add("on");})();</script></body>
+</html>

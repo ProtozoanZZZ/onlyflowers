@@ -1,0 +1,752 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#fff8fb">
+<title>花店大厅 · 只和花</title>
+<style>
+:root{
+  --bg:#fff8fb; --card:#fff; --ink:#43343f; --ink2:#7a6874; --ink3:#8f7986;
+  --line:#ffe3ef; --rose:#d93f7c; --rose-l:#f04e85; --leaf:#2f8f72;
+  --gold:#b8791b; --purple:#8a6bd0; --r:22px;
+  --grad:linear-gradient(135deg,#f04e85 0%,#d93f7c 100%);
+  --sh:0 2px 10px rgba(199,120,160,.08), 0 12px 28px rgba(199,120,160,.10);
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{
+  background:
+    radial-gradient(900px 420px at 18% -120px, #ffe3ef 0%, rgba(255,227,239,0) 60%),
+    radial-gradient(760px 380px at 88% -60px, #e6f8f0 0%, rgba(230,248,240,0) 62%),
+    linear-gradient(180deg,#fff8fb 0%,#fdf3f8 55%,#f7f1fb 100%);
+  background-attachment:fixed; color:var(--ink); min-height:100vh;
+  font:15px/1.55 -apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+  -webkit-tap-highlight-color:transparent;
+}
+.wrap{max-width:520px; margin:0 auto; padding:14px 14px calc(30px + env(safe-area-inset-bottom))}
+
+/* ① 你 */
+.me{display:flex; align-items:center; gap:13px; background:#fff; border-radius:24px;
+  box-shadow:var(--sh); padding:14px; position:relative; overflow:hidden}
+.me::after{content:''; position:absolute; right:-40px; top:-60px; width:150px; height:150px; border-radius:50%;
+  background:radial-gradient(circle,#ffe3ef 0%,rgba(255,227,239,0) 70%)}
+.me img{width:62px; height:84px; object-fit:contain; flex:none; position:relative}
+.me .tx{position:relative; min-width:0}
+.me b{font-size:17px}
+.me p{margin:3px 0 0; font-size:12.5px; color:var(--ink3)}
+.me .say{margin-top:7px; font-size:12.5px; color:#8a4a68; background:#fff4f9;
+  border:1px solid var(--line); border-radius:12px; padding:7px 10px; display:inline-block; max-width:100%}
+
+/* ② 今天三件事（紧凑条） */
+.todo{display:flex; gap:8px; margin-top:12px}
+.todo .it.on span{color:#1f7a5c}
+
+/* 错题本提示条 */
+.wb{display:flex; align-items:center; gap:10px; margin-top:12px; background:#fff;
+  border:1px solid #ffe1ec; border-radius:18px; box-shadow:var(--sh); padding:12px 14px}
+/* 本周最常卖卡 */
+.wb.hot{align-items:flex-start}
+.hotlist{flex:1;min-width:0}
+.hothd span.old{color:#9a6a12;background:#fdf0d5;border-radius:6px;padding:1px 6px;font-weight:600}
+.hothd span{white-space:nowrap;flex:none}   /* ⭐ 截至角标别折成两行（陈旧态实测） */
+.hothd{font-size:12px;color:var(--ink3);margin-bottom:6px;display:flex;flex-wrap:wrap;
+  align-items:baseline;justify-content:space-between;gap:2px 8px}
+.hothd>b{font-weight:600;white-space:nowrap}   /* ⭐ 「今天要做的 · 89 件」别被右边的日期挤成两行 */
+.hotrow{display:flex;align-items:center;gap:8px;padding:5px 0;font-size:13.5px;border-top:1px dashed var(--line)}
+.hotrow:first-of-type{border-top:0}
+.hotrow i{font-style:normal;flex:none;width:18px;height:18px;border-radius:50%;background:#fdeee6;
+  color:#d97742;font-size:11px;display:grid;place-items:center;font-weight:600}
+.hotrow a{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+  color:var(--ink);text-decoration:none}
+/* 验收清单折叠（原生 details，不撑卡） */
+details.gdck{margin-top:6px;font-size:12px}
+details.gdck summary{cursor:pointer;color:var(--ink3)}
+details.gdck ol{margin:6px 0 2px;padding-left:18px;line-height:1.8;color:var(--ink);list-style:none;padding-left:2px}
+details.gdck li.ck{cursor:pointer; padding:5px 8px; border-radius:8px; min-height:40px; display:flex; align-items:center; gap:6px}
+details.gdck li.ck:active{background:#fdf2f5}
+details.gdck li.ck.done{color:var(--leaf,#2f8f72); text-decoration:line-through; opacity:.75}
+.gdckTip{font-size:10.5px; color:var(--ink3); margin-top:4px}
+details.gdck[open] summary{color:var(--rose)}
+
+/* 今天要做的（实时队列聚合） */
+.hotrow a.pl{color:#7c8f79; font-size:11px; text-decoration:none; border:1px solid var(--line,#eee); border-radius:6px; padding:2px 6px}
+.hotrow a.pl:active{background:#f2f6ef}
+.wb.live{background:#fff9f0}
+.wb.live .ic{background:#f4b26a}
+
+/* 花材榜环比箭头 */
+.mchips{display:flex; flex-wrap:wrap; gap:6px; margin-top:2px}
+/* ⚠️ 在 .wb 卡里 `.wb a` 会把 chip 染成 40px 高的大按钮 —— 这里显式压回小 chip */
+.wb .mchips a{flex:none; display:inline-flex; align-items:center; gap:2px; min-height:34px;
+  padding:0 10px; border-radius:999px; background:#fff1f6; border:1px solid #ffd6e6;
+  color:var(--rose); font-size:12px; font-weight:600; text-decoration:none; white-space:nowrap}
+.wb .mchips a:active{background:#ffe3ee}
+.mchips a b{font-weight:700; margin-left:1px}
+.mchips u{text-decoration:none; font-size:10px; margin-left:3px}
+.mchips u.up{color:#d66073}
+.mchips u.dn{color:#8aa89b}
+
+/* 为你推荐 */
+.recrow{display:flex; flex-direction:column; gap:1px; padding:8px 2px; border-top:1px dashed var(--line); text-decoration:none; color:inherit; min-height:44px; justify-content:center}
+.recrow:first-of-type{border-top:0}
+.recrow b{font-size:13px;line-height:1.45;word-break:break-word}
+.recrow i{font-style:normal; font-size:11.5px; color:var(--ink3)}
+.recrow:active{background:#fdf2f5}
+/* ⚠️ 11-21 修历史坑：`.wb a{background:渐变;color:#fff}` 选择器过宽，把推荐行也染成了按钮，
+   两行文字被压成一团发虚。这里用更高特异性把 .recrow 恢复成普通两行链接。 */
+.wb .recrow{display:flex; flex-direction:column; align-items:stretch; gap:2px;
+  min-height:44px; padding:9px 2px; border:0; border-radius:0; background:none;
+  color:var(--ink); font-weight:400; text-align:left; text-decoration:none}
+.wb .recrow b{font-weight:600}
+
+/* 今日规范卡 */
+.wb.gd{align-items:flex-start}
+.gds{font-size:13px;line-height:1.75;color:var(--ink);margin-top:2px}
+.gdr{font-size:12px;line-height:1.7;color:#a3543a;margin-top:6px;border-top:1px dashed var(--line);padding-top:6px}
+.gda{display:inline-block;margin-top:8px;font-size:12px;color:var(--rose);text-decoration:none}
+
+/* 📋 = 这款有审核过的制作规范（在图鉴详情里看全文） */
+.hotrow em{font-style:normal;flex:none;font-size:11px;opacity:.75;cursor:help}
+.hotrow b{flex:none;font-size:12px;color:var(--rose)}
+/* ⚠️ 12-xx 修：`.wb a` 是卡片右侧 CTA 按钮的样式，选择器太宽，漏进了「今天要做的 / 最常卖」
+   的行里 —— 商品名被染成粉色大胶囊、`flex:none` 让长名字不收缩，390px 实测把卡片撑到 857px
+   （横向溢出 +467px，配花按钮的文字还被压成糊）。这里用更高特异性把它恢复成纯文字链接。 */
+.wb .hotrow a:not(.pl){flex:1 1 0; min-width:0; min-height:0; padding:0; border:0; border-radius:0;
+  background:none; color:var(--ink); font-size:13.5px; font-weight:400; display:block;
+  white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+.wb .hotrow a:not(.pl):active{color:var(--rose)}
+.wb .hotrow a.pl{flex:none; min-height:0; padding:3px 8px; border:1px solid #ffd9e8; border-radius:7px;
+  background:#fff0f6; color:#c2366c; font-size:11.5px; font-weight:600; white-space:nowrap}
+/* 「（未选款）」占位行：不是商品，不给链接 */
+.hotrow.ph .nm{flex:1 1 0; min-width:0; font-size:13px; color:var(--ink3);
+  white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+.wb .ic{flex:none; width:34px; height:34px; border-radius:11px; background:#fff1f6;
+  border:1px solid #ffd6e6; color:var(--rose); font-size:14px; font-weight:700;
+  display:grid; place-items:center}
+.wb .tx{min-width:0; flex:1}
+.wb .tx b{font-size:13.5px; display:block}
+.wb .tx i{font-style:normal; font-size:11.5px; color:var(--ink3)}
+.wb a{flex:none; display:inline-flex; align-items:center; min-height:40px; padding:0 14px;
+  border-radius:12px; background:var(--grad); color:#fff; text-decoration:none; font-size:13px; font-weight:600}
+
+/* 新货提示条：绿色系，和错题本（粉）区分开 */
+.wb.fresh{border-color:#cdeee1; background:#f6fdf9}
+.wb.fresh .ic{background:#eaf9f2; border-color:#cdeee1; color:#2c8567}
+.wb.fresh a{background:linear-gradient(135deg,#2f8f72,#2c8567)}
+
+/* ③ 区块 */
+.sec{background:#fff; border-radius:var(--r); box-shadow:var(--sh); padding:14px; margin-top:14px}
+.sec .hd{display:flex; align-items:center; gap:8px; margin-bottom:10px}
+.sec .hd b{font-size:15px}
+.sec .hd span{margin-left:auto; font-size:11.5px; color:var(--ink3)}
+/* ⚠️ 区块右上角的「去玩 →」也是要点的，光字号小不行，点按区要给够 */
+.sec .hd a{font-size:11.5px; color:var(--rose); text-decoration:none; margin-left:auto;
+  display:inline-flex; align-items:center; min-height:40px; min-width:44px;
+  justify-content:flex-end; margin-top:-10px; margin-bottom:-10px}
+
+/* 同事 */
+.blist{display:flex; flex-direction:column; gap:6px}
+.brow{display:flex; align-items:center; gap:9px; background:var(--card); border:1px solid var(--line);
+  border-radius:11px; padding:7px 11px; min-height:44px}
+.brow.me2{border-color:#e7b7c2; background:#fdf2f5}
+.brow .rk{width:26px; text-align:center; font-size:15px; font-weight:700; color:var(--ink2)}
+.brow .av{width:30px; height:30px; border-radius:99px; overflow:hidden; background:#f4f0e9; flex:none}
+.brow .av img{width:100%; height:100%; object-fit:cover; object-position:top}
+.brow .nm{flex:1; font-size:13px; color:var(--ink); overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
+.brow .pt{font-size:13px; font-weight:700; color:#b78b3a}
+
+.people{display:flex; gap:10px; overflow-x:auto; padding-bottom:2px; -webkit-overflow-scrolling:touch}
+.people .p{flex:none; width:64px; text-align:center}
+.people .p .av{width:52px; height:70px; margin:0 auto; display:grid; place-items:center}
+.people .p .av img{max-width:100%; max-height:100%; object-fit:contain}
+.people .p .nm{font-size:11px; color:var(--ink2); margin-top:2px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+.people .p .st{font-size:10px; color:var(--ink3)}
+.people .p.me2 .nm{color:var(--rose); font-weight:600}
+.empty{font-size:12.5px; color:var(--ink3); line-height:1.7}
+/* ⚠️ 空态里的"去登录 / 去写一条"是唯一的出口，点按区必须 ≥40px */
+.empty a{color:var(--rose); text-decoration:none; display:inline-flex; align-items:center;
+  min-height:40px; padding:0 4px; margin:-6px 0}
+
+/* 帖子 */
+.post{padding:8px 0; border-top:1px dashed #ffeaf3}
+.post:first-of-type{border-top:0}
+.post b{font-size:13.5px; display:block}
+.post small{font-size:11.5px; color:var(--ink3)}
+.post p{margin:3px 0 0; font-size:12px; color:var(--ink2); overflow:hidden;
+  display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical}
+
+/* 入口 */
+.go{display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:14px}
+.go a{display:flex; align-items:center; gap:9px; background:#fff; border-radius:16px; box-shadow:var(--sh);
+  padding:13px 12px; text-decoration:none; color:inherit; min-height:56px}
+.go a .ic{font-size:20px; flex:none}
+.go a b{font-size:13.5px; display:block}
+.go a i{font-style:normal; font-size:11px; color:var(--ink3)}
+</style>
+</head>
+<body>
+<script>
+/* ⭐ 升级庆祝（2026-11-14 用户："更像一个游戏"）：跨过等级线时撒花 + 徽章。
+   ⚠️ 上次数记在本地（onlyflowers.lvlast.v1）：第一次进来只记不弹；数据重置回退只记不弹。
+   ⚠️ 大厅/首页两处都有这个函数同款（见各自文件头），改一处两处一起改。 */
+function lvCelebrate(lv, title){
+  try{
+    var KEY = 'onlyflowers.lvlast.v1';
+    var last = parseInt(localStorage.getItem(KEY) || '0', 10);
+    if(!last){ localStorage.setItem(KEY, String(lv)); return; }
+    if(lv <= last) return;
+    localStorage.setItem(KEY, String(lv));
+    if(document.getElementById('lvpop')) return;
+    var css = document.createElement('style');
+    css.textContent = '#lvpop{position:fixed;inset:0;z-index:300;display:flex;align-items:center;justify-content:center;background:rgba(40,30,34,.55);animation:lpf .3s}#lvpop .card{background:#fff;border-radius:20px;padding:26px 34px;text-align:center;box-shadow:0 18px 60px rgba(0,0,0,.3);animation:lpp .5s cubic-bezier(.2,1.4,.4,1);position:relative}#lvpop b{display:block;font-size:30px;color:#d66073;letter-spacing:1px}#lvpop i{font-style:normal;display:block;margin-top:4px;font-size:15px;color:#3c3a36;font-weight:600}#lvpop small{display:block;margin-top:10px;color:#999;font-size:11px}.lpc{position:absolute;left:50%;bottom:12%;font-size:22px;animation:lpu 1.6s ease-out forwards}@keyframes lpf{from{opacity:0}to{opacity:1}}@keyframes lpp{from{transform:scale(.6);opacity:0}to{transform:scale(1);opacity:1}}@keyframes lpu{from{transform:translate(0,0) rotate(0)}to{transform:translate(var(--dx),-46vh) rotate(var(--rz));opacity:0}}';
+    document.head.appendChild(css);
+    var d = document.createElement('div'); d.id = 'lvpop';
+    var emos = ['🌸','✨','🎉','🌷','⭐','🌼'];
+    var cs = '';
+    for(var i = 0; i < 16; i++){
+      cs += '<span class="lpc" style="--dx:' + ((i % 8 - 3.5) * 34) + 'px;--rz:' + ((i % 5 - 2) * 40) + 'deg;animation-delay:' + (i * 40) + 'ms">' + emos[i % 6] + '</span>';
+    }
+    d.innerHTML = cs + '<div class="card"><b>LEVEL UP!</b><i>Lv.' + lv + ' · ' + title + '</i><small>点一下继续 · 这是你真实学出来的</small></div>';
+    d.onclick = function(){ d.remove(); };
+    document.body.appendChild(d);
+    setTimeout(function(){ if(d.parentNode) d.remove(); }, 3600);
+  }catch(e){}
+}
+</script>
+<div class="wrap">
+
+  <!-- ① 你 -->
+  <div class="me">
+    <img id="av" src="chars/c2-rose.webp" alt="">
+    <div class="tx">
+      <b id="myName">我</b>
+      <p id="myLv">Lv.1 见习店员</p>
+      <div class="say" id="mySay">今天也来练两关吧</div>
+    </div>
+  </div>
+
+  <!-- ⭐ 错题本：只在有错题时出现 —— 它是"今天最该做的那一件" -->
+  <div id="wbnudge"></div>
+
+  <!-- ⭐ 今天要做的：待认领队列实时聚合（live-snap.json）——只落款名×数量，无顾客信息 -->
+  <div id="livebar"></div>
+
+  <!-- ⭐ 新货到了：麦芽田到货登记驱动（fresh-index.json），没登记就不显示 -->
+  <div id="freshbar"></div>
+
+  <!-- ⭐ 本周店里最常卖：真实订单聚合（orders-snap.json，只有花束名+单数）——
+       学习优先级跟着真实销量走：先认识真的在卖的 -->
+  <div id="hotbar"></div>
+
+  <!-- ⭐ 今日规范：店里审核过的制作规范按日期轮一天一份（guides-snap.json）——
+       一个月把全店规范学一遍；有热卖榜里它的单数 -->
+  <div id="guidebar"></div>
+
+  <!-- ⭐ 为你推荐：三路真实信号合成（错题本 + 间隔复习 + 热卖未认）——
+       智能推荐不是任务：没有勾选没有奖励，只是"按你的进度，接下来看什么最值" -->
+  <div id="recbar"></div>
+
+  <!-- ③ 大家一起玩（好玩在前 · 2026-11-09 用户方向） -->
+  <div class="sec">
+    <div class="hd"><b>大家一起玩</b><a href="小游戏.html">去玩 →</a></div>
+    <div id="together"></div>
+  </div>
+
+  <!-- ④ 今天在店里 -->
+  <div class="sec">
+    <div class="hd"><b>今天在店里</b><span id="presenceTip">—</span></div>
+    <div id="people"></div>
+  </div>
+
+  <!-- 🏆 花力榜：本周同事经验排行（points=真实学习经验，登录即自动上榜） -->
+  <div class="sec">
+    <div class="hd"><b>🏆 花力榜</b><span style="font-weight:400;font-size:11.5px;color:var(--ink3)">按学习经验排</span></div>
+    <div id="board"></div>
+  </div>
+
+  <!-- ⑤ 大家写的 -->
+  <div class="sec">
+    <div class="hd"><b>大家写的</b><a href="经验.html">经验墙 →</a></div>
+    <div id="posts"></div>
+  </div>
+
+  <!-- ⑥ 去哪儿 -->
+  <div class="go">
+    <a href="识花训练.html?go=1"><span class="ic">🌷</span><span><b>练花</b><i>认两款就熟</i></span></a>
+    <a href="教学关卡.html"><span class="ic">🎓</span><span><b>教学关卡</b><i>5 章 15 关</i></span></a>
+    <a href="小游戏.html"><span class="ic">🎮</span><span><b>小游戏</b><i>19 款</i></span></a>
+    <a href="店铺.html"><span class="ic">🏪</span><span><b>我的花店</b><i>等级 · 装修</i></span></a>
+    <a href="柜台问答.html"><span class="ic">💬</span><span><b>柜台问答</b><i>翻卡 · 实战连击</i></span></a>
+    <a href="花材点名.html"><span class="ic">💐</span><span><b>花材点名</b><i id="huaSub">333 种记全</i></span></a>
+    <a href="经验.html"><span class="ic">📝</span><span><b>经验墙</b><i>同事写的</i></span></a>
+    <a href="index.html"><span class="ic">🏠</span><span><b>全部功能</b><i>所有页面</i></span></a>
+  </div>
+</div>
+
+<script>
+/* ══════════════════════════════════════════════════════════
+   🏠 花店大厅
+   ------------------------------------------------------------
+   ⭐ 为什么要有：内容散在 23 个页面里，"元宇宙"不是画一片星空，
+      而是**一个进来就知道该干嘛、还能看到同事的地方**。
+      所以这里只做三件事：我的状态 / 今天做什么 / 店里还有谁。
+
+   ⚠️ 社交部分**必须基于云端真实数据**，没有人就老实说"还没人登录"，
+      不能塞假同事撑场面（那比空着更糟）。
+   ⚠️ 云 SDK 70KB，这页很轻 ⇒ 懒加载，先把本机内容画出来。
+   ══════════════════════════════════════════════════════════ */
+const K = {
+  me:'onlyflowers.me.v1', learn:'onlyflowers.learn.v1',
+  dq:'onlyflowers.dailyquiz.v1', mini:'onlyflowers.minigame.v1',
+  daily:'onlyflowers.daily.v1', credit:'onlyflowers.credits.v1'
+};
+const read = k => { try{ return JSON.parse(localStorage.getItem(k) || 'null') || null; }catch(e){ return null; } };
+const ymd = d => { const p = n => (n < 10 ? '0' : '') + n;
+  return d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate()); };
+const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;' }[m]));
+
+/* ── 我的状态 ── */
+function heroLv(){
+  const s = read(K.learn) || {}; const items = s.items || {};
+  let exp = 0;
+  Object.keys(items).forEach(n => { const it = items[n] || {};
+    if((it.st || 0) > 0) exp += 10; exp += (it.ok || 0) * 2; });
+  exp += ((read(K.dq) || {}).streak || 0) * 15;
+  let lv = 1; while(exp >= 20 * (lv + 1) * lv && lv < 99) lv++;
+  return lv;
+}
+const TITLES = [[1,'见习店员'],[3,'花艺学徒'],[6,'熟手店员'],[10,'花艺师'],[15,'首席花艺师']];
+/* ⭐ 升级庆祝独立于登录态/形象（11-14）：等级属于学习者 */
+function checkLv(){ try{ const lv = heroLv(); lvCelebrate(lv, titleOf(lv)); }catch(e){} }
+function titleOf(lv){ let t = TITLES[0][1]; TITLES.forEach(x => { if(lv >= x[0]) t = x[1]; }); return t; }
+
+/* ⭐ 真实经验（与首页 heroExp 同公式同源——排行榜的分数必须两处算的一样） */
+function heroExp(){
+  let exp = 0;
+  try{
+    const st = JSON.parse(localStorage.getItem('onlyflowers.learn.v1') || 'null');
+    if(st && st.items){
+      Object.keys(st.items).forEach(function(k){
+        const it = st.items[k] || {};
+        if((it.st || 0) > 0) exp += 10;
+        exp += (it.ok || 0) * 2;
+      });
+    }
+    const dq = JSON.parse(localStorage.getItem('onlyflowers.dailyquiz.v1') || 'null');
+    if(dq && dq.streak > 0) exp += dq.streak * 15;
+  }catch(e){}
+  let known = 0, lit = 0;
+  try{
+    const ms = JSON.parse(localStorage.getItem('onlyflowers.mastery.v1') || '{}') || {};
+    const lv = k => { const e = ms[k]; const ok = e ? (e[0] || 0) : 0;
+      return ok >= 10 ? 4 : ok >= 6 ? 3 : ok >= 3 ? 2 : ok >= 1 ? 1 : 0; };
+    const ks = Object.keys(ms);
+    known = ks.filter(k => lv(k) >= 2).length;
+    lit = ks.filter(k => lv(k) >= 4).length;
+  }catch(e){}
+  try{
+    const cr = JSON.parse(localStorage.getItem('onlyflowers.credits.v1') || 'null');
+    if(cr && typeof cr.n === 'number') exp += cr.n * 2;
+  }catch(e){}
+  exp += known * 6 + lit * 4;
+  return exp;
+}
+
+function paintMe(){
+  const me = read(K.me) || {};
+  const lv = heroLv();
+  document.getElementById('av').src = 'chars/' + (me.c || 'c2-rose') + '.webp';
+  document.getElementById('myName').textContent = me.n || '我';
+  document.getElementById('myLv').textContent = 'Lv.' + lv + ' ' + titleOf(lv);
+  lvCelebrate(lv, titleOf(lv));   /* ⭐ 升级撒花（同首页同款） */
+  /* 台词来自真实进度，不是随机的漂亮话 */
+  const s = read(K.learn) || {}; const items = s.items || {};
+  const t = ymd(new Date());
+  const todayN = (s.today && s.today.d === t) ? (s.today.n || 0) : 0;
+  let due = 0;
+  Object.keys(items).forEach(n => { const it = items[n] || {}; if(it.due && it.due <= Date.now() && (it.st || 0) > 0) due++; });
+  const q = read(K.dq) || {};
+  let say;
+  if(q.date !== t) say = '今天的题还没答，先答一题？';
+  else if(due > 0) say = '有 ' + due + ' 款该复习了，趁现在过一遍';
+  else if(todayN < 5) say = '今天认了 ' + todayN + ' 款，再认几款就齐了';
+  else say = '今天练得挺够，去跟同事聊聊？';
+  document.getElementById('mySay').textContent = say;
+}
+
+/* ── 今天三件事 ── */
+
+
+/* ── 云端：同事 / 帖子 ── */
+let CLOUD = null, USER = null;
+function loadSDK(cb){
+  if(window.WorkBuddyCloud) return cb();
+  const sc = document.createElement('script');
+  sc.src = 'chars/wbcloud.js';
+  sc.onload = cb;
+  sc.onerror = () => paintCloudFail();
+  document.head.appendChild(sc);
+}
+function paintCloudFail(){
+  document.getElementById('presenceTip').textContent = '没连上';
+  document.getElementById('people').innerHTML =
+    '<div class="empty">没连上店里 · 检查一下网络，或稍后再来</div>';
+  document.getElementById('together').innerHTML = '<div class="empty">—</div>';
+  document.getElementById('posts').innerHTML = '<div class="empty">—</div>';
+}
+
+function relTime(iso){
+  if(!iso) return '';
+  const d = new Date(iso); if(isNaN(d.getTime())) return '';
+  const mins = Math.floor((Date.now() - d.getTime()) / 60000);
+  if(mins < 2) return '刚刚来过';
+  if(mins < 60) return mins + ' 分钟前';
+  if(mins < 1440) return Math.floor(mins / 60) + ' 小时前';
+  return Math.floor(mins / 1440) + ' 天前';
+}
+
+function startCloud(){
+  try{
+    CLOUD = WorkBuddyCloud.createWorkBuddyCloud({
+      endpoint: 'https://onlyflowers.app.workbuddy.host',
+      oauthRelayBaseUrl: 'https://www.workbuddy.cn/v2/as/genie-baas/oauth',
+      publishableKey: 'wbpk_1Cs9r5PmFjA8STaea6PG52_SeZHZ0BZCbrJR11M3sHjUnYQR9dEhj1B'
+    });
+  }catch(e){ paintCloudFail(); return; }
+
+  CLOUD.auth.getSession().then(function(r){
+    USER = (r && r.data && r.data.user) ? r.data.user : null;
+    if(!USER) return;
+    /* 来了就登记一下（update 自己那行）—— 这是"在场"的来源 */
+    const me = read(K.me) || {};
+    const lv = heroLv();
+    return CLOUD.database.from('town_members').select('id').eq('owner_id', USER.id).limit(1)
+      .then(function(rs){
+        const rows = (rs && rs.data) || [];
+        const row = { name: me.n || '同事', avatar: me.c || 'c2-rose', points: heroExp(), last_seen: new Date().toISOString() };
+        if(rows.length){
+          return CLOUD.database.from('town_members').update(row).eq('owner_id', USER.id);
+        }
+        row.owner_id = USER.id;
+        return CLOUD.database.from('town_members').insert([row]);
+      });
+  }).catch(function(){})
+    .then(function(){ return loadPeople(); })
+    .then(function(){ return loadBoard(); })
+    .then(function(){ return loadPosts(); })
+    .catch(function(){ paintCloudFail(); });
+}
+
+/* ⭐ 11-23 性能：花力榜复用这里已经取回的同事数据，不再查第二次 town_members */
+let PEOPLE_ROWS = null;
+function loadPeople(){
+  return CLOUD.database.from('town_members')
+    .select('owner_id,name,avatar,points,last_seen')
+    .order('last_seen', { ascending: false }).limit(12)
+    .then(function(r){
+      const rows = (r && r.data) || [];
+      PEOPLE_ROWS = rows;
+      const box = document.getElementById('people');
+      if(!rows.length){
+        box.innerHTML = '<div class="empty">还没有同事在店里露面。<br>'
+          + '你登录后，这里就会出现你的形象 —— <a href="index.html?signin=1">去登录</a></div>';
+        document.getElementById('presenceTip').textContent = '0 人';
+        return;
+      }
+      const today = ymd(new Date());
+      const onNow = rows.filter(x => x.last_seen && ymd(new Date(x.last_seen)) === today).length;
+      document.getElementById('presenceTip').textContent = onNow + ' 人今天来过';
+      box.innerHTML = '<div class="people">' + rows.map(function(x){
+        const mine = USER && x.owner_id === USER.id;
+        return '<div class="p' + (mine ? ' me2' : '') + '">'
+          + '<div class="av"><img src="chars/' + esc(x.avatar || 'c2-rose') + '.webp" alt="" '
+          + 'onerror="this.style.display=\'none\'"></div>'
+          + '<div class="nm">' + esc(x.name || '同事') + (mine ? '（我）' : '') + '</div>'
+          + '<div class="st">' + esc(relTime(x.last_seen)) + '</div></div>';
+      }).join('') + '</div>';
+    });
+}
+
+function loadBoard(){
+  /* ⚠️ 11-23：原来再查一次 town_members（gt/order/limit）⇒ 大厅两次云查询。
+     现在直接复用 loadPeople 拿到的 rows：小店就几个店员，"最近来过的人里按经验排"
+     语义更合理，且少一次请求、少一次 SDK 链式调用。
+     全函数 try 保留：任何异常都不能把 loadPosts 拖进 paintCloudFail。 */
+  try{
+    const box = document.getElementById('board');
+    if(!box) return Promise.resolve();
+    const rows = (PEOPLE_ROWS || []).filter(x => (x.points || 0) > 0)
+      .sort(function(a, b){ return (b.points || 0) - (a.points || 0); }).slice(0, 8);
+    if(!rows.length){
+      box.innerHTML = '<div class="empty">还没有人上榜 —— 登录后学一点就上榜</div>';
+      return Promise.resolve();
+    }
+    const MEDALS = ['🥇', '🥈', '🥉'];
+    box.innerHTML = '<div class="blist">' + rows.map(function(x, i){
+      const mine = USER && x.owner_id === USER.id;
+      return '<div class="brow' + (mine ? ' me2' : '') + '">'
+        + '<div class="rk">' + (MEDALS[i] || (i + 1)) + '</div>'
+        + '<div class="av"><img src="chars/' + esc(x.avatar || 'c2-rose') + '.webp" alt="" '
+        + 'onerror="this.style.display=\'none\'"></div>'
+        + '<div class="nm">' + esc(x.name || '同事') + (mine ? '（我）' : '') + '</div>'
+        + '<div class="pt">✦' + (x.points || 0) + '</div></div>';
+    }).join('') + '</div>';
+    return Promise.resolve();
+  }catch(e){
+    const box = document.getElementById('board');
+    if(box) box.innerHTML = '';
+    return Promise.resolve();
+  }
+}
+
+function loadPosts(){
+  return CLOUD.database.from('town_posts')
+    .select('id,author_name,title,body,kind,created_at')
+    .eq('status', 'ok').order('created_at', { ascending: false }).limit(3)
+    .then(function(r){
+      const rows = (r && r.data) || [];
+      const box = document.getElementById('posts');
+      if(!rows.length){
+        box.innerHTML = '<div class="empty">还没有人写经验。<br>'
+          + '第一条可以是你 —— <a href="经验.html">去写一条</a></div>';
+        return;
+      }
+      box.innerHTML = rows.map(function(p){
+        return '<div class="post"><b>' + esc(p.title || '') + '</b>'
+          + '<small>' + esc(p.author_name || '同事') + ' · ' + esc(p.kind || '') + '</small>'
+          + '<p>' + esc((p.body || '').slice(0, 60)) + '</p></div>';
+      }).join('');
+    });
+}
+
+/* 大家一起玩：堂内只放"今日挑战"，其余入口交给小游戏页 */
+function paintTogether(){
+  const t = ymd(new Date());
+  const d1 = read(K.daily) || {};
+  const played = (d1.days || []).indexOf(t) >= 0;
+  const best = read(K.mini) || {};
+  const n = Object.keys(best).length;
+  document.getElementById('together').innerHTML =
+    '<div class="empty" style="margin-bottom:8px">'
+    + (played ? '今天已经打过卡 · 最好 ' + (best.name || 0) + ' 分'
+              : '今天的挑战还没打 —— 60 秒，看看能拿几分')
+    + '<br>已经玩过 <b style="color:var(--rose)">' + n + '</b> 款小游戏</div>'
+    + '<a href="小游戏.html" style="display:inline-flex;align-items:center;min-height:42px;padding:0 18px;'
+    + 'border-radius:14px;background:var(--grad);color:#fff;text-decoration:none;font-size:14px;font-weight:600">'
+    + (played ? '再玩一局' : '开始今日挑战') + '</a>';
+}
+
+/* ⭐ 错题本提示：读本子，有几条就写几条。
+   ⚠️ 只数**真能练的**（认花/价格类），养护题要去小游戏里练，别混着说"去练错题"。 */
+function paintWB(){
+  const wb = read('onlyflowers.wrongbook.v1') || {};
+  const keys = Object.keys(wb);
+  if(!keys.length) return;
+  const drill = keys.filter(k => ['name','price','kind','copy'].indexOf((wb[k] || {}).s) >= 0).length;
+  const aid = keys.length - drill;
+  document.getElementById('wbnudge').innerHTML =
+    '<div class="wb"><span class="ic">错</span><span class="tx">'
+    + '<b>错题本 ' + keys.length + ' 条</b>'
+    /* ⚠️ 别塞"最近：xxx"—— 右边有按钮，多十来个字就折行，看着很挤 */
+    + '<i>' + (drill ? drill + ' 条能直接练' : '都是养护题') + (aid ? ' · ' + aid + ' 条养护' : '') + '</i>'
+    + '</span><a href="识花训练.html">去练</a></div>';
+}
+  checkLv();
+
+paintMe(); paintTogether(); paintWB();
+
+
+/* ⭐ 新货到了：读 _pub/fresh-index.json（构建时由 _fresh-build.py 生成）。
+   ⚠️ 读不到 = 没登记过到货 ⇒ 整块不显示（"空"和"没有"分开）。
+   ⚠️ pending（还没进题库的）要如实说 —— 不许把"3 款能认"说成"3 款全到了就能学"。 */
+/* ⭐ 花材点名入口：有进度显示进度（读本机 hua.v1），没进度显示"333 种记全" */
+function paintHua(){
+  try{
+    const d = JSON.parse(localStorage.getItem('onlyflowers.hua.v1') || '{}') || {};
+    const names = Object.keys(d).filter(k => k !== '__total' && d[k]);
+    if(names.length && d.__total){
+      document.getElementById('huaSub').textContent = '已记 ' + names.length + ' / ' + d.__total;
+    }
+  }catch(e){}
+}
+paintHua();
+
+function paintFresh(d){
+  if(!d || !d.total) return;
+  const bits = [];
+  if(d.learnable) bits.push(d.learnable + ' 款能直接认');
+  if(d.pending) bits.push(d.pending + ' 款还没进题库（多半没图/没录管家婆）');
+  document.getElementById('freshbar').innerHTML =
+    '<div class="wb fresh"><span class="ic">新</span><span class="tx">'
+    + '<b>新货到了 ' + d.total + ' 款</b>'
+    + '<i>' + bits.join(' · ') + '</i>'
+    + '</span><a href="识花训练.html">去认</a></div>';
+}
+fetch('fresh-index.json').then(r => r.ok ? r.json() : null).then(paintFresh).catch(() => {});
+
+/* ⭐ 本周店里最常卖：读 orders-snap.json（_orders-snap.py 生成，无任何顾客字段）。
+   读不到/空 ⇒ 整块不显示。行链接去图鉴按款号查（看图/看价）。 */
+/* ⭐ 数据新鲜度助手（11-21）：与首页 builtAge 同源，≥3 天算旧——改一处两处一起改。
+   真实数据卡在快照陈旧时不能再说"本周"，必须换成"截至 X"。 */
+function ageOf(b){
+  if(!b) return { d:null, stale:false, asof:'' };
+  var t = Date.parse(String(b).replace(' ', 'T'));
+  if(isNaN(t)) return { d:null, stale:false, asof:String(b).slice(0,10) };
+  var d = Math.floor((Date.now() - t) / 86400000);
+  return { d:d, stale:d >= 3, asof:String(b).slice(0,10) };
+}
+function paintHot(d){
+  if(!d || !d.top || !d.top.length) return;
+  const A = ageOf(d.built);
+  let gset = [];
+  try { gset = JSON.parse(localStorage.getItem('hot_guides') || '[]') || []; } catch(e) {}
+  const rows = d.top.slice(0, 8).map((x, i) =>
+    '<div class="hotrow"><i>' + (i + 1) + '</i>'
+    + '<a href="在售图鉴.html?q=' + encodeURIComponent(x.code || x.name) + '">' + esc(x.name) + '</a>'
+    + (gset.indexOf(x.code) >= 0 ? '<em title="这款有店里审核过的制作规范，图鉴里看详情">📋</em>' : '')
+    + '<b>' + x.n + ' 单</b></div>').join('');
+  document.getElementById('hotbar').innerHTML =
+    '<div class="wb hot"><span class="ic">🔥</span><div class="hotlist">'
+    + '<div class="hothd">' + (A.stale ? '店里最常卖' : '本周店里最常卖') + ' · 近 7 天 ' + d.week + ' 单'
+    + (d.built ? '<span' + (A.stale ? ' class="old"' : '') + ' title="订单快照的生成日期；每天自动更新两次">截至 ' + esc(A.asof)
+        + (A.stale ? ' · 已旧' : '') + '</span>' : '') + '</div>'
+    + rows
+    /* ⭐ 花材榜：本周上桌最多的花材 → 点名该组（学习优先级精确到花材）
+       ⚠️ 12-xx 修：这段原来拼在 `</div></div>` **之后**，掉到白卡外面 ⇒ 渲染成一行
+       浏览器默认的蓝色带下划线超链接，跟整页风格完全不搭。挪进 .hotlist 里，并给 chip 上样式。 */
+    + (d.mats && d.mats.length
+      ? '<div class="hothd" style="margin-top:10px">' + (A.stale ? '上桌最多的花材' : '本周上桌最多的花材') + ' · 点组去背</div><div class="mchips">'
+        + d.mats.slice(0, 6).map(m =>
+                    '<a href="花材点名.html?g=' + encodeURIComponent(m.g) + '">' + esc(m.w)
+                    + '<b>' + m.n + '</b>'
+                    + (m.pd == null ? '' : m.pd > 0 ? '<u class="up">↑' + m.pd + '</u>' : m.pd < 0 ? '<u class="dn">↓' + (-m.pd) + '</u>' : '')
+                    + '</a>').join('') + '</div>'
+      : '')
+    + '</div></div>';
+}
+/* 规范款号表（guides-snap.json，29 份）先落 localStorage，paintHot 用它打 📋 标 */
+/* ⭐ 今日规范：guides 按日期哈希轮一天一份；hot 单数顺手带上（哪款在卖就练哪款的规范） */
+/* 验收自测勾选状态（按款号记，只存本机） */
+let GDCK = {};
+try{ GDCK = JSON.parse(localStorage.getItem('onlyflowers.guideck.v1') || '{}') || {}; }catch(e){}
+document.addEventListener('click', function(ev){
+  const li = ev.target.closest && ev.target.closest('.gdck li.ck');
+  if(!li) return;
+  const sc = li.getAttribute('data-sc'), i = +li.getAttribute('data-i');
+  const arr = GDCK[sc] || [];
+  const at = arr.indexOf(i);
+  if(at >= 0){ arr.splice(at, 1); li.classList.remove('done'); li.textContent = li.textContent.replace(/^✓ /, ''); }
+  else { arr.push(i); li.classList.add('done'); li.textContent = '✓ ' + li.textContent; }
+  GDCK[sc] = arr;
+  try{ localStorage.setItem('onlyflowers.guideck.v1', JSON.stringify(GDCK)); }catch(e){}
+});
+
+function paintGuide(g, hot){
+  if(!g || !g.guides) return;
+  const ks = Object.keys(g.guides).sort();
+  if(!ks.length) return;
+  const d = new Date();
+  const k = d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2);
+  let h = 0;
+  for(let i = 0; i < k.length; i++) h = (h * 31 + k.charCodeAt(i)) >>> 0;
+  const sc = ks[h % ks.length];
+  const one = g.guides[sc];
+  const sold = (hot && hot.top || []).find(x => x.code === sc);
+  document.getElementById('guidebar').innerHTML =
+    '<div class="wb gd"><span class="ic">规</span><div class="hotlist">'
+    + '<div class="hothd">今日规范 · ' + esc(sc) + ' ' + esc(one.t || '')
+    + (sold ? '<span>' + (ageOf(hot && hot.built).stale
+        ? '截至 ' + esc(ageOf(hot && hot.built).asof) + ' 已卖 ' : '本周已卖 ') + sold.n + ' 单</span>' : '') + '</div>'
+    + '<div class="gds">' + esc(one.s || '') + '</div>'
+    + ((one.r || []).length ? '<div class="gdr">' + one.r.map(x => '⚠ ' + esc(x)).join('<br>') + '</div>' : '')
+    + ((one.c || []).length
+      ? '<details class="gdck" open><summary>验收清单 · ' + one.c.length + ' 条（点一条勾一条）</summary>'
+        + '<ol>' + one.c.map(function(x, i){
+            const done = (GDCK[sc] || []).indexOf(i) >= 0;
+            return '<li data-sc="' + esc(sc) + '" data-i="' + i + '" class="ck' + (done ? ' done' : '') + '">'
+              + (done ? '✓ ' : '') + esc(x) + '</li>';
+          }).join('') + '</ol>'
+        + '<div class="gdckTip">勾选只记在这台设备上 · 全勾了这一款就算过</div></details>'
+      : '')
+    + '<a class="gda" href="在售图鉴.html?q=' + encodeURIComponent(sc) + '">图鉴里看这款 →</a>'
+    + '</div></div>';
+}
+fetch('guides-snap.json').then(r => r.ok ? r.json() : null).then(g => {
+  if (g && g.guides) { try { localStorage.setItem('hot_guides', JSON.stringify(Object.keys(g.guides))); } catch(e) {} }
+  return fetch('orders-snap.json').then(r2 => r2.ok ? r2.json() : null).then(o => ({ g: g, o: o }));
+}).then(pack => {
+  return fetch('live-snap.json').then(r3 => r3.ok ? r3.json() : null).then(l => ({ g: pack.g, o: pack.o, l: l }));
+}).then(pack => {
+  paintHot(pack && pack.o); paintGuide(pack && pack.g, pack && pack.o);
+  paintRec(pack && pack.o); paintLive(pack && pack.l);
+}).catch(() => {});
+
+/* ⭐ 今天要做的：待认领队列聚合（款名×数量），做哪款前先看哪款的规范 */
+function paintLive(l){
+  if(!l || !l.styles || !l.styles.length) return;
+  /* ⚠️ 管家婆的待认领行里有一类是「选择商品」—— 单子还没选款，它不是一个商品。
+     给它一个链接会点进图鉴搜"选择商品"（必然搜不到），所以只如实写一行。 */
+  const PH = /^(选择商品|未选款|—|-|无|其他|其它)$/;
+  const rows = l.styles.map(function(x){
+    const c = String(x.c == null ? '' : x.c).trim(), n = String(x.n == null ? '' : x.n).trim();
+    if (PH.test(c) || PH.test(n)) {
+      return '<div class="hotrow ph"><span class="nm">（柜台还没选款）</span><b>×' + x.q + '</b></div>';
+    }
+    return '<div class="hotrow"><a href="在售图鉴.html?q=' + encodeURIComponent(c) + '">' + esc(n) + '</a>'
+      + (x.g ? '<em title="这款有店里审核过的制作规范，图鉴里看详情">📋</em>' : '')
+      + '<a class="pl" href="套餐配花.html#q=' + encodeURIComponent(c) + '" title="配花对照">配花</a>'
+      + '<b>×' + x.q + '</b></div>';
+  }).join('');
+  document.getElementById('livebar').innerHTML =
+    '<div class="wb live"><span class="ic">🔨</span><div class="hotlist">'
+    + '<div class="hothd"><b>今天要做的 · ' + l.total + ' 件</b>'
+    + (l.wh ? '<span>' + l.wh + ' 个仓 · 截至 ' + esc(l.built) + '</span>' : '') + '</div>'
+    + rows + '</div></div>';
+}
+
+/* ⭐ 为你推荐：错题本 + learn.v1 间隔 + 热卖未认，三路信号取前三条。
+   推荐语气（没有勾选/奖励）——按 2026-11-09 用户方向"不要必须做的任务" */
+function paintRec(o){
+  const A = ageOf(o && o.built);
+  const recs = [];
+  let wb = {};
+  try{ wb = JSON.parse(localStorage.getItem('onlyflowers.wrongbook.v1') || '{}') || {}; }catch(e){}
+  const wbN = Object.keys(wb).filter(k => wb[k] && wb[k].n).length;
+  if(wbN > 0) recs.push({ ic:'📕', t:'补 '+wbN+' 道错题', d:'错题本里攒下的，重练比新学记得牢', href:'小游戏.html' });
+  let lv = {};
+  try{ lv = JSON.parse(localStorage.getItem('onlyflowers.learn.v1') || 'null') || {}; }catch(e){}
+  const items = (lv && lv.items) || {};
+  const now = Date.now();
+  const due = Object.keys(items).filter(n => items[n] && items[n].st > 0 && items[n].due <= now).length;
+  if(due > 0) recs.push({ ic:'🌷', t: due + ' 个花材按间隔排到今天', d:'认过的该再见了', href:'识花训练.html?go=1' });
+  if(o && o.top && o.top.length){
+    const miss = o.top.find(x => !items[x.name] && !items[x.code]);
+    if(miss) recs.push({ ic:'🔥', t:'「'+ miss.name +'」' + (A.stale ? '卖了 ' : '本周 ') + miss.n +' 单', d:'店里卖爆的这款你还没认识 · 先认识它', href:'识花训练.html?go=1' });
+  }
+  const box = document.getElementById('recbar');
+  if(!box) return;
+  if(!recs.length){ box.innerHTML=''; return; }
+  box.innerHTML =
+    '<div class="wb rec"><span class="ic">✨</span><div class="hotlist">'
+    + '<div class="hothd">为你推荐<span>按你的进度和店里销量' + (A.asof ? ' · 截至 ' + esc(A.asof) : '') + '</span></div>'
+    + recs.slice(0, 3).map(x =>
+        '<a class="recrow" href="'+ x.href +'"><b>'+ x.ic +' '+ x.t +'</b><i>'+ x.d +' ›</i></a>').join('')
+    + '</div></div>';
+}
+setTimeout(function(){ loadSDK(startCloud); }, 250);
+</script>
+<style>
+/* ⭐ 统一底部导航（_nav-build.py 注入） */
+.bnav{position:fixed; left:0; right:0; bottom:0; z-index:70; display:flex;
+  background:rgba(255,255,255,.96); backdrop-filter:blur(6px);
+  border-top:1px solid var(--line,#eee); padding-bottom:env(safe-area-inset-bottom)}
+.bnav a{flex:1; display:flex; flex-direction:column; align-items:center; gap:1px;
+  padding:7px 0 5px; text-decoration:none; color:var(--ink3,#999); font-size:10.5px; min-height:44px}
+.bnav a .bi{font-size:17px; line-height:1}
+.bnav a.on{color:var(--rose,#d66073); font-weight:600}
+body.hasbnav{padding-bottom:calc(62px + env(safe-area-inset-bottom))}
+</style><nav class="bnav"><a class="bn" href="index.html"><span class="bi">🏠</span>首页</a><a class="bn" href="识花训练.html"><span class="bi">🌷</span>认花</a><a class="bn" href="index.html#qk"><span class="bi">🔎</span>查价</a><a class="bn" href="在售图鉴.html"><span class="bi">🛒</span>图鉴</a><a class="bn" href="小游戏.html"><span class="bi">🎮</span>游戏</a></nav>
+<script>(function(){document.body.classList.add("hasbnav");var gh=document.getElementById("goHome");if(gh)gh.remove();var b=document.querySelector(".bnav a[href='大厅.html']");if(b)b.classList.add("on");})();</script>
+</body>
+</html>

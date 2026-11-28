@@ -1,0 +1,483 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#2f8f72">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="只和花">
+<meta name="mobile-web-app-capable" content="yes">
+<link rel="apple-touch-icon" href="chars/c1-mint.webp">
+<title>经验 · 只和花</title>
+<style>
+:root{
+  --bg:#fff8fb; --card:#fff; --ink:#43343f; --ink2:#7a6874; --ink3:#8f7986;
+  --line:#ffe3ef; --rose:#d93f7c; --leaf:#2f8f72; --gold:#b8791b; --purple:#8a6bd0;
+  --mint:#1d9e75; --red:#d64545;
+  --grad:linear-gradient(135deg,#4fc39a 0%,#2f8f72 100%);
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{
+  background:
+    radial-gradient(1100px 460px at 50% -160px, #eef6f1 0%, rgba(238,246,241,0) 62%),
+    linear-gradient(180deg,#fff8fb 0%,#fdf3f8 100%);
+  background-attachment:fixed;
+  color:var(--ink); min-height:100vh;
+  font:400 15px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+  -webkit-font-smoothing:antialiased;
+}
+button{font:inherit; cursor:pointer}
+a{color:inherit; text-decoration:none}
+.wrap{max-width:760px; margin:0 auto; padding:20px 18px 60px}
+
+/* ── 头 ── */
+.head{display:flex; align-items:flex-end; gap:14px; padding:6px 0 16px}
+.head .tx{flex:1; min-width:0}
+.head h1{margin:0 0 4px; font-size:26px; font-weight:600; letter-spacing:2px}
+.head h1 em{font-style:normal; color:var(--leaf)}
+.head p{margin:0; font-size:12.5px; color:var(--ink3); line-height:1.6}
+.wbtn{flex:none; padding:12px 20px; border:0; border-radius:14px; background:var(--grad);
+  color:#fff; font-size:14.5px; font-weight:700; letter-spacing:.5px;
+  box-shadow:0 4px 0 #1e4a36; transition:.1s}
+.wbtn:hover{transform:translateY(-1px); box-shadow:0 5px 0 #1e4a36}
+.wbtn:active{transform:translateY(3px); box-shadow:0 1px 0 #1e4a36}
+
+/* ── 筛选 ── */
+.tabs{display:flex; gap:8px; margin:14px 0 16px; flex-wrap:wrap}
+.tab{padding:8px 15px; border-radius:999px; border:1px solid var(--line);
+  background:var(--card); color:var(--ink2); font-size:13px; transition:.14s}
+.tab:hover{border-color:var(--leaf)}
+.tab.on{background:var(--leaf); border-color:var(--leaf); color:#fff}
+.tab i{font-style:normal; opacity:.6; margin-left:5px; font-size:11.5px}
+
+/* ── 帖子 ── */
+.list{display:flex; flex-direction:column; gap:13px}
+.post{background:var(--card); border:1px solid var(--line); border-radius:18px;
+  padding:16px 18px 14px; box-shadow:0 2px 12px rgba(60,50,40,.05); transition:.16s}
+.post:hover{box-shadow:0 8px 24px rgba(60,50,40,.1)}
+.post .ph{display:flex; align-items:center; gap:10px; margin-bottom:10px}
+.post .av{width:36px; height:36px; flex:none; border-radius:50%; overflow:hidden;
+  background:linear-gradient(135deg,#fdf0f5,#eef6f1); display:grid; place-items:center}
+.post .av img{width:132%; height:132%; object-fit:contain; object-position:50% 10%}
+.post .who{flex:1; min-width:0; line-height:1.3}
+.post .who b{font-size:13.5px; font-weight:600}
+.post .who span{display:block; font-size:11.5px; color:var(--ink3)}
+.kk{flex:none; font-size:11px; padding:3px 10px; border-radius:99px}
+.kk.手法{background:rgba(122,92,196,.13); color:var(--purple)}
+.kk.养护{background:rgba(47,107,79,.13); color:var(--leaf)}
+.kk.踩坑{background:rgba(214,69,69,.12); color:#a32d2d}
+.kk.款{background:rgba(194,24,91,.12); color:var(--rose)}
+.post h3{margin:0 0 8px; font-size:16px; font-weight:600; line-height:1.45}
+.post .bd{font-size:14px; color:var(--ink2); line-height:1.8; word-break:break-word}
+.post .bd b{color:var(--ink); font-weight:600}
+.post .bd .sp{height:9px}
+.tags{display:flex; gap:6px; flex-wrap:wrap; margin-top:11px}
+.tags span{font-size:11.5px; color:var(--ink3); background:#f5f1ea; border-radius:7px; padding:3px 9px}
+.pf{display:flex; align-items:center; gap:16px; margin-top:12px; padding-top:11px;
+  border-top:1px solid var(--line)}
+.lk{display:flex; align-items:center; gap:6px; font-size:13px; color:var(--ink3);
+  background:none; border:0; padding:4px 2px; transition:.14s}
+.lk:hover{color:var(--rose)}
+.lk.on{color:var(--rose); font-weight:600}
+.lk .ic{font-size:15px}
+.pf .del{margin-left:auto; font-size:12px; color:var(--ink3); background:none; border:0}
+.pf .del:hover{color:var(--red)}
+.empty{text-align:center; padding:40px 20px; color:var(--ink3); font-size:13.5px; line-height:1.9}
+
+/* ── 发帖浮层 ── */
+.mk{position:fixed; inset:0; z-index:60; background:rgba(40,32,28,.55);
+  display:none; align-items:center; justify-content:center; padding:20px;
+  backdrop-filter:blur(4px); overflow:auto}
+.mk.on{display:flex}
+.mk-in{background:var(--bg); border-radius:22px; width:min(560px,100%);
+  padding:22px 22px 20px; box-shadow:0 24px 70px rgba(30,20,10,.4); margin:auto}
+.mk-in h2{margin:0 0 4px; font-size:20px; font-weight:600; text-align:center}
+.mk-in .sub{margin:0 0 16px; font-size:12.5px; color:var(--ink3); text-align:center}
+.kinds{display:flex; gap:8px; margin-bottom:14px}
+.kd{flex:1; padding:10px; border-radius:12px; border:1px solid var(--line);
+  background:var(--card); color:var(--ink2); font-size:13.5px}
+.kd.on{background:var(--leaf); border-color:var(--leaf); color:#fff; font-weight:600}
+.mk-in input[type=text], .mk-in textarea{width:100%; font:inherit; font-size:15px;
+  padding:13px 14px; border:1px solid var(--line); border-radius:13px; background:var(--card);
+  outline:none; margin-bottom:11px; resize:vertical}
+.mk-in input:focus, .mk-in textarea:focus{border-color:var(--leaf)}
+.mk-in textarea{min-height:150px; line-height:1.75}
+.mk-in .go2{display:block; width:100%; padding:15px; border:0; background:var(--grad);
+  color:#fff; border-radius:14px; font-size:16px; font-weight:700; letter-spacing:1px;
+  box-shadow:0 4px 0 #1e4a36; transition:.1s}
+.mk-in .go2:hover{transform:translateY(-1px)}
+.mk-in .go2:active{transform:translateY(3px); box-shadow:0 1px 0 #1e4a36}
+.mk-in .go2:disabled{background:#ddd6cc; box-shadow:0 4px 0 #c9c1b5; cursor:default; transform:none}
+.mk-in .cancel{display:block; width:100%; margin-top:9px; padding:12px; border:0;
+  background:none; color:var(--ink3); font-size:14px}
+.foot{text-align:center; margin-top:26px; font-size:12px; color:var(--ink3); line-height:1.9}
+.foot a{display:inline-block; padding:11px 3px; margin:-7px 0}
+
+/* M-PATCH —— 只在手机上加高「手指要点的东西」。
+   判据是 >=40px：手机上小于 40 的按钮误触率很高（手指比鼠标粗得多）。
+   只改 <=520px 的窄屏 —— 桌面本来合适，别动。 */
+@media (max-width:520px){
+.lk{min-width:46px; min-height:44px; display:inline-flex; align-items:center; justify-content:center; gap:4px; font-size:13.5px}
+.av{overflow:hidden; text-overflow:ellipsis}
+}
+
+
+/* ⚠️ 2026-10-18 体检：这些筛选按钮在 390px 宽下只有 35~39px 高（不到 40px 触控线）
+   ⇒ 手机上"点三次中一次"。**只改窄屏**，桌面原来就合适。 */
+@media (max-width:520px){
+  .tab{padding:11px 14px; min-height:42px; display:inline-flex; align-items:center; justify-content:center}
+}  /* touch-tall */
+/*__iostap__*/
+/* iOS 手感：点按不闪灰块；按钮上的连点不触发双击缩放（双指缩放仍然可用） */
+*{-webkit-tap-highlight-color:transparent}
+.src{display:inline-block; margin-top:6px; font-size:11.5px; color:var(--ink3);
+  background:#fff4f9; border:1px solid var(--line); border-radius:99px; padding:3px 10px}
+.src.ok{background:#e8f8f1; border-color:#cdeee1; color:#2c8657}
+
+button,a,input,select,textarea,label,[role="button"]{touch-action:manipulation}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="head">
+    <div class="tx">
+      <h1>经验<em>墙</em></h1>
+      <p>店里同事的经验 —— 手法、养护、踩过的坑，随手记下来</p>
+      <div class="src" id="src">本机草稿 · 登录后全店可见</div>
+    </div>
+    <button class="wbtn" id="writeBtn">写一条</button>
+  </div>
+
+  <div class="tabs" id="tabs"></div>
+  <div class="list" id="list"></div>
+
+  <p class="foot">
+    <a href="index.html">← 回花艺中心</a> ·
+    帖子存在这台设备的浏览器里
+  </p>
+</div>
+
+<div class="mk" id="mk">
+  <div class="mk-in">
+    <h2>写一条经验</h2>
+    <p class="sub">写你实际做过的 —— 别人照着能用的那种</p>
+    <div class="kinds" id="kinds"></div>
+    <input type="text" id="ttl" placeholder="标题：一句话说清是什么" maxlength="40">
+    <textarea id="bdy" placeholder="正文：怎么做的、哪里容易错（可以分几段）"></textarea>
+    <button class="go2" id="okBtn" disabled>发出去</button>
+    <button class="cancel" id="cancelBtn">先不发</button>
+  </div>
+</div>
+
+<script>
+/* ══════════════════════════════════════════════════════════
+   经验墙 —— 用户原话：「除了**分享经验**这个我比较喜欢外，
+   其他游戏，什么小镇都是没有用的」
+   ------------------------------------------------------------
+   ⇒ 把"经验分享"从花艺小镇里**摘出来**做成一个独立页面，
+     不要地图、不要逛场景、不要那套虚拟世界。
+   ⚠️ 帖子用自己的存储（`onlyflowers.forum.v1`），**不依赖小镇的存档** ——
+     小镇那套数据以后不在了，这里也不能坏。
+   ⚠️ 初始 4 条是从小镇的示例帖**迁过来的真内容**（手法/踩坑/养护），
+     作者名换成角色名（用户明确说过"不要周姐/小葵/阿林这种"）。
+   ══════════════════════════════════════════════════════════ */
+const FK = 'onlyflowers.forum.v1';
+const LK = 'onlyflowers.forum.liked';
+const MEK = 'onlyflowers.me.v1';
+
+const SEED = [
+  { id:'s1', kind:'手法', author:'紫藤', ch:'c5-lavender', at:'2026-10-04 21:10', likes:38,
+    title:'二月天 · 四张雪梨纸怎么摆才不塌',
+    body:'四张纸不是一个方向码上去的。第一张定骨头，后面三张每张转 45° 左右，转完刚好围一圈 —— 转少了会有一边空，转多了会顶在一起鼓包。\n\n最容易做坏的是收口：**只在下边收**，上面那圈千万别一起捏，捏了整束就扁了。',
+    tags:['雪梨纸','二月天','包法'] },
+  { id:'s2', kind:'踩坑', author:'蓝布', ch:'c3-blue', at:'2026-10-03 18:42', likes:21,
+    title:'雪梨纸一下刀就破，试了三次才明白',
+    body:'不是纸的问题，是剪刀的问题。用钝剪刀压着裁，纸会被挤裂。\n\n后来换成锋利的裁纸刀，或者剪的时候**让剪刀尽量张开、一口咬下去**，别一点一点啃，就不破了。',
+    tags:['雪梨纸','裁纸'] },
+  { id:'s3', kind:'养护', author:'薄荷', ch:'c1-mint', at:'2026-10-02 09:15', likes:15,
+    title:'玫瑰买回来先别插瓶，这样能多开四五天',
+    body:'先剪根，斜剪 45°，剪完马上进深水，水面要没过剪口往上至少 10cm，泡四五个小时让它喝饱。这个过程叫**醒花**。\n\n醒完再修剪叶子插瓶，叶子别泡水里，会烂。',
+    tags:['玫瑰','醒花'] },
+  { id:'s4', kind:'手法', author:'珊瑚', ch:'c6-coral', at:'2026-10-01 20:03', likes:6,
+    title:'学包法的一点心得：手别太用力',
+    body:'转的时候手别太用力。我一开始老想捏紧，结果纸褶子全挤在一起了。\n\n松一点反而好看。',
+    tags:['雪梨纸','包法'] },
+];
+
+const KINDS = ['手法', '养护', '踩坑', '款'];
+const esc = s => String(s==null?'':s).replace(/[&<>"]/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[m]));
+/* 正文支持一点点格式：**粗** 和换行（不做完整 markdown，够用就好） */
+function fmt(s){
+  return esc(s).replace(/\*\*([^*]+)\*\*/g, '<b>$1</b>').replace(/\n\n/g, '<div class="sp"></div>').replace(/\n/g, '<br>');
+}
+const read = (k, d) => { try{ const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; }catch(e){ return d; } };
+const write = (k, v) => { try{ localStorage.setItem(k, JSON.stringify(v)); }catch(e){} };
+
+let POSTS = read(FK, null);
+if(!POSTS || !Array.isArray(POSTS.list)){
+  POSTS = { list: SEED.slice(), seeded: true };
+  write(FK, POSTS);
+}
+let LIKED = read(LK, {});
+let ME = read(MEK, null);
+let TAB = '全部';
+let newKind = '手法';
+
+function myName(){ return (ME && ME.n) ? ME.n : '我'; }
+
+/* ── 渲染 ── */
+function renderTabs(){
+  const cnt = {};
+  POSTS.list.forEach(p => cnt[p.kind] = (cnt[p.kind] || 0) + 1);
+  const all = POSTS.list.length;
+  document.getElementById('tabs').innerHTML =
+    ['全部', ...KINDS].map(k => {
+      const n = k === '全部' ? all : (cnt[k] || 0);
+      return '<button class="tab' + (TAB === k ? ' on' : '') + '" data-k="' + k + '">'
+        + k + '<i>' + n + '</i></button>';
+    }).join('');
+}
+function renderList(){
+  const list = TAB === '全部' ? POSTS.list : POSTS.list.filter(p => p.kind === TAB);
+  const box = document.getElementById('list');
+  if(!list.length){
+    box.innerHTML = '<div class="empty">这一类还没有帖子<br>点右上角「写一条」记下你踩过的坑</div>';
+    return;
+  }
+  box.innerHTML = list.map(p => {
+    const like = !!LIKED[p.id];
+    const mine = (p.author === myName());
+    return '<article class="post">'
+      + '<div class="ph">'
+      +   '<div class="av">' + (p.ch ? '<img src="chars/' + esc(p.ch) + '.webp" alt="" loading="lazy">' : '') + '</div>'
+      +   '<div class="who"><b>' + esc(p.author) + '</b><span>' + esc(p.at) + (mine ? ' · 我发的' : '') + '</span></div>'
+      +   '<span class="kk ' + esc(p.kind) + '">' + esc(p.kind) + '</span>'
+      + '</div>'
+      + '<h3>' + esc(p.title) + '</h3>'
+      + '<div class="bd">' + fmt(p.body) + '</div>'
+      + (p.tags && p.tags.length ? '<div class="tags">' + p.tags.map(t => '<span>#' + esc(t) + '</span>').join('') + '</div>' : '')
+      + '<div class="pf">'
+      +   '<button class="lk' + (like ? ' on' : '') + '" data-l="' + esc(p.id) + '">'
+      +     '<span class="ic">' + (like ? '♥' : '♡') + '</span>' + (p.likes + (like ? 1 : 0)) + '</button>'
+      +   (mine ? '<button class="del" data-d="' + esc(p.id) + '">删掉</button>' : '')
+      + '</div>'
+      + '</article>';
+  }).join('');
+}
+function render(){ renderTabs(); renderList(); }
+
+document.getElementById('tabs').addEventListener('click', e => {
+  const b = e.target.closest('.tab'); if(!b) return;
+  TAB = b.dataset.k; render();
+});
+document.getElementById('list').addEventListener('click', e => {
+  const lb = e.target.closest('.lk');
+  if(lb){
+    const id = lb.dataset.l;
+    LIKED[id] = !LIKED[id];
+    write(LK, LIKED);
+    renderList();
+    return;
+  }
+  const db = e.target.closest('.del');
+  if(db){
+    const id = db.dataset.d;
+    if(!confirm('这条经验就删掉了，确定吗？')) return;
+    POSTS.list = POSTS.list.filter(p => p.id !== id);
+    write(FK, POSTS);
+    render();
+  }
+});
+
+/* ── 发帖 ── */
+function openMk(){
+  newKind = '手法';
+  document.getElementById('kinds').innerHTML = KINDS.map(k =>
+    '<button class="kd' + (k === newKind ? ' on' : '') + '" data-k="' + k + '">' + k + '</button>').join('');
+  document.getElementById('ttl').value = '';
+  document.getElementById('bdy').value = '';
+  syncOk();
+  document.getElementById('mk').classList.add('on');
+  setTimeout(() => document.getElementById('ttl').focus(), 180);
+}
+function syncOk(){
+  const t = document.getElementById('ttl').value.trim();
+  const b = document.getElementById('bdy').value.trim();
+  const btn = document.getElementById('okBtn');
+  btn.disabled = (t.length < 4 || b.length < 10);
+  btn.textContent = t.length < 4 ? '标题再写长一点' : (b.length < 10 ? '正文再写详细点' : '发出去');
+}
+function closeMk(){ document.getElementById('mk').classList.remove('on'); }
+
+document.getElementById('kinds').addEventListener('click', e => {
+  const b = e.target.closest('.kd'); if(!b) return;
+  newKind = b.dataset.k;
+  document.querySelectorAll('.kd').forEach(x => x.classList.toggle('on', x === b));
+});
+document.getElementById('ttl').addEventListener('input', syncOk);
+document.getElementById('bdy').addEventListener('input', syncOk);
+document.getElementById('writeBtn').addEventListener('click', openMk);
+document.getElementById('cancelBtn').addEventListener('click', closeMk);
+document.getElementById('mk').addEventListener('click', e => { if(e.target.id === 'mk') closeMk(); });
+document.addEventListener('keydown', e => { if(e.key === 'Escape') closeMk(); });
+
+document.getElementById('okBtn').addEventListener('click', () => {
+  const t = document.getElementById('ttl').value.trim();
+  const b = document.getElementById('bdy').value.trim();
+  if(t.length < 4 || b.length < 10) return;
+  const d = new Date();
+  const p2 = n => (n < 10 ? '0' : '') + n;
+  POSTS.list.unshift({
+    id: 'u' + Date.now(),
+    kind: newKind,
+    author: myName(),
+    ch: (ME && ME.c) || 'c1-mint',
+    at: d.getFullYear() + '-' + p2(d.getMonth() + 1) + '-' + p2(d.getDate()) + ' ' + p2(d.getHours()) + ':' + p2(d.getMinutes()),
+    likes: 0,
+    title: t, body: b, tags: [],
+  });
+  write(FK, POSTS);
+  closeMk();
+  TAB = '全部';
+  render();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+  /* ⭐ 已登录就同时写到云端（全店可见）；没登录就保持本机草稿并说清楚。
+     RLS：写要求 owner_id = auth.uid()，未登录必然失败 —— 别假装成功。 */
+  if(window.__expPush) window.__expPush({ kind: newKind, title: t, body: b, tags: [] }, myName());
+});
+
+render();
+</script>
+<script>
+/* ══════════════════════════════════════════════════════════
+   ☁️ 经验墙 · 从云端读同事的帖子
+   ------------------------------------------------------------
+   ⚠️ 之前这里**只读本机**：页面写着"谁都能写"，其实只有自己看得到 ——
+      外面看着像社区，实际是个笔记本。这一版至少把"读"接上：
+      云端 `town_posts` 里 status=ok 的帖子全店可见（RLS 允许匿名读）。
+   ⚠️ 发帖仍然存本机：写需要登录（RLS: owner_id = auth.uid()），
+      所以状态条必须说清楚"本机草稿 · 登录后全店可见"。
+   ⚠️ 任何一步失败都不能把列表打空 —— 本地草稿和种子内容照常显示。
+   ══════════════════════════════════════════════════════════ */
+(function(){
+  var chip = document.getElementById('src');
+  function setChip(txt, ok){
+    if(!chip) return;
+    chip.textContent = txt;
+    chip.className = 'src' + (ok ? ' ok' : '');
+  }
+  /* ⚠️ SDK 70KB，而这页只有 17KB —— **不能同步加载**，否则首屏白等。
+     先让页面正常显示（本机草稿），空闲时再把 SDK 拉下来补上云端内容。 */
+  function loadSDK(cb){
+    if(window.WorkBuddyCloud) return cb();
+    var sc = document.createElement('script');
+    sc.src = 'chars/wbcloud.js';
+    sc.onload = cb;
+    sc.onerror = function(){ setChip('本机草稿 · 登录后全店可见', false); };
+    document.head.appendChild(sc);
+  }
+  /* ⚠️ CLOUD 必须在外层：`__expPush` / `initSession` 也要用它。
+     原来定义在 start() 里，结果发帖时 `if(!CLOUD) return;` 直接静默返回 ——
+     页面看着"存好了"，其实一条都没发出去。 */
+  var CLOUD = null;
+  function start(){
+  if(!window.WorkBuddyCloud){ setChip('本机草稿 · 登录后全店可见', false); return; }
+  try{
+    CLOUD = WorkBuddyCloud.createWorkBuddyCloud({
+      endpoint: 'https://onlyflowers.app.workbuddy.host',
+      oauthRelayBaseUrl: 'https://www.workbuddy.cn/v2/as/genie-baas/oauth',
+      publishableKey: 'wbpk_1Cs9r5PmFjA8STaea6PG52_SeZHZ0BZCbrJR11M3sHjUnYQR9dEhj1B'
+    });
+  }catch(e){ setChip('本机草稿 · 登录后全店可见', false); return; }
+
+  function fmtDate(iso){
+    if(!iso) return '';
+    var d = new Date(iso);
+    if(isNaN(d.getTime())) return String(iso).slice(0, 16).replace('T', ' ');
+    var p = function(n){ return (n < 10 ? '0' : '') + n; };
+    return d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate())
+      + ' ' + p(d.getHours()) + ':' + p(d.getMinutes());
+  }
+
+  CLOUD.database.from('town_posts')
+    .select('id,author_name,title,body,kind,tags,likes,created_at')
+    .eq('status', 'ok')
+    .order('created_at', { ascending: false })
+    .limit(60)
+    .then(function(r){
+      var rows = (r && r.data) || [];
+      if(!rows.length){ setChip('本机草稿 · 登录后全店可见', false); return; }
+      var have = {};
+      POSTS.list.forEach(function(p){ have[p.id] = 1; });
+      var added = 0;
+      rows.forEach(function(x){
+        var id = 'c' + x.id;
+        if(have[id]) return;
+        POSTS.list.push({
+          id: id, kind: x.kind || '手法', author: x.author_name || '同事',
+          ch: 'c2-rose', at: fmtDate(x.created_at), likes: x.likes || 0,
+          title: x.title || '', body: x.body || '',
+          tags: Array.isArray(x.tags) ? x.tags : []
+        });
+        added++;
+      });
+      if(added && typeof render === 'function') render();
+      setChip('已连上店里 · ' + rows.length + ' 条同事经验', true);
+    })
+    .catch(function(){ setChip('本机草稿 · 登录后全店可见', false); });
+    initSession();
+  }
+  /* ⭐ 发帖：有会话才写云端 */
+  window.__expPush = function(p, who){
+    if(!CLOUD) return;
+    var uid = (window.__expUser && window.__expUser.id) || '';
+    if(!uid){
+      setChip('已存本机 · 点这里登录后全店可见', false);
+      if(chip){ chip.style.cursor = 'pointer'; chip.onclick = goSignIn; }
+      return;
+    }
+    CLOUD.database.from('town_posts').insert([{
+      owner_id: uid, author_name: who || '同事', title: p.title, body: p.body,
+      kind: p.kind || '手法', tags: Array.isArray(p.tags) ? p.tags : [],
+      status: 'ok', reward: 0, likes: 0, media: []
+    }]).then(function(r){
+      if(r && r.error){ setChip('本机草稿 · 云端没写进去（' + (r.error.message || '未知') + '）', false); return; }
+      setChip('已发布到店里 · 同事都能看到', true);
+    }).catch(function(){ setChip('本机草稿 · 云端没写进去，刷新再试', false); });
+  };
+  function goSignIn(){
+    try{ sessionStorage.setItem('ss:back', '经验.html'); }catch(e){}
+    location.href = 'index.html?signin=1';
+  }
+  function initSession(){
+    try{
+      CLOUD.auth.getSession().then(function(r){
+        var s = (r && r.data) ? r.data : null;
+        window.__expUser = (s && s.user) ? s.user : null;
+        if(window.__expUser && chip){
+          setChip('已登录 · 发帖全店可见', true);
+        }
+      }).catch(function(){});
+    }catch(e){}
+  }
+
+  if(document.readyState === 'complete') setTimeout(loadSDK.bind(null, start), 200);
+  else window.addEventListener('load', function(){ setTimeout(loadSDK.bind(null, start), 200); });
+})();
+</script>
+<style>
+/* ⭐ 统一底部导航（_nav-build.py 注入） */
+.bnav{position:fixed; left:0; right:0; bottom:0; z-index:70; display:flex;
+  background:rgba(255,255,255,.96); backdrop-filter:blur(6px);
+  border-top:1px solid var(--line,#eee); padding-bottom:env(safe-area-inset-bottom)}
+.bnav a{flex:1; display:flex; flex-direction:column; align-items:center; gap:1px;
+  padding:7px 0 5px; text-decoration:none; color:var(--ink3,#999); font-size:10.5px; min-height:44px}
+.bnav a .bi{font-size:17px; line-height:1}
+.bnav a.on{color:var(--rose,#d66073); font-weight:600}
+body.hasbnav{padding-bottom:calc(62px + env(safe-area-inset-bottom))}
+</style><nav class="bnav"><a class="bn" href="index.html"><span class="bi">🏠</span>首页</a><a class="bn" href="识花训练.html"><span class="bi">🌷</span>认花</a><a class="bn" href="index.html#qk"><span class="bi">🔎</span>查价</a><a class="bn" href="在售图鉴.html"><span class="bi">🛒</span>图鉴</a><a class="bn" href="小游戏.html"><span class="bi">🎮</span>游戏</a></nav>
+<script>(function(){document.body.classList.add("hasbnav");var gh=document.getElementById("goHome");if(gh)gh.remove();var b=document.querySelector(".bnav a[href='经验.html']");if(b)b.classList.add("on");})();</script></body>
+</html>

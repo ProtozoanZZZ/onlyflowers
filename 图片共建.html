@@ -1,0 +1,740 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#2f8f72">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="只和花">
+<meta name="mobile-web-app-capable" content="yes">
+<link rel="apple-touch-icon" href="chars/c1-mint.webp">
+<title>图片共建 · 只和花</title>
+<!-- ⭐ 云服务 SDK（纯 HTML 项目 ⇒ CDN 形式，不能 import） -->
+<script src="chars/wbcloud.js"></script>
+<style>
+:root{
+  --bg:#fff8fb; --card:#fff; --ink:#43343f; --ink2:#7a6874; --ink3:#8f7986;
+  --line:#ffe3ef; --rose:#d93f7c; --leaf:#2f8f72; --gold:#b8791b;
+  --mint:#1d9e75; --red:#d64545;
+  --grad:linear-gradient(135deg,#3f8a66 0%,#2f8f72 100%);
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{
+  background:
+    radial-gradient(1100px 460px at 50% -160px, #eef6f1 0%, rgba(238,246,241,0) 62%),
+    linear-gradient(180deg,#fff8fb 0%,#f7f0e8 100%);
+  background-attachment:fixed;
+  color:var(--ink); min-height:100vh;
+  font:400 15px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+  -webkit-font-smoothing:antialiased;
+}
+button{font:inherit; cursor:pointer}
+a{color:inherit; text-decoration:none}
+input{font:inherit}
+.wrap{max-width:820px; margin:0 auto; padding:20px 16px 60px}
+
+.head{text-align:center; padding:8px 0 14px}
+.head h1{margin:0 0 6px; font-size:25px; font-weight:600; letter-spacing:2px}
+.head h1 em{font-style:normal; color:var(--leaf)}
+.head p{margin:0; font-size:12.5px; color:var(--ink3); line-height:1.7}
+
+.who{display:flex; justify-content:flex-end; align-items:center; gap:9px;
+  font-size:12.5px; color:var(--ink3); margin-bottom:6px; min-height:28px}
+
+.tabs{display:flex; gap:8px; margin:14px 0 16px; overflow-x:auto; scrollbar-width:none}
+.tabs::-webkit-scrollbar{display:none}
+.tb{flex:none; padding:10px 17px; border-radius:13px; border:1px solid var(--line);
+  background:var(--card); color:var(--ink2); font-size:14px; white-space:nowrap; transition:.15s}
+.tb:hover{border-color:var(--leaf)}
+.tb.on{background:var(--grad); border-color:transparent; color:#fff; font-weight:600; box-shadow:0 3px 0 #1e4a36}
+.tb .n{display:inline-block; margin-left:5px; font-size:11px; opacity:.75}
+
+.card{background:var(--card); border:1px solid var(--line); border-radius:16px;
+  padding:16px; box-shadow:0 2px 10px rgba(60,50,40,.05); margin-bottom:12px}
+.btn{display:inline-block; padding:13px 22px; border:0; border-radius:13px;
+  background:var(--grad); color:#fff; font-size:15px; font-weight:600; letter-spacing:.5px;
+  box-shadow:0 3px 0 #1e4a36; transition:.1s}
+.btn:hover{transform:translateY(-1px)}
+.btn:active{transform:translateY(2px); box-shadow:0 1px 0 #1e4a36}
+.btn[disabled]{background:#ddd6cc; box-shadow:0 3px 0 #c9c1b5; cursor:default; transform:none}
+.btn.ghost{background:var(--card); border:1px solid var(--line); color:var(--ink2); box-shadow:none}
+.btn.sm{padding:9px 15px; font-size:13.5px; border-radius:11px; box-shadow:0 2px 0 rgba(0,0,0,.12)}
+.empty{text-align:center; padding:34px 18px; color:var(--ink3); font-size:13.5px; line-height:1.9}
+
+.gate{background:var(--card); border:1px solid var(--line); border-radius:18px;
+  padding:30px 22px; text-align:center; box-shadow:0 4px 24px rgba(60,50,40,.08)}
+.gate .em{font-size:46px; line-height:1}
+.gate h2{margin:12px 0 8px; font-size:19px; font-weight:600}
+.gate p{margin:0 0 8px; font-size:13.5px; color:var(--ink2); line-height:1.9}
+.gate .rule{margin:16px 0 18px; font-size:12.5px; color:var(--ink3); line-height:1.9;
+  background:#f7f3ec; border-radius:12px; padding:12px 14px; text-align:left}
+
+.step{font-size:12.5px; color:var(--ink3); margin:0 0 8px; line-height:1.6}
+.step b{color:var(--leaf)}
+.sbox{position:relative; margin-bottom:10px}
+.sbox input{width:100%; padding:12px 14px; border-radius:12px; border:1px solid var(--line);
+  background:var(--card); outline:none}
+.sbox input:focus{border-color:var(--leaf)}
+.res{max-height:330px; overflow:auto; border:1px solid var(--line); border-radius:13px; background:var(--card)}
+.res .r{display:flex; gap:11px; align-items:center; padding:10px 13px; border-bottom:1px solid #f4f0e9; cursor:pointer}
+.res .r:last-child{border-bottom:0}
+.res .r:hover{background:#f9f6f1}
+.res .r img{width:46px; height:46px; object-fit:cover; border-radius:9px; background:#f4f0e9; flex:none}
+.res .r .tx{flex:1; min-width:0}
+.res .r .tx b{display:block; font-size:13.5px; font-weight:500; word-break:break-all}
+.res .r .tx span{font-size:11.5px; color:var(--ink3)}
+
+.filelab{display:block; text-align:center; padding:28px 18px; border-radius:14px;
+  border:2px dashed var(--line); background:#fdfcfa; cursor:pointer; transition:.15s}
+.filelab:hover{border-color:var(--leaf); background:#f7fbf9}
+.filelab .ic{font-size:36px; line-height:1}
+.filelab b{display:block; margin:9px 0 5px; font-size:15px}
+.filelab span{font-size:12.5px; color:var(--ink3)}
+.filelab input{display:none}
+.preview{position:relative; border-radius:14px; overflow:hidden; background:#f4f0e9;
+  aspect-ratio:1/1; display:grid; place-items:center; margin:12px 0}
+.preview img{width:100%; height:100%; object-fit:cover; display:block}
+.preview .ph{color:var(--ink3); font-size:13px; text-align:center; line-height:1.8; padding:20px}
+.preview .rm{position:absolute; top:8px; right:8px; background:rgba(0,0,0,.55); color:#fff;
+  border:0; border-radius:99px; padding:5px 11px; font-size:12px}
+
+.item{display:flex; gap:12px; align-items:flex-start; padding:13px 0; border-bottom:1px solid #f4f0e9}
+.item:last-child{border-bottom:0}
+.item img{width:70px; height:70px; object-fit:cover; border-radius:11px; background:#f4f0e9; flex:none}
+.item .tx{flex:1; min-width:0}
+.item .tx b{display:block; font-size:14px; font-weight:600; margin-bottom:4px; word-break:break-all}
+.item .tx .meta{font-size:12px; color:var(--ink3); line-height:1.7}
+.st{display:inline-block; font-size:11.5px; padding:2px 9px; border-radius:99px; margin-right:6px}
+.st.wait{background:rgba(184,134,11,.13); color:var(--gold)}
+.st.ok{background:rgba(29,158,117,.14); color:#0d6b4f}
+.st.no{background:rgba(214,69,69,.11); color:#a32d2d}
+.acts{display:flex; gap:8px; margin-top:8px; flex-wrap:wrap}
+
+.audit{background:var(--card); border:1px solid var(--line); border-radius:16px; padding:14px; margin-bottom:12px}
+.audit .top{display:flex; gap:12px; align-items:flex-start; margin-bottom:10px}
+.audit .top .old,.audit .top .new{width:104px; height:104px; object-fit:cover;
+  border-radius:12px; flex:none; background:#f4f0e9}
+.audit .top .tx{flex:1; min-width:0}
+.audit .top .tx b{display:block; font-size:14.5px; margin-bottom:5px; word-break:break-all}
+.audit .top .tx .meta{font-size:12px; color:var(--ink3); line-height:1.7}
+.lab{font-size:11.5px; color:var(--ink3); margin-bottom:4px}
+
+.bar2{display:flex; align-items:center; gap:12px; background:var(--card);
+  border:1px solid var(--line); border-radius:14px; padding:11px 15px; margin-bottom:12px;
+  font-size:13px; color:var(--ink3)}
+.bar2 b{color:var(--ink)}
+
+.foot{text-align:center; margin-top:24px; font-size:12px; color:var(--ink3); line-height:1.9}
+.foot a{display:inline-block; padding:11px 3px; margin:-7px 0}
+.spin{display:inline-block; width:14px; height:14px; border:2px solid rgba(255,255,255,.4);
+  border-top-color:#fff; border-radius:99px; animation:sp .7s linear infinite; vertical-align:-2px}
+@keyframes sp{to{transform:rotate(360deg)}}
+/*__iostap__*/
+/* iOS 手感：点按不闪灰块；按钮上的连点不触发双击缩放（双指缩放仍然可用） */
+*{-webkit-tap-highlight-color:transparent}
+button,a,input,select,textarea,label,[role="button"]{touch-action:manipulation}
+/* ⭐ 页面内提示条（替代 alert）
+   ⚠️ 原来失败/成功都用 `alert()`：会**打断操作**、手机上还挡住半个屏幕，
+      而且自动化测不到（原生对话框）。换成底部浮一条，2~3 秒自己消失。 */
+.tip{position:fixed; left:50%; bottom:calc(24px + env(safe-area-inset-bottom)); transform:translateX(-50%) translateY(8px);
+  max-width:86vw; padding:11px 16px; border-radius:12px; background:rgba(40,34,30,.92); color:#fff;
+  font-size:13px; line-height:1.5; z-index:200; opacity:0; transition:opacity .18s, transform .18s;
+  box-shadow:0 8px 24px rgba(0,0,0,.22); text-align:center}
+.tip.on{opacity:1; transform:translateX(-50%) translateY(0)}
+.tip.bad{background:rgba(160,50,45,.95)}
+/* 打回原因：卡片内联展开（替代 prompt） */
+.rejbox{display:flex; gap:8px; align-items:center; padding:10px 12px 12px}
+.rejbox input{flex:1; min-width:0; padding:11px 12px; border-radius:10px;
+  border:1px solid var(--line); font-size:13px; outline:none; background:#fff}
+.rejbox input:focus{border-color:var(--leaf)}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="who" id="who"></div>
+
+  <div class="head">
+    <h1>图片<em>共建</em></h1>
+    <p>图不对、看不清，就拍一张传上来 —— 总台采纳后，<b>小游戏里的商品图会自动换成这张</b></p>
+  </div>
+
+  <div class="tabs" id="tabs"></div>
+  <div id="stage"><div class="empty">正在连接…</div></div>
+
+  <p class="foot">
+    <a href="index.html">← 回花艺中心</a> ·
+    上传 +20 分 · 审核通过再 +50 分<br>
+    <span style="color:var(--ink3)">⚠️ 说清楚范围：采纳后换掉的是**小游戏**里的商品图；
+    图鉴页和收款系统的图仍来自管家婆/门店商品库，那些要改得去后台改。另外只有最近 80 张生效。</span><br>
+    <span style="color:var(--ink3)">图片存在云上，全店共享</span><br>
+    <!-- ⭐ 店长/总台的入口 —— 放在这里最顺（它就是"图片共建"的后台），
+         首页塞 9 张卡会乱。点进去要口令。 -->
+    <a href="管理后台.html" style="display:inline-block;margin-top:10px;padding:8px 16px;
+      border:1px solid var(--line);border-radius:11px;background:var(--card);
+      font-size:12.5px;color:var(--ink2)">🔒 店长 · 进管理后台</a>
+  </p>
+</div>
+
+<script>
+/* ══════════════════════════════════════════════════════════
+   图片共建（云端版）—— 用户原话：
+   「图片问题我感觉你可以弄一个**激励机制**，可以**用户上传**，并有**历史记录**，
+     **总台可以审核保存图片样式**，就是一个**分享、不断完善的大平台**，
+     激励可以有**积分奖励**或者其他的东西。」
+   ⇒「需要处理好，这种上传很重要，可以让用户一起完善好功能，**需要实现**。」
+
+   流程：微信登录 → 传图（云存储 + 一张缩略图进库）→ 总台审核 → **采纳后小游戏自动用新图**
+
+   ⚠️⚠️ 四条必须守住的规矩（每条都对应一个"不这么写就会坏"）：
+     ① **Storage 只对有身份的人开放** ⇒ 没登录不能上传/列举/下载，
+        要渲染登录界面而不是硬传（传了也是 42501，而且用户看不懂）。
+     ② **INSERT 不能自己传 owner_id** —— 它由 `DEFAULT auth.uid()` 在**服务端**填，
+        RLS 的 `WITH CHECK (owner_id = auth.uid())` 会拒绝伪造的归属。
+     ③ **审核要改"别人的"记录**，而 RLS 只让改自己的 ⇒ 走 `pic_review()` 这个
+        SECURITY DEFINER 函数（它绕开 RLS，所以带口令校验 + 只允许改 wait 状态的行）。
+        权限判在**服务端**，不是前端藏个按钮就算。
+     ④ **图片是签名 URL**（默认 600 秒过期）⇒ 每次进页面**实时换一批**，
+        不能缓存下来长期用（缓存了过一会儿全变裂图）。
+   ══════════════════════════════════════════════════════════ */
+const ROWS = [["只和花玫瑰","img/ae8d233f3ddac034.jpg","鲜花"],["染色康乃馨紫色","img/5111a67ea30f81e4.jpg","鲜花"],["花园玫瑰 映君","img/24729f4ff3548d0c.jpg","鲜花"],["粗陶褐罐瓶","img/31dc161961f55fc0.jpg","资材"],["秋海棠叶","img/28ecdfedd582fc32.jpg","鲜花"],["绣球 浅粉色 甜蜜璀璨","img/37fc2f99e357e485.jpg","鲜花"],["福禄考 粉色","img/7a092b2c42c6c5c0.jpg","鲜花"],["瓜皮佛手虎尾兰","img/5fbd0e387a118e3e.jpg","绿植"],["惠比寿大黑系块根多肉","img/1bb78a31012f846f.jpg","绿植"],["金刺乳突球属迷你仙人球","img/f627036f4b05b92c.jpg","绿植"],["彩虹马齿苋 锦叶","img/7ae564913b834f5c.jpg","绿植"],["福禄桐小","img/2c8cb8b0c362bb34.jpg","绿植"],["琥珀花瓶","img/0be8b4c7fbe5abb8.jpg","资材"],["小暑花瓶","img/_dead.svg","资材"],["大暑花瓶","img/65c0571a9abb31ad.jpg","资材"],["小山地玫瑰 咖啡","img/2de9fdc43b2322a2.jpg","绿植"],["山地玫瑰","img/da433a3f28f03324.jpg","绿植"],["雪果 毛核木 粉色圆果果","img/2c36e8d95b65f899.jpg","鲜花"],["牡丹菊梦幻浅紫 极光","img/c33fe3d154b6eed3.jpg","鲜花"],["重瓣百合粉色 多头 伊莎贝","img/b8f2ac21dfbaf501.jpg","鲜花"],["向日葵 琉璃酒红","img/3d4bf8734e05e329.jpg","鲜花"],["进口玫瑰 蓝色沙子","img/bf4bbfb68b4bd557.jpg","鲜花"],["向日葵 橘黄黑心","img/eaae4f538c607d61.jpg","鲜花"],["进口玫瑰 欧若拉","img/cbc18ed138069882.jpg","鲜花"],["绣球 蓝色白边 孔雀","img/785c2e9195f4e16b.jpg","鲜花"],["金合欢 圣诞花苞","img/0e54a6d0948f601b.jpg","鲜花"],["三公紫 蓝莓","img/55141b00f208fcbd.jpg","鲜花"],["重瓣向日葵 泰迪","img/f5533f017f67e6bc.jpg","鲜花"],["单头单瓣芍药淡粉黄芯 樱草","img/318e33bdd94fb64c.jpg","鲜花"],["绿铃草","img/da22be33c5d52079.jpg","鲜花"],["锥形绣球 宝塔绣球 浅绿色","img/9351b61425a099fc.jpg","鲜花"],["红玫瑰 娜欧米","img/155f8b48b52dfdfa.jpg","鲜花"],["进口玫瑰 红玫瑰Explo","img/6da9394644550926.jpg","鲜花"],["艾莎玫瑰","img/943716e7a0a97ee3.jpg","鲜花"],["橙玫瑰 国王日 埃及艳后","img/205f41926139b758.jpg","鲜花"],["黄玫瑰 月光漫步 金枝玉叶","img/71959af34d3dff46.jpg","鲜花"],["火焰兰","img/d9f7a3160de8ac5e.jpg","鲜花"],["绿玫瑰 小乔","img/274bc8cb2b3b5fe6.jpg","鲜花"],["浅紫玫瑰 海洋之歌","img/309e447639a132bb.jpg","鲜花"],["紫玫瑰 气场","img/1cacebd78d77e829.jpg","鲜花"],["桃玫瑰 弗洛伊德","img/dca30696ababee30.jpg","鲜花"],["兔葵 菟葵 铁筷子","img/bbad815804b16f83.jpg","鲜花"],["粉红雪山","img/9783b5dff70cf070.jpg","鲜花"],["大头洋牡丹 河内粉","img/0470b98363d13517.jpg","鲜花"],["香槟玫瑰 蜜桃雪山","img/48a08ea80bc6d228.jpg","鲜花"],["白玫瑰 白雪山 白色双鱼座","img/ea8457e189e66922.jpg","鲜花"],["魔术先生","img/fda1107f44c0192b.jpg","鲜花"],["金鹅绒","img/178d4005d80ef5f8.jpg","鲜花"],["耐心 泰勒","img/efe18c92a530239d.jpg","鲜花"],["金百合竹 切枝","img/8a49c7040941efa3.jpg","鲜花"],["蔷薇果 红色果实","img/381895b19219f846.jpg","鲜花"],["络新妇切花","img/c048015ee09190a8.png","鲜花"],["富贵鸟蕉 蟹钳","img/26eb04310745eb81.jpg","鲜花"],["红满堂果 野海棠","img/9106438b0425472f.jpg","鲜花"],["小飞燕草紫色","img/c8daf324e34d1dd4.jpg","鲜花"],["小飞燕草蓝色","img/2ac53dca9f63713f.jpg","鲜花"],["小飞燕草粉色","img/e32db4f416fceee3.jpg","鲜花"],["小飞燕草浅蓝色","img/b5e7904c5e425e50.jpg","鲜花"],["小南瓜 旋花茄","img/ca1f39a98e8a3b0b.jpg","鲜花"],["朱丽叶","img/9a9cc556461730e3.jpg","鲜花"],["洛神","img/bc52b32176e94c45.jpg","鲜花"],["卡布奇诺","img/c1c42e789570ffa3.jpg","鲜花"],["蕾丝花白色 白飞香 雪珠","img/a2bf4171d63c906a.jpg","鲜花"],["栀子叶 切枝","img/25492850d601764f.jpg","鲜花"],["尤加利串叶","img/7b0922d22872458b.jpg","鲜花"],["曼塔","img/6638fa5292a9eedd.jpg","鲜花"],["尤加利圆叶 苹果叶","img/83b7ce75a785bfd1.jpg","鲜花"],["猪小姐 心火","img/6fd1fb8758e26666.jpg","鲜花"],["红边绿玫瑰 苹果杰克","img/c6d77b5e46743a05.jpg","鲜花"],["中国腊梅 黄金梅 中国蜡梅","img/e92447d141342a01.jpg","鲜花"],["珍珠项链 双鱼座","img/34620e196b038165.jpg","鲜花"],["墨西哥桔叶","img/1c5b4094c67af9f3.jpg","鲜花"],["木百合","img/d524460817fc9d48.jpg","鲜花"],["薄荷切枝 清香翠绿的切叶花","img/31d6dd3f51eb2585.jpg","鲜花"],["百子莲","img/4522e56655d36622.jpg","鲜花"],["丁香花白色","img/21c26a08dcc3e381.jpg","鲜花"],["彼岸花 石蒜","img/5bb8c153da543f97.jpg","鲜花"],["吊米 山里红 红小米","img/3f953447fbbe40d1.jpg","鲜花"],["大头洋牡丹 樱花粉","img/076d40e27556343b.jpg","鲜花"],["大头洋牡丹 瑞香","img/74c539a718444b38.jpg","鲜花"],["玛格丽特菊白色 茼蒿菊","img/266f11ca4cc7f4c2.jpg","鲜花"],["康乃馨 可可西里","img/c32adab776ad006a.jpg","鲜花"],["重瓣百合白色 多头 冰美人","img/0348ac4d82f22035.jpg","鲜花"],["多头玫瑰 果汁阳台","img/1e7ade075397dbad.jpg","鲜花"],["稠李 枝","img/b85484864a2258b8.jpg","鲜花"],["杏仁奶糖","img/6d7cc94cc454edbb.jpg","鲜花"],["中国桔梗白色","img/7fcc17371862a1d4.jpg","鲜花"],["宫灯百合","img/9df5e6421dc7850c.jpg","鲜花"],["巧克力朱蕉","img/609bf5d5b08c91c6.jpg","鲜花"],["姜荷花粉色","img/2204a46de274ffe1.jpg","鲜花"],["胡姬花紫色 万代兰紫色","img/a1191dd5efa3c6c1.jpg","鲜花"],["白廖草白色","img/da41a755ff835e12.jpg","鲜花"],["凤尾蕨叶","img/e3cc597657d39fbb.jpg","鲜花"],["红辣椒果 苹果椒","img/42b95e0da23573cf.jpg","鲜花"],["流沙 银溪","img/a4c2fd1ca4a4ccdb.jpg","鲜花"],["风铃椒 铃铛椒","img/e4e7ad3d5b560af6.jpg","鲜花"],["酸浆果 灯笼果","img/df55f5b66fd8cf09.jpg","鲜花"],["情人泪 橙色","img/6bf103156cd565b7.jpg","鲜花"],["松虫草浅粉色 浅浅粉","img/c950f346a8756338.jpg","鲜花"],["单头芍药大头浅粉 枕边语","img/4375100e3c07fe47.jpg","鲜花"],["绣球 粉色 初恋粉","img/5b1c66c8bde70285.jpg","鲜花"],["绣球 浅紫 初恋","img/6989baadfb288884.jpg","鲜花"],["绣球 白色","img/9650e768c0894fae.jpg","鲜花"],["绣球 翠绿","img/e80a6f179a212acd.jpg","鲜花"],["绣球 粉紫","img/730055d9ca77798b.jpg","鲜花"],["绣球 蓝铃 重瓣","img/b6c5205023e061c1.jpg","鲜花"],["牡丹菊葡萄紫","img/0c42349d389c9568.jpg","鲜花"],["星芹 红色","img/ac19cc4dce2a0f31.jpg","鲜花"],["彩叶墨西哥桔叶","img/57008121563bf064.jpg","鲜花"],["巧克力秋英","img/d3d61c3779b82381.jpg","鲜花"],["鲁冰花黄色","img/4818fd8269c01aef.jpg","鲜花"],["鲁冰花紫色","img/66858fd2ab2f9ec2.jpg","鲜花"],["鲁冰花桃红","img/d0ffa05465351801.jpg","鲜花"],["大菊白色","img/678547350641b4cf.jpg","鲜花"],["大菊粉色","img/ba27ed613245527d.jpg","鲜花"],["大菊金色","img/df4fd0e83408f9d0.jpg","鲜花"],["荷包牡丹","img/c1bf93b19ea28b72.jpg","鲜花"],["油菜花","img/3961f93531362665.jpg","鲜花"],["谷雨花瓶 白色瓷瓶 花器","img/d1a53e34062c1329.jpg","资材"],["兔尾草 切花","img/9979c7722156e5ad.jpg","鲜花"],["康乃馨浅紫 蓝姬","img/a735638aacabfcd3.jpg","鲜花"],["多头康乃馨 浅粉太子","img/126d9590cdf4b437.jpg","鲜花"],["别碰我的秀发 含羞草","img/d6283e18652d93ed.jpg","绿植"],["进口玫瑰 暮色秋","img/ce54ef5f539ec956.jpg","鲜花"],["小葱花 小弯葱","img/201f6a47b98b8ae4.jpg","鲜花"],["小米花 石碱花 肥皂花 粉","img/078732f164a91efa.jpg","鲜花"],["瓜叶菊","img/02eec94b6f891184.jpg","鲜花"],["圣心百合 雀梅 白色","img/3f3db84c01f79499.jpg","鲜花"],["进口玫瑰甜蜜欧若拉","img/d2cad526d963aa0c.jpg","鲜花"],["进口玫瑰蓝色白心","img/2cd74ba6fcaec609.jpg","鲜花"],["进口玫瑰 小粉彩 Boul","img/d1a572fdd1322810.jpg","鲜花"],["进口玫瑰 蓝薰衣草","img/c49ce3b3e8938f45.jpg","鲜花"],["进口玫瑰 苹果绿","img/24613e7c4ae52282.jpg","鲜花"],["进口玫瑰 抹茶灰","img/e411ca3071790775.jpg","鲜花"],["进口玫瑰 柠檬酒","img/8985aa1aade67d10.jpg","鲜花"],["鸭掌木","img/5ea19e1eb5d6a4e9.jpg","绿植"],["彩叶签名树","img/fcc42909e6bf1627.jpg","绿植"],["绿巨人","img/bf0bbd91857ac5d2.jpg","绿植"],["桃花枝","img/7eab4a306ca795f1.jpg","鲜花"],["高山杜鹃","img/e8ea382860e39b2b.jpg","绿植"],["马上有钱 钱串","img/4521e85c6bb400fe.jpg","绿植"],["龙兰蝴蝶兰","img/03fae84270794065.jpg","绿植"],["招财猫小","img/3fe426ccff14cad8.jpg","绿植"],["绿帝王 蔓绿绒盆栽100","img/f039511563b8e6bb.jpg","绿植"],["Oxalis 日落之舞 熔","img/a71246516e1530f9.jpg","绿植"],["雪莹常春藤 雪ほたる绿植","img/87e670d387467787.jpg","绿植"],["红玉珠","img/31532165bc0d7d73.jpg","绿植"],["南天竹 苔玉","img/8273c27d41238eb4.jpg","绿植"],["云朵瓶 花器","img/9198c5f868fa29a5.jpg","资材"],["苔藓圣诞树","img/d523fa795dee5b4e.jpg","绿植"],["柳叶麒麟","img/7e1a07bab500a030.jpg","绿植"],["只和花包装-花囡 白牛皮","img/fadecb600ca882bb.jpg","资材"],["只和花包装-敦煌 牛皮纸","img/e5882a10565afa95.jpg","资材"],["只和花包装-欧姬芙 《白鸢","img/0ccf346833b6b27c.jpg","资材"],["只和花包装-莫奈 《睡莲》","img/5be931dcfe1cc220.jpg","资材"],["只和花包装-莫里斯《静物》","img/1fdb87af367cbaa1.jpg","资材"],["只和花包装-金属银色包装 ","img/54f69a638decf9c1.jpg","资材"],["蝴蝶兰青苹果","img/0f0b48bed731d168.jpg","绿植"],["琥珀波纹瓶 花器","img/21a9dde5fcc6ebfb.jpg","资材"],["只和花包装-夏加尔星恋 金","img/e73610bf0bb3ae1a.jpg","资材"],["巴西木水培 如鱼得水","img/8ec0e659e9693814.jpg","绿植"],["静美花瓶 全圆波纹瓶 花器","img/86851836c9c65a9b.jpg","资材"],["直桶3010白花瓶","img/1a8c23ecc5c11e87.jpg","资材"],["直桶2510白花瓶","img/8e53ae6c96ec7f97.jpg","资材"],["直桶1510白花瓶","img/1f5f90d64d9128c9.jpg","资材"],["彩皇后 花叶外年青","img/4703bf07faab9c95.jpg","绿植"],["小香松","img/a2000f07f1a0472c.jpg","绿植"],["小柠檬树","img/65f890a1f1eac24d.jpg","绿植"],["卷叶垂榕 形态奇特的卷叶榕","img/35a079eec3ff7488.jpg","绿植"],["金玉满堂绿果","img/34854d8ba3abc7ba.jpg","绿植"],["水培巴西木","img/5617ef45947a078d.jpg","绿植"],["Xanadu 仙羽蔓绿绒 ","img/3804f2bff33de635.jpg","绿植"],["Dracaena 旋叶铁 ","img/ca55e5c789d88eb1.jpg","绿植"],["签名树","img/58180ea7fa83c484.jpg","绿植"],["长叶皇后花烛 火鹤皇后 绿","img/be421150b4ddf28e.jpg","绿植"],["澳洲杉苔藓球","img/a85f7ef3075fa184.jpg","绿植"],["Araucaria 异叶南","img/9a0a82fbdeabc140.jpg","绿植"],["异叶南洋杉","img/5d708327a652174a.jpg","绿植"],["Asparagus 文竹微","img/0e5f6f8a9c848386.jpg","绿植"],["雀斑小姐橡皮树","img/eed9a721883c8a0d.jpg","绿植"],["罗汉松微景观 绿植","img/4f10145d81ce3f48.jpg","绿植"],["长生草多肉组合","img/dff3408ea7b2452a.jpg","绿植"],["Agave 雷神龙舌兰","img/7c6165a629823176.jpg","绿植"],["Highway 海威秋海棠","img/549b8231a2dc1226.jpg","绿植"],["发财树黑盆","img/59392260b6ee2683.jpg","绿植"],["Euphorbia 小光棍","img/520666861e6b6cb9.jpg","绿植"],["银手指 耐干开花的多肉","img/ccb9560e4477c607.jpg","绿植"],["姬星美人 多肉盆栽 黑色","img/84b90648ec281258.jpg","绿植"],["快乐叶子 花斑叶绿萝","img/7b34073d385ea365.jpg","绿植"],["Hildewintera ","img/2c5922509096039a.jpg","绿植"],["巴西木 香龙血树","img/49e2b4789aeca7bc.jpg","绿植"],["紫玉露 冰玉露 多肉","img/2cd95d3d7981bbf7.jpg","绿植"],["十二卷 蛇尾兰多肉","img/a40ea96cd0693be5.jpg","绿植"],["Dra. 小密叶龙血树 绿","img/ce59ef15c6a4db9a.jpg","绿植"],["巨凤之卵","img/fddf578b862ce5be.jpg","绿植"],["狐尾虎皮兰 千岁兰 耐干易","img/77b80474a0c868bb.jpg","绿植"],["雀舌黄杨 造型珍贵的东方盆","img/092b87cb00df5000.jpg","绿植"],["大酒瓶兰落地","img/63619712153ea71a.jpg","绿植"],["Sedum 绿龟卵 多肉植","img/2b3b555d19ded995.jpg","绿植"],["Podocarpus 罗汉","img/6e33d5123dd8f72e.jpg","绿植"],["Euphorbia 铜绿麒","img/34e05cc8d2bd83ff.jpg","绿植"],["Rhapis 观音竹 棕竹","img/2cb252018dd1fef1.jpg","绿植"],["Philodendron ","img/7b8438dce93e3fbd.jpg","绿植"],["绿盆花叶鸭掌木","img/198d1b276f8ad081.jpg","绿植"],["碧雷鼓 形态奇特的耐干植物","img/1799f754c881ae92.jpg","绿植"],["观崖 滴水循环石盆景微景观","img/27b8fe3df00eedb0.jpg","绿植"],["Podocarpus 竹柏","img/986626ccc6f71a12.jpg","绿植"],["罗汉松咖啡盆","img/446bc9e85146fbc1.jpg","绿植"],["Cupressus 柏木 ","img/db4d2f5048b48fa5.jpg","绿植"],["如意红碧玉 耐养漂亮绿植","img/26f2ed6416625f20.jpg","绿植"],["发财树盆景","img/e645717bca83911d.jpg","绿植"],["Dracaena 多头开运","img/ae17281a03ff7033.jpg","绿植"],["Narcissus 水仙花","img/9ff567949f0ad467.jpg","绿植"],["Kalanchoe 长寿花","img/f8554b44223ea594.jpg","绿植"],["密叶龙血树 棕色盆 盆栽 ","img/ad3bfbce1712e66f.jpg","绿植"],["Pinus 黑松 小盆景","img/2cc5fbbeceb00e2b.jpg","绿植"],["Grusonii 金琥丸 ","img/c2ffd8f6e0bb3a20.jpg","绿植"],["Pteridium 吉姆蕨","img/eb5082cce9e05395.jpg","绿植"],["Acer 鸡爪枫 红似火的","img/0b445ea8fdf9193e.jpg","绿植"],["Carnation 康乃馨","img/977b79d7f7389b74.jpg","绿植"],["Stromanthe 紫背","img/8bd443245213694b.jpg","绿植"],["Hydrocotyle 铜","img/774bda06c5fb1eff.jpg","绿植"],["Phil. 蔓绿绒 寓意轻","img/a3e67505413b2291.jpg","绿植"],["Euphorbia 银角珊","img/814b44830d575216.jpg","绿植"],["Medusa 美杜莎造型空","img/23518523d7306fa2.jpg","绿植"],["Fittonia 网纹草 ","img/8f2251473f0fb39e.jpg","绿植"],["Sunset 吹雪松之锦绿","img/8f2da432906123ee.jpg","绿植"],["Hyacinth 风信子盆","img/fcd8e05fbaf6ff05.jpg","绿植"],["Rhaphiolepis ","img/10c31babf21228cd.jpg","绿植"],["锦晃星","img/85123bb6e37253c1.jpg","绿植"],["Snowball 毛绒绒白","img/c7372a468ebe8cf0.jpg","绿植"],["Agave 吹上龙舌兰 常","img/23176569cac20431.jpg","绿植"],["爱心碧玉 防辐射吸甲醛还美","img/ffa72722a442cf57.jpg","绿植"],["Sunflower 向日葵","img/5bd04f14f4ebb10c.jpg","绿植"],["Sedum 老桩绿龟卵 耐","img/cecd7f08ef8f532a.jpg","绿植"],["Firesticks 红珊","img/7a193cb81bd6b10d.jpg","绿植"],["Coccoloba 海葡萄","img/8721a140ccafdec8.jpg","绿植"],["Ceropegia 吊灯花","img/27a4fce72df107b4.jpg","绿植"],["Wedding 婚礼油画 ","img/562f6f940fa6ce80.jpg","绿植"],["Fairy Castle ","img/f393c71bfc046585.jpg","绿植"],["马达加斯加茉莉 花卉","img/5d7c4717da11c940.jpg","绿植"],["Nematanthus 金","img/a73c8f50f67f5bb0.jpg","绿植"],["Indian Rubber","img/6c514a66774718a1.jpg","绿植"],["大绿叶百合竹 盆栽 2M","img/efabc4fdb5efbc04.jpg","绿植"],["Pailulacaria ","img/377c10d00a088e21.jpg","绿植"],["Maranta 蜻蜓 叶蝉","img/2035d2ebf25b7812.jpg","绿植"],["旧品停售","img/55c823048167aeb8.jpg","绿植"],["Staghorn 鹿蕨 鹿","img/b6ef097f628e4fa5.jpg","绿植"],["万岁山 中华掌 仙人掌","img/c6116f2395f66f94.jpg","绿植"],["Cy. 墨兰 开花香四溢 ","img/bc2b6102b82c76b8.jpg","绿植"],["槲寄生掌 倾泻的瀑布开花丝","img/725614c640904a2a.jpg","绿植"],["Bluebird 蓝鸟 石","img/e4330c3609279a8a.jpg","绿植"],["Serissa 六月雪 童","img/a492e165a2a2f949.jpg","绿植"],["Morgania 翡翠景天","img/d615b5230f18649e.jpg","绿植"],["Cy. 香花兰花 四季兰 ","img/892c44c7b201c474.jpg","绿植"],["停售旧品","img/2b1265b2d33912be.jpg","绿植"],["Letizia 蒂亚 绿焰","img/f8ac65d46d585977.jpg","绿植"],["虎皮兰 绿植","img/edbf2cff816e8c0c.jpg","绿植"],["Skimmia 紫玉珊瑚 ","img/d7093ec7fed37dca.jpg","绿植"],["Tail 菊丸 王玉珠帘 ","img/11229f6f015e427c.jpg","绿植"],["Pilea 网红的镜面草 ","img/6da247b5316424cf.jpg","绿植"],["Zebrina 斑马竹芋荷","img/db7e47f35616940d.jpg","绿植"],["Asparagus 文竹 ","img/851cbc9ae9bfb7fb.jpg","绿植"],["Medinilla 宝莲灯","img/1cb78cb3471fdd19.jpg","绿植"],["熊童子锦多肉 小熊握握手","img/61517dfda94c80be.jpg","绿植"],["Euphorbia 铁海棠","img/22ea11cc80428137.jpg","绿植"],["Umbrella 日本大叶","img/3461872bfc644286.jpg","绿植"],["Tillandsia 松萝","img/81f8d488f6e0e34e.jpg","绿植"],["吊竹梅 绿植","img/751ba69659f05e6a.jpg","绿植"],["大龙血树 落地","img/1183c7a5c033fc68.jpg","绿植"],["钱串 星乙女 多肉","img/7787ca8a07ad4d4b.jpg","绿植"],["跳舞兰","img/f177369f32578b9f.jpg","绿植"],["步行者虎尾兰","img/8ef0c3f04bd42dcb.jpg","绿植"],["Chloro. 进口卷叶吊","img/34185abf2497482f.jpg","绿植"],["招财猫大","img/ed4bb7fc3e16c594.jpg","绿植"],["钻石翡翠 满眼翠绿的绿植","img/a6a303aa348a3a31.jpg","绿植"],["熊猫 绿植","img/3e16ff307499b6d9.jpg","绿植"],["Hippeastrum 朱","img/eb820bd9813ca900.jpg","绿植"],["Euphorbia 光棍树","img/d841fbf5ee873f21.jpg","绿植"],["Zwartkop 黑法师绿","img/a7f508fa847d6f94.jpg","绿植"],["Lobelia 半边莲 长","img/aea4571b92d8ddfe.jpg","绿植"],["Golden Leaves","img/0af50f49a0a63ea2.jpg","绿植"],["Echeveria lil","img/392260b77aa652ab.jpg","绿植"],["Monstera 仙洞万年","img/fe5f90b38bbd1655.jpg","绿植"],["Aga. 翡翠盘 狐尾龙舌","img/029f50e34e4184e8.jpg","绿植"],["月光虎尾兰","img/8d8b8af6e96a24fa.jpg","绿植"],["Clarinervium ","img/6bdc5840a75f3822.jpg","绿植"],["巨硫桑","img/1c1b547f22afc81b.jpg","绿植"],["Aloe 芦荟 耐干耐活 ","img/84042b4ecfee32a0.jpg","绿植"],["Nephrolepis 霸","img/dc75ff2125a61899.jpg","绿植"],["Rowl. 翡翠珠 情人泪","img/da23c55baa326b2e.jpg","绿植"],["Chloro. 吊兰耐阴开","img/cfc1fad8a9494700.jpg","绿植"],["Serissa 悬崖六月雪","img/44f00275a401e67f.jpg","绿植"],["Crassula 漂亮又耐","img/4b5f15003510a145.jpg","绿植"],["Epipremnum 麒麟","img/2274e76a7206c193.jpg","绿植"],["圆叶虎尾兰 筒棒叶虎尾兰 ","img/9f26b88b9d3dc71b.jpg","绿植"],["袖珍椰子 居家办公遇见雨林","img/b9c52d95d037eafb.jpg","绿植"],["栀子花","img/57854eb80a37edfe.jpg","绿植"],["金钱龟 绿植","img/750b0ca83e47f2c5.jpg","绿植"],["Loire 劳尔 乙女牡丹","img/1744fea33fe8e6ec.jpg","绿植"],["Hedera 常春藤 很有","img/54d795f3108b8471.jpg","绿植"],["镜面草造型 绿植","img/86b7d12e18bb2451.jpg","绿植"],["Hatiora 青柳 猿恋","img/f493843854aff2fa.jpg","绿植"],["Asplenium 鸟巢蕨","img/bf2cbf2c9785b4f3.jpg","绿植"],["蜈蚣珊瑚 青龙 怪龙 龙凤","img/dbc3180374d9d9bc.jpg","绿植"],["Dischidia 纽扣藤","img/7d0837c927afacfc.jpg","绿植"],["Alsophila 观音莲","img/56bacb18a3212b5b.jpg","绿植"],["Pachyphytum 婴","img/68654fceeef8c477.jpg","绿植"],["眼镜蛇巢蕨","img/55d3597e7cd2d230.jpg","绿植"],["红边龙血树 千年木 马尾铁","img/50cd51f981fb2a1e.jpg","绿植"],["Alluaudia pro","img/7906cb4515d4f892.jpg","绿植"],["密叶猴耳环","img/6eeff7e941922a79.jpg","绿植"],["Calathea 绒叶肖竹","img/72b967afa2b73b51.jpg","绿植"],["Bamboo 竻竹 勒竹 ","img/1a1de3b1dca213e4.jpg","绿植"],["白掌 一帆风顺吉祥花 绿植","img/b8aeb3664895a9c9.jpg","绿植"],["Euphorbia 霸王鞭","img/7ecdfb33f35c5f6b.jpg","绿植"],["金丝猴蕨 绿植","img/3a52dd35a8c9ff9a.jpg","绿植"],["豆瓣碧玉 签名树 防辐射吸","img/2e325e89fcf8806d.jpg","绿植"],["金边龙血树 金百合竹 绿植","img/87e743f5a2bd0ea6.jpg","绿植"],["单颗蝴蝶兰 盆栽 【不要盘","img/e23e1b6f417919b9.jpg","绿植"],["Cactus 仙人掌 萌萌","img/feb32dc2c360452b.jpg","绿植"],["Artocarpus 面包","img/51e3005cdd9b30ba.jpg","绿植"],["Epipremnum 吸甲","img/5b04c20580dab0ac.jpg","绿植"],["Meridian 女王花笠","img/b1bedad506c31e26.jpg","绿植"],["Cycas 铁树 绿植","img/e5e42646e24e97fd.jpg","绿植"],["猴尾柱 九尾狐 多肉","img/2f59a1327b4610cb.jpg","绿植"],["Stapelia 大花犀角","img/11b0e440ccd2786a.jpg","绿植"],["Stephania 金线吊","img/165d98937a00cbb6.jpg","绿植"],["Sinningia 断崖女","img/d1e532c2a6eaf0cc.jpg","绿植"],["Euphorbia 皱叶麒","img/7c5db016da3ab4fc.jpg","绿植"],["长生草佛座莲 观音座莲 多","img/c5de2f79e56e6225.jpg","绿植"],["Crossostephiu","img/94d902e766bd60c1.jpg","绿植"],["大发财树","img/c61c786e62ec34f9.jpg","绿植"],["Nepenthes 猪笼草","img/1ff546db5faf7624.jpg","绿植"],["大酒瓶兰","img/1744b8716a9b19f4.jpg","绿植"],["Echinocactus ","img/562eefa622873b82.jpg","绿植"],["Ficus 三角榕 爱心榕","img/0f1bc53c67c27e0a.jpg","绿植"],["酒瓶兰 小","img/440f06913bce1473.jpg","绿植"],["Cycas 铁树 云南铁树","img/ef3a1a57b480294c.jpg","绿植"],["Lithops 石生花 萌","img/3870b6a828c6c067.jpg","绿植"],["Jatropha 佛肚树 ","img/fa4633f94d2a41b0.jpg","绿植"],["Monstera 龟背竹 ","img/7839b54e7e5e9a08.jpg","绿植"],["Aloe variegat","img/7445b8a436e1661f.jpg","绿植"],["Pogonatherum ","img/87985d2e0859b6b6.jpg","绿植"],["Eucalyptus 尤加","img/fabf8c358bd424e3.jpg","绿植"],["Sedum pachyph","img/b2826b8895d99d8d.jpg","绿植"],["Bamboo 毛竹造型 宁","img/2824d2469d5ab36e.jpg","绿植"],["锯齿昙花 鱼骨令箭","img/5420ee2b27dcff70.jpg","绿植"],["Sedum 绿龟卵 像卡通","img/ca5317ca26b49c70.jpg","绿植"],["百合竹小造型","img/62451bdca0fff4db.jpg","绿植"],["冰裂纹琥珀流光花瓶 花器 ","img/3dd53ad3caafc133.jpg","资材"],["绿天鹅绒海芋 聚宝盆","img/17927760087edda4.jpg","绿植"],["Murraya 七里香 九","img/19332cb14625abca.jpg","绿植"],["葡萄风信子","img/e119b5d7a02dd3a4.jpg","绿植"],["Garcinia 福木 福","img/41b1221a5678fc73.jpg","绿植"],["Crassula 玉树琼花","img/e9139f9c52add739.jpg","绿植"],["Flame 漂亮的花叶络石","img/9aeb48fb6153a579.jpg","绿植"],["只和花包装-欧姬芙 《水下","img/5bc72fbbfd1bbd3b.jpg","资材"],["Gothic 绿色竖纹圆口","img/6fe9c8e8c34967c0.jpg","资材"],["大柠檬树","img/e8a108379e8a3e57.jpg","绿植"],["Ebony 乌木 美乌 多","img/baa0f4fdead265b3.jpg","绿植"],["铁筷子","img/8d4b670591c0a3a7.jpg","绿植"],["只和花包装-欧姬芙 《木槿","img/5cc3f81fde870fde.jpg","资材"],["双色喜炮凤梨","img/d1f429cc2c041f64.jpg","绿植"],["Penis 成程柱 鸡鸡柱","img/804bcfce7c65aed1.jpg","绿植"],["虹之玉缀化","img/b8e8d21d11d54269.jpg","绿植"],["Myers 狐尾天门冬 狐","img/cc0ea07107097999.jpg","绿植"],["黑色现代褶皱流线瓶 花器","img/20d9eb5c682ee39d.jpg","资材"],["精品大花仙客来","img/fdbc908487daacbd.jpg","绿植"],["Clerodendrum ","img/5d6f05deaa51d59c.jpg","绿植"],["Sagina 珍珠草 地兰","img/208bc00f548115d3.jpg","绿植"],["只和花包装-时光花刻 森绿","img/194f09bb6555037c.jpg","资材"],["Cereoideae 龙卷","img/8d4e8474c3d0bf30.jpg","绿植"],["Zamia 墨西哥铁 美叶","img/5425a2afe3575211.jpg","绿植"],["和竹. 盆景造型 Rhap","img/d639a3e93736d4d9.jpg","绿植"],["Tulip 郁金香盆栽花卉","img/2f31eb189c2cb381.jpg","绿植"],["只和花包装-马蒂斯 《鹦鹉","img/c9d329cdcea7e905.jpg","资材"],["Begonia 斑叶竹节秋","img/0a17149a17c1cfb9.jpg","绿植"],["随机多肉组合小盆栽 居家办","img/16cbb4a141082ef2.jpg","绿植"],["银龙海芋 白犀牛","img/40f70ea6487d1397.jpg","绿植"],["大花铁海棠 虎刺梅 耐养花","img/4e47073c590bbe64.jpg","绿植"],["Tiziano 提香 高档","img/c3c4b354cc46f1ed.jpg","资材"],["只和花养护卡片-红色","img/d84c06a21f563409.jpg","资材"],["A.Tulip 红宝石 澳","img/b5c320546ce0a5a0.jpg","资材"],["Rubber 黑金刚大橡皮","img/8616f42185427312.jpg","绿植"],["Aeonium 艳日辉 星","img/77f6f0f215dd07a1.jpg","绿植"],["Dracaena 香龙血树","img/a99da40456322d0c.jpg","绿植"],["Doric 法式风灯瓶 花","img/a19379c02cefc58a.jpg","资材"],["富贵蕨 龙船蕨 赤头蕨 耐","img/9feeaf4b05faeb1d.jpg","绿植"],["星兜","img/7e7e0efa2caf7908.jpg","绿植"],["Lantana 五色梅 马","img/0619d0435454ddd2.jpg","绿植"],["粉色爱奥尼花瓶 花器","img/7f3cd9a32251ddad.jpg","资材"],["蓝柱盆栽 多肉","img/c9352638c24ded86.jpg","绿植"],["Begonia 四季秋海棠","img/4fee19edb60abde2.jpg","绿植"],["Fuchsia 惊艳的吊钟","img/6285d8367a493eae.jpg","绿植"],["瑞香苔玉","img/09d0998314c89b3f.jpg","绿植"],["Castanospermu","img/5b69547cd0363c45.jpg","绿植"],["Platycodon 僧帽","img/c2ea62d830865b7b.jpg","绿植"],["Rhoeo 小蚌兰 紫背万","img/37ace5d32cb3985a.jpg","绿植"],["玫瑰武士 多肉","img/966954a497d3a047.jpg","绿植"],["Riesling 波西米亚","img/27fca08145faf25a.jpg","资材"],["只和花包装-常玉花笺","img/ac1d64e92e39a8eb.jpg","资材"],["鸭掌木 净化空气的绿植","img/e5c0ff91ae57659a.jpg","绿植"],["白鬼大戟","img/05dcdc17af21cf4b.jpg","绿植"],["Albuca 弹簧草 流畅","img/32fc5056516b99be.jpg","绿植"],["Baroque 巴洛克 浮","img/55200805358f0c2b.jpg","资材"],["旧款停售","img/b5e6018fb60aa945.jpg","绿植"],["Mapula 流泉枫 红枫","img/6f025b0f7aeefcad.jpg","绿植"],["Vincent Catto","img/2690fdac93701f94.jpg","绿植"],["合果芋 绿精灵 水培土培","img/0a6ba214a338a322.jpg","绿植"],["Cymbidium 大花惠","img/36eea4db1d7ce0f9.jpg","绿植"],["Blanc 六边杯型花瓶 ","img/ef52b1035c8535ae.jpg","资材"],["只和花包装-莫奈 《塞纳河","img/2a5c37bbca001552.jpg","资材"],["Juniperus 中华刺","img/b4eaef08ba92f5c2.jpg","绿植"],["Clivia 君子兰 文雅","img/4b34867345962ee8.jpg","绿植"],["Raderm. 幸福树 菜","img/9e9851f2709108dd.jpg","绿植"],["金色 爱奥尼花瓶 花器","img/0bfdc40371b6ce84.jpg","资材"],["Astilbe chine","img/99d140073dd41fc8.jpg","绿植"],["只和花包装-白色金边log","img/104e67909ab967fd.jpg","资材"],["姬星美人 多肉盆栽 白色","img/eb573a6db58696cd.jpg","绿植"],["永生绣球 红色冻龄绣球","img/b04addfd8d3cd7e4.jpg","资材"],["Ap. 金玉满堂 大罗伞 ","img/6c0bfef39340741c.jpg","绿植"],["Catharanthus ","img/bd04782523cd2bca.jpg","绿植"],["只和花包装-梵高 《向日葵","img/5b21cc4600d2dee6.jpg","资材"],["Saxifraga 石荷叶","img/d72c18db2afba149.jpg","绿植"],["Anacampseros ","img/b9ae210fa3213708.jpg","绿植"],["D. 狼尾蕨","img/7e2699412f101cba.jpg","绿植"],["Alocasia 滴水观音","img/4eacfc80d90f490c.jpg","绿植"],["只和花包装-梵高《田野里的","img/8c5e788e601005b0.jpg","资材"],["狼尾蕨","img/b208959e26004241.jpg","绿植"],["祈愿之冠","img/01eb73db1c438c7a.jpg","绿植"],["ZZ 金钱木 风靡欧美耐阴","img/a1e573c5c98d595e.jpg","绿植"],["铁兰 紫花凤梨","img/d50fac2d32d1c2b9.jpg","绿植"],["Tree peony 姬月","img/18ba6fb8d7edd534.jpg","绿植"],["花叶球兰小","img/9e928f8f879e20c6.jpg","绿植"],["Canarium 橄榄树 ","img/11ef3df0480cebf2.jpg","绿植"],["Sedum 垂盆草 绿油油","img/2e3606ba6fba71a8.jpg","绿植"],["鸭掌木 绿植","img/4fd152b2aef3842e.jpg","绿植"],["Euphorbia 禾叶大","img/dd6b779bba915381.jpg","绿植"],["只和花包装-素禾蔓金 烫金","img/71c0a61f0a10eb87.jpg","资材"],["只和花包装-梵高 《白玫瑰","img/d33f7c9eeed45d42.jpg","资材"],["只和花包装-牛皮纸logo","img/46cba2a13366b111.jpg","资材"],["只和花包装-羊皮质感特制包","img/e428127594831a6c.jpg","资材"],["Stringray 黄貂鱼","img/7ed3c74fa63e558b.jpg","绿植"],["C.muscosa 青锁龙","img/bb42823b34652548.jpg","绿植"],["琥珀复古几何浮雕花瓶 花器","img/02b319a3331978bd.jpg","资材"],["Dendrobium 红莲","img/3c10d53b59c52fac.jpg","绿植"],["Dodonaea 迎客豆永","img/57e7f31284997c30.jpg","资材"],["只和花包装-梵高 《杏花》","img/9e1ee97d9c68ff53.jpg","资材"],["Metasequoia 人","img/f5ed50e50b049185.jpg","绿植"],["卷叶昙花 琼花","img/3bc7ae842647b982.jpg","绿植"],["Lxora 龙船花盆栽 花","img/38f07f6bc18e4d95.jpg","绿植"],["冬青 盆栽 绿植","img/da2f62d828ceb06e.jpg","绿植"],["只和花包装-金边白雾面lo","img/0fb50f071b0e6453.jpg","资材"],["两联订单纸","img/13cf327425ce165f.jpg","资材"],["北美冬青","img/fdbb485fa9067b17.jpg","绿植"],["北美诺贝松与老人须奢华圣诞","img/3c11d8af2976ced4.jpg","鲜花"],["Bamboo 红竹 形态优","img/744d1f6130de74cf.jpg","绿植"],["Opuntia 松鼠团扇仙","img/7f6101cc14fcbcfa.jpg","绿植"],["Anthurium 火鹤花","img/a3420e65f784df19.jpg","绿植"],["只和花包装-黑雾面logo","img/e93ea786156d1427.jpg","资材"],["鲜花保鲜剂 园艺用品","img/4b25967435d69b63.jpg","资材"],["只和花包装-透明单边log","img/90293a19a95807b2.jpg","资材"],["五針松 日本大阪五针松 绿","img/ec5e7024e4d988cd.jpg","绿植"],["Dracaena 也门铁 ","img/497c1a172db38d02.jpg","绿植"],["Begonia 虎斑秋海棠","img/f6d75dd9f5232e3e.jpg","绿植"],["Camellia 越南抱茎","img/6257b1e329cdd44b.jpg","绿植"],["Ionic爱奥尼花瓶 金色","img/ef7b0f3090e789b3.jpg","资材"],["板源花艺剪刀 园艺用品","img/ee6b56c8382dc7a2.jpg","资材"],["Dracaena 密叶百合","img/18b2c880a81522c9.jpg","绿植"],["Hylocereus 大仙","img/3491c6c342804345.jpg","绿植"],["Oxalis 紫叶酢浆草 ","img/43ea9dbbf7fa1f66.jpg","绿植"],["Fort. 金柑 金澄挂满","img/0fad5c3cba93fe68.jpg","绿植"],["只和花包装-常玉 《粉色花","img/5456a651b4737936.jpg","资材"],["只和花包装-梵高 《星月夜","img/48e828b043c7a5d3.jpg","资材"],["Rhapis 金山棕 多裂","img/9b2809f2d350ef85.jpg","绿植"],["Ficus 小盼菩提 美观","img/55ba2bf109a31590.jpg","绿植"],["Asparagus 蓬莱松","img/5a4cc56818c7461d.jpg","绿植"],["Dracaena 绿叶千年","img/5f04bafd5b76891f.jpg","绿植"],["海豹 神似海豹的多肉植物","img/9c4cd3eba6d22f8f.jpg","绿植"],["密叶竹蕉 太阳神龙血树 耐","img/4f9a50390a66414f.jpg","绿植"],["Rococo 洛可可风格晶","img/c8b6ce81af4d5b68.jpg","资材"],["多花小香兰 儒雅的新中式花","img/39fddba831da1aed.jpg","绿植"],["贺卡-只和花咖色","img/613867ef42688cbe.jpg","资材"],["只和花包装-欧姬芙 《树叶","img/035e3a74d37c997f.jpg","资材"],["傲寒瓶 知秋瓶 花器","img/613f3e84df4130e9.jpg","资材"],["只和花包装-莫兰迪 《静物","img/059207a8ace8e64e.jpg","资材"],["贺卡-只和花白色","img/d854542593d3dfd9.jpg","资材"],["B1450 旖旎","img/ae8d233f3ddac034.jpg","套餐"],["20260922b 秋分花","img/71959af34d3dff46.jpg","套餐"],["20260922p 秋分瓶","img/71959af34d3dff46.jpg","套餐"],["B1448 金秋锦林","img/c1c42e789570ffa3.jpg","套餐"],["B1430 向日葵所有花","img/eaae4f538c607d61.jpg","套餐"],["20260902P 白露瓶","img/9351b61425a099fc.jpg","套餐"],["20260902B 白露花","img/9351b61425a099fc.jpg","套餐"],["B939 朝花夕拾梵高向日","img/f5533f017f67e6bc.jpg","套餐"],["B1441 兰铃花","img/c49ce3b3e8938f45.jpg","套餐"],["B1442 云汀","img/d2cad526d963aa0c.jpg","套餐"],["B1443 晴漾","img/c32adab776ad006a.jpg","套餐"],["B1444 向阳而往新","img/f5533f017f67e6bc.jpg","套餐"],["B1338 森泽","img/48a08ea80bc6d228.jpg","套餐"],["B1199 杏花","img/efe18c92a530239d.jpg","套餐"],["B1440-2 晴澜盛境","img/2cd74ba6fcaec609.jpg","套餐"],["B1440-1 晴澜盛境","img/2cd74ba6fcaec609.jpg","套餐"],["20260822P 处暑","img/155f8b48b52dfdfa.jpg","套餐"],["20260822B 处暑","img/155f8b48b52dfdfa.jpg","套餐"],["B1439 青绿","img/9351b61425a099fc.jpg","套餐"],["B1438 素默如常","img/d2cad526d963aa0c.jpg","套餐"],["B1436挚爱","img/6da9394644550926.jpg","套餐"],["B1429 粉色所有花","img/5b1c66c8bde70285.jpg","套餐"],["B959 斑斓 星光璀璨","img/155f8b48b52dfdfa.jpg","套餐"],["B1057L 19粉","img/bc52b32176e94c45.jpg","套餐"],["B1057P桃玫瑰","img/dca30696ababee30.jpg","套餐"],["B1425 呢喃","img/37fc2f99e357e485.jpg","套餐"],["B1417 云朵花园","img/6989baadfb288884.jpg","套餐"],["B1435-52 烈火","img/155f8b48b52dfdfa.jpg","套餐"],["B1435-99 烈火","img/155f8b48b52dfdfa.jpg","套餐"],["B1434-2春序花庭","img/37fc2f99e357e485.jpg","套餐"],["B1434-1春序花庭","img/37fc2f99e357e485.jpg","套餐"],["B1433-2橙黄橘绿","img/8a49c7040941efa3.jpg","套餐"],["B1433-1橙黄橘绿","img/8a49c7040941efa3.jpg","套餐"],["B1432-2蓝境序曲","img/e80a6f179a212acd.jpg","套餐"],["B1432-1蓝境序曲","img/e80a6f179a212acd.jpg","套餐"],["20260806P 立秋瓶","img/fda1107f44c0192b.jpg","套餐"],["20260806B 立秋花","img/fda1107f44c0192b.jpg","套餐"],["B1428 南境王冠","img/9df5e6421dc7850c.jpg","套餐"],["B1427 青岚序曲","img/e80a6f179a212acd.jpg","套餐"],["B1426 青焰","img/e80a6f179a212acd.jpg","套餐"],["B1424 蓝境睡莲","img/c49ce3b3e8938f45.jpg","套餐"],["B1420 狮子座","img/71959af34d3dff46.jpg","套餐"],["B1422 梦境序章","img/5b1c66c8bde70285.jpg","套餐"],["B1423 春日来信","img/5b1c66c8bde70285.jpg","套餐"],["B1421 娇妍","img/155f8b48b52dfdfa.jpg","套餐"],["20260714B 大暑花","img/eaae4f538c607d61.jpg","套餐"],["20260714P 大暑瓶","img/eaae4f538c607d61.jpg","套餐"],["B1415 清露柔光","img/5b1c66c8bde70285.jpg","套餐"],["B1419 青兰只和花","img/71959af34d3dff46.jpg","套餐"],["20260706P 小暑瓶","img/c32adab776ad006a.jpg","套餐"],["B1416 岚语","img/d2cad526d963aa0c.jpg","套餐"],["B1414 珍语","img/34620e196b038165.jpg","套餐"],["B1413 花宴","img/155f8b48b52dfdfa.jpg","套餐"],["20260622P 夏至瓶","img/83b7ce75a785bfd1.jpg","套餐"],["20260622B 夏至花","img/83b7ce75a785bfd1.jpg","套餐"],["B1411 绮夜鎏光","img/c49ce3b3e8938f45.jpg","套餐"],["B1410H 桃气苏打花束","img/266f11ca4cc7f4c2.jpg","套餐"],["B1410B 桃气苏打花盒","img/266f11ca4cc7f4c2.jpg","套餐"],["20260608P 芒种瓶","img/34620e196b038165.jpg","套餐"],["20260608B 芒种花","img/34620e196b038165.jpg","套餐"],["B1409艾意安然","img/83b7ce75a785bfd1.jpg","套餐"],["B1408蓝气泡","img/2cd74ba6fcaec609.jpg","套餐"],["B1407晴屿","img/2cd74ba6fcaec609.jpg","套餐"],["B1406碧海晴沙","img/2cd74ba6fcaec609.jpg","套餐"],["B1405星湾","img/c33fe3d154b6eed3.jpg","套餐"],["B1404晴屿来信","img/24613e7c4ae52282.jpg","套餐"],["B1403青柠浅夏","img/24613e7c4ae52282.jpg","套餐"],["B1402青柠云朵","img/24613e7c4ae52282.jpg","套餐"],["B1401青柠白桃","img/24613e7c4ae52282.jpg","套餐"],["20260521B 小满花","img/266f11ca4cc7f4c2.jpg","套餐"],["B1047 所有玫瑰花束","img/ea8457e189e66922.jpg","套餐"],["B1095 怦然心动桶","img/dca30696ababee30.jpg","套餐"],["B1014 烈火","img/155f8b48b52dfdfa.jpg","套餐"],["B962 星月夜","img/f5533f017f67e6bc.jpg","套餐"],["B1299 花娇","img/da22be33c5d52079.jpg","套餐"],["立夏瓶插","img/266f11ca4cc7f4c2.jpg","套餐"],["B1391 月光来信","img/c49ce3b3e8938f45.jpg","套餐"],["B1390 半糖云朵","img/4375100e3c07fe47.jpg","套餐"],["谷雨瓶插款","img/d1a53e34062c1329.jpg","套餐"],["谷雨花束款","img/34620e196b038165.jpg","套餐"],["B1385 听风来","img/c49ce3b3e8938f45.jpg","套餐"],["春分花束","img/bc52b32176e94c45.jpg","套餐"],["白羊座","img/9650e768c0894fae.jpg","套餐"],["B1374 盛放","img/cbc18ed138069882.jpg","套餐"],["雨水瓶插","img/74c539a718444b38.jpg","套餐"],["丹凤朝阳花盒","img/205f41926139b758.jpg","套餐"],["开门红","img/155f8b48b52dfdfa.jpg","套餐"],["奶油太妃花盒","img/fda1107f44c0192b.jpg","套餐"],["冬至瓶插花","img/e92447d141342a01.jpg","套餐"],["B1353H 暖光花束","img/205f41926139b758.jpg","套餐"],["B1353B 暖光花盒","img/205f41926139b758.jpg","套餐"],["傲寒","img/6fd1fb8758e26666.jpg","套餐"],["花火","img/6fd1fb8758e26666.jpg","套餐"],["万圣花桶","img/d9f7a3160de8ac5e.jpg","套餐"],["寒露瓶插花","img/6638fa5292a9eedd.jpg","套餐"],["B1341XL 娇色大","img/f5533f017f67e6bc.jpg","套餐"],["秋分瓶插","img/48a08ea80bc6d228.jpg","套餐"],["秋分","img/48a08ea80bc6d228.jpg","套餐"],["B1339 玉珀","img/9650e768c0894fae.jpg","套餐"],["白露瓶插 奶油桃子款","img/ea8457e189e66922.jpg","套餐"],["白露瓶插花","img/ea8457e189e66922.jpg","套餐"],["处暑花瓶","img/2204a46de274ffe1.jpg","套餐"],["B1336 紫冠蓝山花束","img/3f953447fbbe40d1.jpg","套餐"],["B1324L 绮斓大","img/34620e196b038165.jpg","套餐"],["20250707P 小暑瓶","img/83b7ce75a785bfd1.jpg","套餐"],["20250625P 新夏至","img/7fcc17371862a1d4.jpg","套餐"],["夏至花瓶","img/3d4bf8734e05e329.jpg","套餐"],["B1314M 牧夏花束","img/c32adab776ad006a.jpg","套餐"],["B1314XL 牧夏大花束","img/c32adab776ad006a.jpg","套餐"],["20250606P 芒种带","img/a2bf4171d63c906a.jpg","套餐"],["20250606B 芒种花","img/a2bf4171d63c906a.jpg","套餐"],["20250521P 小满瓶","img/86851836c9c65a9b.jpg","套餐"],["20260521P 小满瓶","img/266f11ca4cc7f4c2.jpg","套餐"],["立夏带花瓶","img/c32adab776ad006a.jpg","套餐"],["谷雨带花瓶","img/b85484864a2258b8.jpg","套餐"],["20250325P 清明带","img/076d40e27556343b.jpg","套餐"],["春分例花带瓶","img/b5e7904c5e425e50.jpg","套餐"],["B1289 颐和园联名","img/9783b5dff70cf070.jpg","套餐"],["B1330 富红","img/155f8b48b52dfdfa.jpg","套餐"],["B1277 圣诞只和花2","img/155f8b48b52dfdfa.jpg","套餐"],["B1082 花样年华","img/bc52b32176e94c45.jpg","套餐"],["B1143 娇兰","img/943716e7a0a97ee3.jpg","套餐"],["B1446 霓裳","img/c33fe3d154b6eed3.jpg","套餐"],["B1015 拥吻","img/155f8b48b52dfdfa.jpg","套餐"],["B1017 执迷","img/155f8b48b52dfdfa.jpg","套餐"],["B1018 春彩","img/cbc18ed138069882.jpg","套餐"],["B1136 星辰大海","img/26eb04310745eb81.jpg","套餐"],["B1287 诗柔","img/da22be33c5d52079.jpg","套餐"],["B1092 妈妈花瓶款","img/9783b5dff70cf070.jpg","套餐"],["B1072 秋日只和花","img/205f41926139b758.jpg","套餐"],["B1086 鬼怪花园","img/efe18c92a530239d.jpg","套餐"],["B1070 锦秋","img/6638fa5292a9eedd.jpg","套餐"],["B1068 晨光","img/eaae4f538c607d61.jpg","套餐"],["B995 爱丽丝仙境","img/1cacebd78d77e829.jpg","套餐"],["B054 自然风只和花","img/155f8b48b52dfdfa.jpg","套餐"],["20250707B 小暑","img/83b7ce75a785bfd1.jpg","套餐"],["B1151 复古只和花","img/c1c42e789570ffa3.jpg","套餐"],["B1005 初夏","img/da22be33c5d52079.jpg","套餐"],["B1259 青花","img/9a9cc556461730e3.jpg","套餐"],["B1019 斗粉","img/5b1c66c8bde70285.jpg","套餐"],["B1083 锦绣","img/155f8b48b52dfdfa.jpg","套餐"],["B1051P 绣球所有花粉","img/5b1c66c8bde70285.jpg","套餐"],["B1060 甜蜜艾沙","img/943716e7a0a97ee3.jpg","套餐"],["B1140 雪国天使","img/ea8457e189e66922.jpg","套餐"],["B1142 克里姆特之吻","img/155f8b48b52dfdfa.jpg","套餐"],["B1107 千红桶","img/155f8b48b52dfdfa.jpg","套餐"],["B1217 嫣然","img/dca30696ababee30.jpg","套餐"],["白露 奶油桃子款","img/ea8457e189e66922.jpg","套餐"],["B955 晚秋","img/c1c42e789570ffa3.jpg","套餐"],["B1081 喜红","img/155f8b48b52dfdfa.jpg","套餐"],["B1344 辉煌","img/155f8b48b52dfdfa.jpg","套餐"],["B1094 春晖","img/d9f7a3160de8ac5e.jpg","套餐"],["B1046 蓝莲花","img/83b7ce75a785bfd1.jpg","套餐"],["B101 彩虹只和花","img/274bc8cb2b3b5fe6.jpg","套餐"],["B105699 一生所爱","img/155f8b48b52dfdfa.jpg","套餐"],["射手座","img/1cacebd78d77e829.jpg","套餐"],["B1285 誓","img/6da9394644550926.jpg","套餐"],["B1085 金秋只和花","img/d9f7a3160de8ac5e.jpg","套餐"],["B1030 翡丽","img/48a08ea80bc6d228.jpg","套餐"],["处女座","img/34620e196b038165.jpg","套餐"],["B1169 悦容","img/1cacebd78d77e829.jpg","套餐"],["B105666 一生所爱","img/155f8b48b52dfdfa.jpg","套餐"],["B1057R 19红","img/155f8b48b52dfdfa.jpg","套餐"],["B1342 新染秋花盒","img/e23e1b6f417919b9.jpg","套餐"],["B1358 嘉泽","img/c33fe3d154b6eed3.jpg","套餐"],["B1108 花红","img/155f8b48b52dfdfa.jpg","套餐"],["B1106 梵高的白玫瑰","img/efe18c92a530239d.jpg","套餐"],["B1226 丽姿","img/0470b98363d13517.jpg","套餐"],["B1264 染秋花盒","img/c1c42e789570ffa3.jpg","套餐"],["B1230 新初见","img/b8f2ac21dfbaf501.jpg","套餐"],["B1400 向阳而往","img/f5533f017f67e6bc.jpg","套餐"],["B1183 爱颂","img/155f8b48b52dfdfa.jpg","套餐"],["B1380 春日来信","img/cbc18ed138069882.jpg","套餐"],["B1294 晴澜飘樱","img/392260b77aa652ab.jpg","套餐"],["B1291 四月天","img/5b1c66c8bde70285.jpg","套餐"],["B1124 梵高的鸢尾","img/fda1107f44c0192b.jpg","套餐"],["B1189 清晨的拿铁","img/c1c42e789570ffa3.jpg","套餐"],["B1192 醇浓","img/5b1c66c8bde70285.jpg","套餐"],["B1361 暄和","img/0e54a6d0948f601b.jpg","套餐"],["B1284 归春","img/e23e1b6f417919b9.jpg","套餐"],["欣荣","img/609bf5d5b08c91c6.jpg","套餐"],["B1324M 绮斓小","img/34620e196b038165.jpg","套餐"],["B1332 玉蓉","img/34620e196b038165.jpg","套餐"],["B1288 双鱼座","img/6638fa5292a9eedd.jpg","套餐"],["小雪花束","img/a2bf4171d63c906a.jpg","套餐"],["B1329 常玉的花","img/9783b5dff70cf070.jpg","套餐"],["B1292 暖春","img/5b1c66c8bde70285.jpg","套餐"],["B1447 锦秋花束","img/df55f5b66fd8cf09.jpg","套餐"],["霜降花束","img/155f8b48b52dfdfa.jpg","套餐"],["HS07-克里姆特吻","img/155f8b48b52dfdfa.jpg","套餐"],["天蝎座","img/6638fa5292a9eedd.jpg","套餐"],["B1445 莫奈睡莲","img/6989baadfb288884.jpg","套餐"],["冬至例花花束","img/e92447d141342a01.jpg","套餐"],["B1290 白羊座","img/155f8b48b52dfdfa.jpg","套餐"],["谷雨不带瓶","img/b85484864a2258b8.jpg","套餐"],["天秤座","img/c33fe3d154b6eed3.jpg","套餐"],["B1296 晨光","img/48a08ea80bc6d228.jpg","套餐"],["B1297 悦芙","img/b8f2ac21dfbaf501.jpg","套餐"],["20250325B 清明","img/076d40e27556343b.jpg","套餐"],["B1366 灼华","img/c6d77b5e46743a05.jpg","套餐"],["马若雷勒","img/0e54a6d0948f601b.jpg","套餐"],["B1278 紫冠蓝山","img/785c2e9195f4e16b.jpg","套餐"],["紫宴","img/4b25967435d69b63.jpg","套餐"],["B1301 春夏","img/f5533f017f67e6bc.jpg","套餐"],["春野只和花","img/c32adab776ad006a.jpg","套餐"],["B1159 娇妍","img/155f8b48b52dfdfa.jpg","套餐"],["B1158 马蒂斯的花","img/71959af34d3dff46.jpg","套餐"],["B1174 花园只和花","img/9a9cc556461730e3.jpg","套餐"],["B1160 曼妙","img/dca30696ababee30.jpg","套餐"],["B1165 私语","img/83b7ce75a785bfd1.jpg","套餐"],["B1157 夏荷","img/6638fa5292a9eedd.jpg","套餐"],["B1240 织梦","img/b5e7904c5e425e50.jpg","套餐"],["B1319 曼诗","img/71959af34d3dff46.jpg","套餐"],["B1181 秋色所有花","img/c1c42e789570ffa3.jpg","套餐"],["立夏花束","img/c32adab776ad006a.jpg","套餐"],["B1280 橙黄橘绿","img/8a49c7040941efa3.jpg","套餐"],["丹凤朝阳花束","img/205f41926139b758.jpg","套餐"],["B1211 紫气东来","img/c33fe3d154b6eed3.jpg","套餐"],["B1089 凤冠","img/155f8b48b52dfdfa.jpg","套餐"],["B1087 明媚","img/dca30696ababee30.jpg","套餐"],["B988 无声の思念","img/71959af34d3dff46.jpg","套餐"],["B676 法兰西女人","img/5b1c66c8bde70285.jpg","套餐"],["B1200 春晖新","img/eaae4f538c607d61.jpg","套餐"],["同淋雪","img/155f8b48b52dfdfa.jpg","套餐"],["B1388 金牛座","img/c49ce3b3e8938f45.jpg","套餐"],["B757秋红自然风","img/7b0922d22872458b.jpg","套餐"],["大雪花束","img/ea8457e189e66922.jpg","套餐"],["B1203 美眷","img/bc52b32176e94c45.jpg","套餐"],["B1232 黄油杯只和花","img/0470b98363d13517.jpg","套餐"],["B1377 小粉彩","img/d1a572fdd1322810.jpg","套餐"],["B1393 月光情书","img/bf4bbfb68b4bd557.jpg","套餐"],["B778","img/1cacebd78d77e829.jpg","套餐"],["B781 翠堤春晓","img/48a08ea80bc6d228.jpg","套餐"],["B782 柔声倾诉","img/9783b5dff70cf070.jpg","套餐"],["B783","img/9650e768c0894fae.jpg","套餐"],["B784","img/eaae4f538c607d61.jpg","套餐"],["B785","img/eaae4f538c607d61.jpg","套餐"],["B786 红系礼盒","img/155f8b48b52dfdfa.jpg","套餐"],["B791 遗忘的时光","img/c1c42e789570ffa3.jpg","套餐"],["B792 挚爱 红橙玫瑰","img/155f8b48b52dfdfa.jpg","套餐"],["B1260 知秋","img/9a9cc556461730e3.jpg","套餐"],["B951 天使的翅膀","img/2cd74ba6fcaec609.jpg","套餐"],["B1275 雪の恋","img/6da9394644550926.jpg","套餐"],["B1148 遇海","img/9650e768c0894fae.jpg","套餐"],["B1304 暖云","img/5b1c66c8bde70285.jpg","套餐"],["B1182 红花篮","img/155f8b48b52dfdfa.jpg","套餐"],["后备箱全玫瑰鲜花布置红玫瑰","img/155f8b48b52dfdfa.jpg","套餐"],["B915 橙黄桔绿时开业蓝","img/48a08ea80bc6d228.jpg","套餐"],["精品艺术开业花篮演唱会应援","img/730055d9ca77798b.jpg","套餐"],["雨水例花花束","img/74c539a718444b38.jpg","套餐"],["B960 海洋之心","img/ea8457e189e66922.jpg","套餐"],["B967 阳光普照 满心温","img/eaae4f538c607d61.jpg","套餐"],["B957 春潮","img/7b0922d22872458b.jpg","套餐"],["B1257 MINI教师节","img/cbc18ed138069882.jpg","套餐"],["B1237 春颂","img/4b25967435d69b63.jpg","套餐"],["B990 春意盎然","img/bc52b32176e94c45.jpg","套餐"],["B992 紫色所有花","img/1cacebd78d77e829.jpg","套餐"],["B1131 向日葵阳光","img/eaae4f538c607d61.jpg","套餐"],["B830 温暖阳光","img/eaae4f538c607d61.jpg","套餐"],["日落威士忌","img/7b0922d22872458b.jpg","套餐"],["B1305 风露青黄","img/9df5e6421dc7850c.jpg","套餐"],["B846 岁月静好","img/71959af34d3dff46.jpg","套餐"],["抱春","img/34620e196b038165.jpg","套餐"],["B852 笑靥","img/48a08ea80bc6d228.jpg","套餐"],["B872 全是爱","img/155f8b48b52dfdfa.jpg","套餐"],["奶油太妃花束","img/c32adab776ad006a.jpg","套餐"],["B883 风中之子","img/730055d9ca77798b.jpg","套餐"],["B1327 虹斓","img/155f8b48b52dfdfa.jpg","套餐"],["B888 萤火虫","img/309e447639a132bb.jpg","套餐"],["B890 怦然心动桃玫瑰","img/dca30696ababee30.jpg","套餐"],["B892 阳光少年","img/eaae4f538c607d61.jpg","套餐"],["锦斓 五彩蝴蝶兰","img/e23e1b6f417919b9.jpg","套餐"],["B946 触动","img/dca30696ababee30.jpg","套餐"],["B1343 浅遇","img/71959af34d3dff46.jpg","套餐"],["B1282 紫藤落樱","img/5b1c66c8bde70285.jpg","套餐"],["B945 沙丘直男 荒野骑","img/83b7ce75a785bfd1.jpg","套餐"],["B1312 向日葵只和花","img/eaae4f538c607d61.jpg","套餐"],["停售","img/bc52b32176e94c45.jpg","套餐"],["Aglow 千红 红色系所","img/730055d9ca77798b.jpg","套餐"],["B991 小阳春 温馨","img/9783b5dff70cf070.jpg","套餐"],["B1115 霓裳","img/cbc18ed138069882.jpg","套餐"],["B1252 金玉","img/9650e768c0894fae.jpg","套餐"],["B1263 嫣桃","img/dca30696ababee30.jpg","套餐"],["B1130 妈妈我爱你","img/9783b5dff70cf070.jpg","套餐"],["B1265 悦丽","img/bc52b32176e94c45.jpg","套餐"],["B1152 恬静","img/7b0922d22872458b.jpg","套餐"],["B1246 向阳","img/eaae4f538c607d61.jpg","套餐"],["B1243 月色花园","img/e23e1b6f417919b9.jpg","套餐"],["B1126 阳春","img/6fd1fb8758e26666.jpg","套餐"],["立夏","img/266f11ca4cc7f4c2.jpg","套餐"],["B1233 青绿","img/9a9cc556461730e3.jpg","套餐"],["B1201 春暖花开","img/9a9cc556461730e3.jpg","套餐"],["B1268-1 娇韵花束","img/9a9cc556461730e3.jpg","套餐"],["摩羯座","img/1c5b4094c67af9f3.jpg","套餐"],["B1153 仲夏","img/730055d9ca77798b.jpg","套餐"],["B1293 新繁花","img/cbc18ed138069882.jpg","套餐"],["B1109 新春只和花","img/155f8b48b52dfdfa.jpg","套餐"],["B1213S 花开富贵花束","img/155f8b48b52dfdfa.jpg","套餐"],["B1379 屿暮海","img/c49ce3b3e8938f45.jpg","套餐"],["二月天","img/71959af34d3dff46.jpg","套餐"],["20250625B 新夏至","img/7fcc17371862a1d4.jpg","套餐"],["B1212 心花绽放","img/bc52b32176e94c45.jpg","套餐"],["夏至花束","img/3d4bf8734e05e329.jpg","套餐"],["B1229 初樱","img/9650e768c0894fae.jpg","套餐"],["B1326 金暮江橙","img/71959af34d3dff46.jpg","套餐"],["B1323 金野","img/f5533f017f67e6bc.jpg","套餐"],["B644 黄色所有花","img/71959af34d3dff46.jpg","套餐"],["B649 彩虹大花束","img/1cacebd78d77e829.jpg","套餐"],["B654复古怀旧","img/1cacebd78d77e829.jpg","套餐"],["B1337 旭辉","img/f5533f017f67e6bc.jpg","套餐"],["B663 蓝色所有花","img/b5e7904c5e425e50.jpg","套餐"],["B671 向日葵青春","img/eaae4f538c607d61.jpg","套餐"],["B1190 爱意盈篮红","img/155f8b48b52dfdfa.jpg","套餐"],["G227-粉百合艺术花篮","img/7b0922d22872458b.jpg","套餐"],["B1191 爱意盈篮粉","img/9783b5dff70cf070.jpg","套餐"],["B1186 万红","img/155f8b48b52dfdfa.jpg","套餐"],["G255 开门红","img/155f8b48b52dfdfa.jpg","套餐"],["B1161 蓝色只和花","img/83b7ce75a785bfd1.jpg","套餐"],["B1177 秋红","img/d524460817fc9d48.jpg","套餐"],["B1241 莹华","img/b8f2ac21dfbaf501.jpg","套餐"],["B950 星河","img/155f8b48b52dfdfa.jpg","套餐"],["B1146 春妮","img/5b1c66c8bde70285.jpg","套餐"],["HD71","img/ea8457e189e66922.jpg","套餐"],["HD74","img/309e447639a132bb.jpg","套餐"],["HD75","img/eaae4f538c607d61.jpg","套餐"],["HD85","img/155f8b48b52dfdfa.jpg","套餐"],["HD87","img/943716e7a0a97ee3.jpg","套餐"],["HD88","img/dca30696ababee30.jpg","套餐"],["B1091 橙色自然风手提","img/eaae4f538c607d61.jpg","套餐"],["HS07-11彩玫瑰","img/9783b5dff70cf070.jpg","套餐"],["B1360 芳菲","img/e80a6f179a212acd.jpg","套餐"],["惊蛰花束","img/7eab4a306ca795f1.jpg","套餐"],["B1255 敦煌联名","img/f5533f017f67e6bc.jpg","套餐"],["B1256 成都博物馆西厢","img/155f8b48b52dfdfa.jpg","套餐"],["B1349 序曲","img/c1c42e789570ffa3.jpg","套餐"],["B1224 迎春","img/0e54a6d0948f601b.jpg","套餐"],["B1225 旖旎","img/5b1c66c8bde70285.jpg","套餐"],["B1272 绯梦","img/6da9394644550926.jpg","套餐"],["B1308 双子座的花","img/d2cad526d963aa0c.jpg","套餐"],["B1097 曛","img/730055d9ca77798b.jpg","套餐"],["B1238 小王子","img/34620e196b038165.jpg","套餐"],["HD93 童心","img/eaae4f538c607d61.jpg","套餐"],["曈曈日","img/155f8b48b52dfdfa.jpg","套餐"],["20250906B 白露花","img/ea8457e189e66922.jpg","套餐"],["B961","img/9783b5dff70cf070.jpg","套餐"],["B974 平安","img/eaae4f538c607d61.jpg","套餐"],["B978","img/730055d9ca77798b.jpg","套餐"],["B1180 灿烂","img/dca30696ababee30.jpg","套餐"],["B970","img/155f8b48b52dfdfa.jpg","套餐"],["B954千红 红色花超大款","img/730055d9ca77798b.jpg","套餐"],["B1341M 娇色小","img/f5533f017f67e6bc.jpg","套餐"],["B1281h 新荣","img/8a49c7040941efa3.jpg","套餐"],["澄澜","img/fda1107f44c0192b.jpg","套餐"],["B1315 森曦只和花","img/c32adab776ad006a.jpg","套餐"],["B1267 枫丹白露","img/1cacebd78d77e829.jpg","套餐"],["B1004 芍药只和花","img/c32adab776ad006a.jpg","套餐"],["B1022 金柔","img/48a08ea80bc6d228.jpg","套餐"],["B1025 开心","img/9783b5dff70cf070.jpg","套餐"],["B1037 张三的歌","img/eaae4f538c607d61.jpg","套餐"],["B1076 温暖相伴","img/48a08ea80bc6d228.jpg","套餐"],["B1314B 牧夏花盒","img/83b7ce75a785bfd1.jpg","套餐"],["B1179 真挚","img/6638fa5292a9eedd.jpg","套餐"],["B1139 夏日清晨","img/6fd1fb8758e26666.jpg","套餐"],["B1167 玄纁","img/6638fa5292a9eedd.jpg","套餐"],["B1208 莫奈的花园","img/6638fa5292a9eedd.jpg","套餐"],["B1218 新春所有花","img/155f8b48b52dfdfa.jpg","套餐"],["B1223 爱慕","img/155f8b48b52dfdfa.jpg","套餐"],["B1250 花囡","img/9a9cc556461730e3.jpg","套餐"],["B1268-2 娇韵花桶","img/9a9cc556461730e3.jpg","套餐"],["B1281b 新荣花盒","img/8a49c7040941efa3.jpg","套餐"],["B1210 暖流","img/155f8b48b52dfdfa.jpg","套餐"],["B1236 春嫣","img/274bc8cb2b3b5fe6.jpg","套餐"],["B1234 妈妈是最美的人","img/730055d9ca77798b.jpg","套餐"],["B1251 敦煌","img/c1c42e789570ffa3.jpg","套餐"],["ZZ001 海の只和花","img/ea8457e189e66922.jpg","套餐"],["B1155 小可爱-阳光","img/f5533f017f67e6bc.jpg","套餐"],["B1154 小可爱-温馨","img/9783b5dff70cf070.jpg","套餐"],["B1205 金色黎明","img/7b0922d22872458b.jpg","套餐"],["B1213T 花开富贵花桶","img/155f8b48b52dfdfa.jpg","套餐"],["B1459日出印象","img/6be7f0f87352505e.jpg","套餐"],["B1458 蓝海之恋","img/fbf29ebb824e0099.jpg","套餐"],["B1455 秋调","img/7e96d0e0c59f643f.jpg","套餐"],["B1454 轻甜Mello","img/db51533d3d81a5d1.jpg","套餐"],["B1452 锦焰","img/4926d26b0a2c77be.jpg","套餐"],["B1451 绣梦","img/ff36f86d60890bbe.jpg","套餐"],["20261008P 寒露瓶","img/d9f7a3160de8ac5e.jpg","套餐"],["20261008B 寒露","img/d9f7a3160de8ac5e.jpg","套餐"],["B1279 橙蓝越欣","img/2dd14c80f843e190.jpg","套餐"],["B1457 紫色所有花","img/1ab34d52b0492b50.jpg","套餐"]];
+/* ⚠️ 末尾 10 款是从「小游戏」题库补进来的（没定价、原来没进这张表）；
+   补的原因：小游戏里点「去传一张」要能选到它 —— 缺图的恰恰是新款。 */
+const ITEMS = ROWS.map(r => ({ n: r[0], i: r[1], c: r[2] }));
+
+const WBCFG = {
+  endpoint: 'https://onlyflowers.app.workbuddy.host',
+  oauthRelayBaseUrl: 'https://www.workbuddy.cn/v2/as/genie-baas/oauth',
+  publishableKey: 'wbpk_1Cs9r5PmFjA8STaea6PG52_SeZHZ0BZCbrJR11M3sHjUnYQR9dEhj1B',
+};
+const DEF_PASS = '8888';
+const CRED_KEY = 'onlyflowers.credits.v1';
+const TABLES = 'pic_uploads';
+
+function toast(msg, ms, bad){
+  let el = document.getElementById('__tip');
+  if(!el){ el = document.createElement('div'); el.id = '__tip'; document.body.appendChild(el); }
+  el.className = 'tip' + (bad ? ' bad' : '');
+  el.textContent = msg;
+  requestAnimationFrame(() => el.classList.add('on'));
+  clearTimeout(el.__t);
+  el.__t = setTimeout(() => { el.classList.remove('on'); }, ms || 2200);
+}
+
+const esc = s => String(s==null?'':s).replace(/[&<>"]/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[m]));
+const $ = id => document.getElementById(id);
+const fmtTime = t => { if(!t) return ''; const d = new Date(t); const p = n => (n<10?'0':'')+n;
+  return d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate())+' '+p(d.getHours())+':'+p(d.getMinutes()); };
+
+let CLOUD = null, SESSION = null, TAB = 'up';
+let LIST = [], SIGNED = {}, picked = null, file0 = null, url0 = null;
+
+try{ if(window.WorkBuddyCloud) CLOUD = WorkBuddyCloud.createWorkBuddyCloud(WBCFG); }catch(e){}
+
+/* ── 积分仍存本机（跟积分商城同一份；云化是下一步） ── */
+function addCredits(n, why){
+  try{
+    const c = JSON.parse(localStorage.getItem(CRED_KEY) || 'null') || { n:0, log:[] };
+    c.n = (c.n || 0) + n;
+    c.log = Array.isArray(c.log) ? c.log : [];
+    c.log.unshift({ t: Date.now(), n, why });
+    c.log = c.log.slice(0, 80);
+    localStorage.setItem(CRED_KEY, JSON.stringify(c));
+    return c.n;
+  }catch(e){ return 0; }
+}
+const readCredits = () => { try{ const c = JSON.parse(localStorage.getItem(CRED_KEY)||'null');
+  return (c && typeof c.n === 'number') ? c.n : 0; }catch(e){ return 0; } };
+
+/* ⭐ 上传计分：每天最多 3 张计分（每张 +20），之后照样能传、只是不再加**上传分**。
+   ⚠️ 要有上限：不然连传 20 张就是 400 分，"共建"立刻变成刷分。
+   ⚠️ 但**别拦上传** —— 图是有价值的，只是分不能无限拿。 */
+const UPC_KEY = 'onlyflowers.uploadcredit.v1', UPC_MAX = 3, UPC_PTS = 20;
+const todayK = () => { const d = new Date(), p = x => (x < 10 ? '0' : '') + x;
+  return d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate()); };
+function uploadCredit(){
+  let s = null;
+  try{ s = JSON.parse(localStorage.getItem(UPC_KEY) || 'null'); }catch(e){}
+  const t = todayK();
+  if(!s || s.d !== t) s = { d: t, n: 0 };
+  if(s.n >= UPC_MAX) return { pts: 0, n: s.n, left: 0 };
+  s.n++;
+  try{ localStorage.setItem(UPC_KEY, JSON.stringify(s)); }catch(e){}
+  addCredits(UPC_PTS, '上传图片（今天第 ' + s.n + '/' + UPC_MAX + ' 张）');
+  return { pts: UPC_PTS, n: s.n, left: Math.max(0, UPC_MAX - s.n) };
+}
+
+/* 短名（跟小游戏/图鉴同源的第 6 份拷贝，改要一起改） */
+function shortName(x){
+  let s = String(x == null ? '' : x).trim();
+  s = s.replace(/[|｜].*$/, '');
+  s = s.replace(/[（(][^）)]*[）)]/g, '');
+  s = s.replace(/\s+[A-Za-z][A-Za-z\s.'-]*$/, '');
+  s = s.replace(/\s*\d+\s*(cm|CM|厘米).*$/, '');
+  s = s.replace(/\s*(盆栽|桌面盆栽|多头|单头|进口|染色)\s*$/, '');
+  s = s.replace(/\s+/g, ' ').replace(/^[\s\-·|/｜]+|[\s\-·|/｜]+$/g, '');
+  if(!s) s = String(x || '').slice(0, 12);
+  return s.slice(0, 13);
+}
+
+/* 把选中的文件压成能传的尺寸 */
+function compress(file, maxSide = 1000, q = 0.82){
+  return new Promise((res, rej) => {
+    const img = new Image();
+    const u = URL.createObjectURL(file);
+    img.onload = () => {
+      const sc = Math.min(1, maxSide / Math.max(img.width, img.height));
+      const w = Math.round(img.width * sc), h = Math.round(img.height * sc);
+      const c = document.createElement('canvas'); c.width = w; c.height = h;
+      c.getContext('2d').drawImage(img, 0, 0, w, h);
+      URL.revokeObjectURL(u);
+      c.toBlob(b => b ? res({ blob:b, w, h, kb: Math.round(b.size/1024) }) : rej(new Error('压缩失败')), 'image/jpeg', q);
+    };
+    img.onerror = () => { URL.revokeObjectURL(u); rej(new Error('这不是一张能读的图片')); };
+    img.src = u;
+  });
+}
+
+/* ⭐ 缩略图（存进数据库，给全站显示用）
+   ------------------------------------------------------------
+   ⚠️ 为什么要在库里存一份：`storage.createSignedUrls` **必须登录**，
+      商品图鉴/小游戏是公开页，拿不到签名地址 ⇒ 审核通过的图片永远显示不出来。
+      存一个 200px 的 data URL（约 8~12KB）就能被任何页面直接读出来用。
+      （用户在上传时就已经压缩过，这里只再缩一次，不额外走网络。） */
+function makeThumb(file, maxSide = 200, q = 0.62){
+  return new Promise((res, rej) => {
+    const img = new Image();
+    const u = URL.createObjectURL(file);
+    img.onload = () => {
+      const sc = Math.min(1, maxSide / Math.max(img.width, img.height));
+      const w = Math.max(1, Math.round(img.width * sc)), h = Math.max(1, Math.round(img.height * sc));
+      const c = document.createElement('canvas'); c.width = w; c.height = h;
+      c.getContext('2d').drawImage(img, 0, 0, w, h);
+      URL.revokeObjectURL(u);
+      try{ res(c.toDataURL('image/jpeg', q)); }catch(e){ rej(e); }
+    };
+    img.onerror = () => { URL.revokeObjectURL(u); rej(new Error('缩略图失败')); };
+    img.src = u;
+  });
+}
+
+/* ══ 登录门 ══ */
+function needLogin(){
+  $('stage').innerHTML = '<div class="gate"><div class="em">🔐</div>'
+    + '<h2>先登录，才能传图</h2>'
+    + '<p>图片存在云上、全店共享 —— 所以要知道是谁传的，<br>采纳了才好给谁记积分。</p>'
+    + '<div class="rule">'
+    + '· 点下面的按钮用<b>微信扫码</b>登录（一次就够，之后自动记住）<br>'
+    + '· 登录完会**自动回到这一页**<br>'
+    + '· 总台（店长）登录后能进「审核台」'
+    + '</div>'
+    + '<button class="btn" id="gologin">微信登录</button></div>';
+  const b = $('gologin');
+  if(b) b.onclick = () => {
+    /* ⚠️ 记下"从哪来" —— 微信回调只能落在站点根（首页），
+       首页读完这段标记会自动把用户送回来。 */
+    /* ⚠️ 必须带上查询串：从「去传一张 →」进来时带着 ?item=<款号>，
+       只记 '图片共建.html' 的话，登录回来款号就丢了 —— 人还得自己再搜一遍。 */
+    sessionStorage.setItem('ss:back', '图片共建.html' + (location.search || ''));
+    location.href = 'index.html';
+  };
+}
+function gateAudit(){
+  $('stage').innerHTML = '<div class="gate"><div class="em">🔒</div>'
+    + '<h2>审核台</h2>'
+    + '<p>这一栏是给总台/店长看的 —— 别人传的图在这里通过或打回。</p>'
+    + '<div class="rule">口令默认 <b>8888</b>。<br>'
+    + '⚠️ 口令只是把个门 —— <b>真正的权限判在服务器上</b>，不是前端藏个按钮就算。</div>'
+    + '<input id="pw" type="password" inputmode="numeric" placeholder="口令" '
+    + 'style="width:180px;text-align:center;padding:12px;border-radius:12px;border:1px solid var(--line);'
+    + 'letter-spacing:3px;outline:none;display:block;margin:0 auto 14px">'
+    + '<button class="btn" id="in">进去</button>'
+    + '<p id="pwtip" style="font-size:12.5px;color:var(--ink3);min-height:20px;margin-top:12px"></p></div>';
+  $('in').onclick = () => {
+    const v = $('pw').value.trim();
+    const cur = localStorage.getItem('onlyflowers.picup.pass.v1') || DEF_PASS;
+    if(v === cur){
+      sessionStorage.setItem('picup:admin', '1');
+      /* ⭐ 口令记在**本会话**里：审核提交时直接带上，不再弹第二次。
+         ⚠️ 服务端口令写死在 `pic_review` 里（默认 8888）；
+            这里存的只是"这次会话里用过的那个"，服务端不认会返回 pass，届时请重新进。 */
+      sessionStorage.setItem('picup:pass', v);
+      render();
+    }
+    else { $('pwtip').innerHTML = '<b style="color:var(--red)">口令不对</b>'; }
+  };
+}
+const isAdmin = () => { try{ return sessionStorage.getItem('picup:admin') === '1'; }catch(e){ return false; } };
+
+/* ══ 取数据 ══ */
+async function loadList(){
+  const { data, error } = await CLOUD.database.from(TABLES)
+    .select('id, owner_id, owner_name, item, cat, old_pic, obj_path, w, h, kb, st, note, created_at, audited_at')
+    .order('created_at', { ascending: false })
+    .limit(300);
+  if(error) throw error;
+  LIST = Array.isArray(data) ? data : [];
+}
+/* ⚠️ 图片是签名 URL，会过期 ⇒ 每次进页面重新换一批 */
+async function signAll(){
+  SIGNED = {};
+  const paths = LIST.map(x => x.obj_path).filter(Boolean);
+  if(!paths.length) return;
+  try{
+    const r = await CLOUD.storage.createSignedUrls(paths, 3600);
+    const arr = (r && r.data) ? r.data : [];
+    arr.forEach((x, i) => {
+      if(!x) return;
+      const p = x.path || paths[i];
+      const u = x.signedUrl || x.signedURL || x.url;
+      if(p && u) SIGNED[p] = u;
+    });
+  }catch(e){}
+}
+const picUrl = x => SIGNED[x.obj_path] || x.old_pic || '';
+
+/* ══ 渲染 ══ */
+const MINE = () => LIST.filter(x => SESSION && x.owner_id === SESSION.user.id);
+const WAITN = () => LIST.filter(x => x.st === 'wait').length;
+
+function renderTabs(){
+  const T = [
+    { id:'up',    nm:'📷 传一张' },
+    { id:'mine',  nm:'我的上传', n: SESSION ? MINE().length : 0 },
+    { id:'audit', nm:'审核台', n: WAITN() },
+  ];
+  $('tabs').innerHTML = T.map(t =>
+    '<button class="tb' + (TAB===t.id?' on':'') + '" data-t="' + t.id + '">' + t.nm
+    + (t.n ? '<span class="n">' + t.n + '</span>' : '') + '</button>').join('');
+  document.querySelectorAll('.tb').forEach(b => {
+    b.onclick = () => { if(TAB===b.dataset.t) return; TAB = b.dataset.t; renderTabs(); render(); };
+  });
+}
+function renderWho(){
+  const box = $('who'); if(!box) return;
+  if(SESSION && SESSION.user){
+    const nm = SESSION.user.name || SESSION.user.email || '已登录';
+    box.innerHTML = '<span>' + esc(nm) + '（' + readCredits() + ' 分）</span>'
+      + '<button id="out" style="border:1px solid var(--line);background:var(--card);color:var(--ink3);'
+      + 'border-radius:9px;padding:4px 10px;font-size:12px">退出</button>';
+    $('out').onclick = async () => { try{ await CLOUD.auth.signOut(); }catch(e){} location.reload(); };
+  } else {
+    box.innerHTML = '<span>还没登录</span>';
+  }
+}
+function render(){
+  renderTabs(); renderWho();
+  if(!CLOUD){ $('stage').innerHTML = '<div class="empty">云服务没连上 —— 检查网络后刷新</div>'; return; }
+  if(!SESSION) return needLogin();
+  if(TAB === 'up') return stageUpload();
+  if(TAB === 'mine') return stageMine();
+  if(!isAdmin()) return gateAudit();
+  return stageAudit();
+}
+
+/* ══ ① 传图 ══ */
+function stageUpload(){
+  const M = MINE();
+  $('stage').innerHTML =
+    '<div class="card" style="display:flex;gap:10px;text-align:center;padding:13px">'
+    + '<div style="flex:1"><b style="display:block;font-size:20px;color:var(--gold)">' + readCredits() + '</b>'
+    + '<span style="font-size:11.5px;color:var(--ink3)">我的积分</span></div>'
+    + '<div style="flex:1"><b style="display:block;font-size:20px">' + M.length + '</b>'
+    + '<span style="font-size:11.5px;color:var(--ink3)">我传过</span></div>'
+    + '<div style="flex:1"><b style="display:block;font-size:20px;color:var(--mint)">'
+    + M.filter(x=>x.st==='ok').length + '</b>'
+    + '<span style="font-size:11.5px;color:var(--ink3)">已被采纳</span></div></div>'
+
+    + '<div class="card"><p class="step"><b>第 1 步</b>　找到那张图不好的商品</p>'
+    + '<div class="sbox"><input id="q" placeholder="搜商品名，例如 玫瑰、龟背竹、二月天" autocomplete="off"></div>'
+    + '<div class="res" id="res"></div></div>'
+
+    + '<div class="card"><p class="step"><b>第 2 步</b>　拍一张清楚的（或从相册选）</p>'
+    + '<label class="filelab" id="flab"><div class="ic">📷</div>'
+    + '<b>点这里拍照 / 选图</b><span>拍正面、光线亮一点 —— 尽量跟原图一个角度</span>'
+    + '<input type="file" id="f" accept="image/*" capture="environment"></label>'
+    + '<div class="preview" id="pv"><div class="ph">还没选图</div></div>'
+    + '<button class="btn" id="sub" disabled style="width:100%">先选一件商品和一张图</button>'
+    + '<p class="step" style="margin-top:10px;text-align:center">提交后进"待审核"，总台通过就 +50 分</p>'
+    + '</div>';
+
+  const q = $('q'), res = $('res');
+  function paintRes(){
+    const k = q.value.trim();
+    if(!k){ res.innerHTML = '<div class="empty" style="padding:22px">输入几个字开始搜</div>'; return; }
+    const hit = ITEMS.filter(x => x.n.indexOf(k) >= 0).slice(0, 30);
+    res.innerHTML = hit.length ? hit.map(x =>
+      '<div class="r" data-n="' + esc(x.n) + '">'
+      + '<img src="' + esc(x.i) + '" loading="lazy" alt="">'
+      + '<div class="tx"><b>' + esc(x.n) + '</b><span>' + esc(x.c) + '</span></div>'
+      + '<span style="font-size:13px;color:var(--leaf)">选它 →</span></div>').join('')
+      : '<div class="empty" style="padding:22px">没找到这个商品</div>';
+    res.querySelectorAll('.r').forEach(r => {
+      r.onclick = () => {
+        picked = ITEMS.find(x => x.n === r.dataset.n);
+        res.innerHTML = '<div class="r" style="cursor:default;background:#f7fbf9">'
+          + '<img src="' + esc(picked.i) + '" alt="">'
+          + '<div class="tx"><b>' + esc(picked.n) + '</b><span>已选中 · ' + esc(picked.c) + '</span></div>'
+          + '<span style="font-size:12.5px;color:var(--ink3)">换一个请重新搜</span></div>';
+        sync();
+      };
+    });
+  }
+  q.addEventListener('input', paintRes);
+  paintRes();
+
+  /* ⭐ 从别的页面点「去传一张 →」带过来的款号：**直接选中**，不用再搜一遍。
+     走的是和手动点击同一条路径（点那一行的按钮），不另写一套选中逻辑。 */
+  (function(){
+    let want = '';
+    try{ want = new URLSearchParams(location.search).get('item') || ''; }catch(e){ return; }
+    if(!want) return;
+    q.value = want; paintRes();
+    const row = Array.from(res.querySelectorAll('.r')).find(x => x.dataset.n === want);
+    if(row) row.click();
+    else q.focus();
+  })();
+
+  $('f').addEventListener('change', async e => {
+    const f = e.target.files && e.target.files[0];
+    if(!f) return;
+    $('pv').innerHTML = '<div class="ph">正在处理…</div>';
+    try{
+      file0 = await compress(f);
+      /* 缩略图失败不挡上传 —— 主流程是那张大图 */
+      try{ file0.thumb = await makeThumb(f); }catch(e){ file0.thumb = ''; }
+      if(url0) URL.revokeObjectURL(url0);
+      url0 = URL.createObjectURL(file0.blob);
+      $('pv').innerHTML = '<img src="' + url0 + '" alt=""><button class="rm" id="rm">换一张</button>';
+      $('rm').onclick = ev => { ev.preventDefault(); file0 = null; url0 = null; $('f').value = '';
+        $('pv').innerHTML = '<div class="ph">还没选图</div>'; sync(); };
+      sync();
+    }catch(err){
+      $('pv').innerHTML = '<div class="ph">这张图读不出来<br>' + esc(err.message) + '</div>';
+      file0 = null; sync();
+    }
+  });
+  function sync(){
+    const b = $('sub'); if(!b) return;
+    const ok = !!(picked && file0);
+    b.disabled = !ok;
+    b.textContent = ok ? ('提交「' + picked.n + '」的新图（' + file0.kb + ' KB）')
+      : (!picked ? '先选一件商品' : '先拍一张图');
+  }
+  sync();
+
+  $('sub').onclick = async () => {
+    if(!picked || !file0) return;
+    const b = $('sub'); b.disabled = true;
+    b.innerHTML = '<span class="spin"></span> 正在上传…';
+    try{
+      /* ⚠️ 路径只能用 SDK 的安全助手拼：shared/<我的uid>/pics/... --
+         不能接受外部来的完整路径（SDK 会拒绝越界路径）。 */
+      const path = CLOUD.storage.sharedPath(SESSION.user.id, 'pics/' + Date.now() + '_' + Math.random().toString(36).slice(2, 7) + '.jpg');
+      const up = await CLOUD.storage.upload(path, file0.blob, { contentType:'image/jpeg', cacheControl:'3600' });
+      if(up.error) throw new Error(up.error.message || '上传失败');
+
+      /* ⚠️ 千万不要自己传 owner_id —— 服务端 DEFAULT auth.uid() 填，
+         自己传会被 RLS 的 WITH CHECK 拒掉。 */
+      const ins = await CLOUD.database.from(TABLES).insert({
+        owner_name: SESSION.user.name || null,
+        item: picked.n, cat: picked.c, old_pic: picked.i,
+        obj_path: path, w: file0.w, h: file0.h, kb: file0.kb, st: 'wait',
+        thumb: file0.thumb || null,
+      }).select();
+      if(ins.error) throw new Error(ins.error.message || '记录失败');
+
+      const got = uploadCredit();
+      const nm = picked.n;
+      picked = null; file0 = null;
+      if(url0){ URL.revokeObjectURL(url0); url0 = null; }
+      await refresh();
+      $('stage').innerHTML = '<div class="card" style="text-align:center;padding:30px 20px">'
+        + '<div style="font-size:46px">🎉</div>'
+        + '<h2 style="margin:12px 0 8px;font-size:19px">收到了，谢谢！</h2>'
+        + '<p style="font-size:13.5px;color:var(--ink2);line-height:1.9">'
+        + '「' + esc(nm) + '」已经进"待审核"。<b>采纳后小游戏里的商品图会换成这张</b>，<br>'
+        + '也可以到「我的上传」里保存原图。<br>'
+        + (got.pts
+            ? '<b style="color:var(--gold)">上传 +' + got.pts + ' 分</b>　·　通过再 <b style="color:var(--gold)">+50 分</b><br>'
+              + (got.left ? '今天还能计分 ' + got.left + ' 张<br>' : '')
+            : '<b style="color:var(--ink3)">今天的上传分已经拿满了（每天 ' + UPC_MAX + ' 张）</b><br>'
+              + '照片照样会进审核，谢谢！<br>')
+        + '你现在 <b>' + readCredits() + '</b> 分</p>'
+        + '<div style="margin-top:18px;display:flex;gap:10px;justify-content:center">'
+        + '<button class="btn sm" id="again">再传一张</button>'
+        + '<button class="btn sm ghost" id="tomy">看我的上传</button></div></div>';
+      $('again').onclick = () => { TAB = 'up'; render(); };
+      $('tomy').onclick = () => { TAB = 'mine'; render(); };
+    }catch(err){
+      b.disabled = false; b.textContent = '失败了，再试一次';
+      toast('没传上去：' + (err && err.message ? err.message : '未知原因') + ' —— 直接再点一次试试', 3400, true);
+    }
+  };
+}
+
+/* ══ ② 我的上传 ══ */
+function stageMine(){
+  const M = MINE();
+  if(!M.length){
+    $('stage').innerHTML = '<div class="card"><div class="empty">'
+      + '还没传过图<br><br>去「📷 传一张」试试 —— 哪张图看不清楚就换掉它</div></div>';
+    return;
+  }
+  $('stage').innerHTML = '<div class="card" id="lst">'
+    + M.map(x => {
+        const st = x.st === 'ok' ? '<span class="st ok">已采纳</span>'
+          : x.st === 'no' ? '<span class="st no">未通过</span>' : '<span class="st wait">待审核</span>';
+        return '<div class="item">'
+          + '<img src="' + esc(picUrl(x)) + '" alt="">'
+          + '<div class="tx"><b>' + esc(x.item) + '</b>'
+          + '<div class="meta">' + st + esc(fmtTime(x.created_at)) + '<br>'
+          + (x.w ? esc(x.w) + '×' + esc(x.h) + ' · ' + esc(x.kb) + ' KB' : '')
+          + (x.note ? '<br>总台说：' + esc(x.note) : '') + '</div>'
+          + '<div class="acts">' + (x.st === 'wait'
+            ? '<button class="btn sm ghost" data-del="' + x.id + '">撤下来</button>' : '')
+          /* ⭐ 采纳的图在这里**真的能拿走**：签名地址打开后长按就能存。
+             原来采纳了却没有任何出口 —— 传上去的图再也没有下文。 */
+          + (x.st === 'ok' && SIGNED[x.obj_path]
+            ? '<a class="btn sm" href="' + esc(SIGNED[x.obj_path]) + '" target="_blank" rel="noopener">保存这张图</a>' : '')
+          + '</div>'
+          + '</div></div>';
+      }).join('') + '</div>';
+  $('lst').onclick = async e => {
+    const d = e.target.closest('[data-del]'); if(!d) return;
+    if(!confirm('把这张上传撤下来？')) return;
+    const id = d.dataset.del;
+    const row = LIST.find(x => String(x.id) === String(id));
+    try{
+      const r = await CLOUD.database.from(TABLES).delete().eq('id', id).select();
+      if(r.error) throw new Error(r.error.message);
+      if(!r.data || !r.data.length){ toast('没删掉 —— 这条可能不是你的', 2800, true); return; }
+      if(row && row.obj_path){ try{ await CLOUD.storage.remove([row.obj_path]); }catch(e){} }
+      await refresh();
+      stageMine();
+    }catch(err){ toast('没删掉：' + ((err && err.message) || '未知原因'), 2800, true); }
+  };
+}
+
+/* ══ ③ 审核台 ══ */
+function stageAudit(){
+  const W = LIST.filter(x => x.st === 'wait');
+  $('stage').innerHTML =
+    '<div class="bar2"><span>待审 <b>' + W.length + '</b> 条（通过后就"采纳"了）</span>'
+    + '<span style="flex:1"></span>'
+    + '<button class="btn sm ghost" id="out">退出审核台</button></div>'
+    + (W.length ? W.map(x =>
+        '<div class="audit">'
+        + '<div class="top">'
+        +   '<div><div class="lab">现在用的</div>'
+        +     '<img class="old" src="' + esc(x.old_pic || '') + '" alt=""></div>'
+        +   '<div><div class="lab">同事传的 ✨</div>'
+        +     '<img class="new" src="' + esc(picUrl(x)) + '" alt=""></div>'
+        +   '<div class="tx"><b>' + esc(x.item) + '</b>'
+        +     '<div class="meta">' + esc(x.owner_name || '（没留名字）') + ' · ' + esc(fmtTime(x.created_at))
+        +     '<br>' + (x.w ? esc(x.w) + '×' + esc(x.h) + ' · ' + esc(x.kb) + ' KB · ' : '')
+        +     esc(x.cat || '') + '</div></div>'
+        + '</div>'
+        + '<div class="acts">'
+        +   '<button class="btn sm" data-ok="' + x.id + '">✓ 通过</button>'
+        +   '<button class="btn sm ghost" data-no="' + x.id + '">打回</button>'
+        + '</div></div>').join('')
+      : '<div class="card"><div class="empty">现在没有待审的图<br><br>同事传了新图会出现在这里</div></div>');
+
+  $('out').onclick = () => { sessionStorage.removeItem('picup:admin'); render(); };
+
+  $('stage').onclick = async e => {
+    /* ⚠️ 三种按钮走同一个处理：通过 / 打回（展开原因）/ 确认打回。
+       原来只认前两种，`[data-send]` 会在第一行被挡掉。 */
+    const okb = e.target.closest('[data-ok]');
+    const nob = e.target.closest('[data-no]');
+    const send = e.target.closest('[data-send]');
+    if(!okb && !nob && !send) return;
+
+    /* 打回：先在卡片里展开一个输入框问原因，不再 `prompt()` ——
+       原生弹窗在手机上挡半屏、还会打断滚动，而且自动化测不到。 */
+    if(nob){
+      const card = nob.closest('.audit');
+      const box = card.querySelector('.rejbox');
+      if(box){ box.remove(); return; }        /* 再点一次 = 收起 */
+      const id0 = nob.dataset.no;
+      const d = document.createElement('div');
+      d.className = 'rejbox';
+      d.innerHTML = '<input type="text" placeholder="打回原因（会显示给 TA）" value="图糊了，再拍一张清楚的">'
+        + '<button class="btn sm" data-send="' + id0 + '">确认打回</button>';
+      card.appendChild(d);
+      d.querySelector('input').focus();
+      return;
+    }
+
+    const id = okb ? okb.dataset.ok : send.dataset.send;
+    /* ⚠️ 口令不再弹窗：用进门时记下的那个；没有就回门口。 */
+    const pass = sessionStorage.getItem('picup:pass') || '';
+    if(!pass){ sessionStorage.removeItem('picup:admin'); render(); return; }
+    const note = send ? ((send.closest('.rejbox').querySelector('input') || {}).value || '').trim() : null;
+    const isOk = !!okb;
+    try{
+      /* ⚠️ 改的是**别人的**记录 ⇒ RLS 挡着 ⇒ 走服务端函数。
+         口令在服务器校验（前端只是把它带过去），所以"藏按钮"不等于"有权限"。 */
+      const r = await CLOUD.database.rpc('pic_review', {
+        p_id: Number(id), p_st: isOk ? 'ok' : 'no', p_note: note, p_pass: pass,
+      });
+      if(r.error) throw new Error(r.error.message);
+      const out = r && r.data;
+      if(out && out.ok === false){
+        if(out.msg === 'pass'){
+          /* ⚠️ 口令不对时**必须清掉本会话记的那个**再回门口：
+             不清的话，接下来每一次点都拿同一个错口令去撞，永远失败。 */
+          sessionStorage.removeItem('picup:pass');
+          sessionStorage.removeItem('picup:admin');
+          toast('口令不对，重新进一次', 2600, true);
+          render();
+          return;
+        }
+        toast('这条已经审过了（或者状态不对）', 2600, true);
+        return;
+      }
+      const row = LIST.find(x => String(x.id) === String(id));
+      if(okb && row) addCredits(50, '图片被采纳「' + row.item + '」（给上传者）');
+      await refresh();
+      stageAudit();
+      toast(okb ? ('已通过「' + (row ? row.item : '') + '」') : '已打回', 2000);
+    }catch(err){
+      toast('没审成：' + ((err && err.message) || '未知原因'), 3000, true);
+    }
+  };
+}
+
+/* ══ 刷新 / 启动 ══ */
+async function refresh(){
+  await loadList();
+  await signAll();
+  renderTabs();
+}
+async function boot(){
+  if(!CLOUD){ $('stage').innerHTML = '<div class="empty">云服务没连上 —— 检查网络后刷新</div>'; return; }
+  try{ const r = await CLOUD.auth.getSession(); SESSION = (r && r.data) ? r.data : null; }catch(e){}
+  if(!SESSION) return render();
+  try{ await refresh(); }catch(e){
+    $('stage').innerHTML = '<div class="empty">读数据失败：' + esc((e && e.message) || '') + '<br>刷新一下试试</div>';
+    return;
+  }
+  render();
+}
+boot();
+</script>
+<style>
+/* ⭐ 统一底部导航（_nav-build.py 注入） */
+.bnav{position:fixed; left:0; right:0; bottom:0; z-index:70; display:flex;
+  background:rgba(255,255,255,.96); backdrop-filter:blur(6px);
+  border-top:1px solid var(--line,#eee); padding-bottom:env(safe-area-inset-bottom)}
+.bnav a{flex:1; display:flex; flex-direction:column; align-items:center; gap:1px;
+  padding:7px 0 5px; text-decoration:none; color:var(--ink3,#999); font-size:10.5px; min-height:44px}
+.bnav a .bi{font-size:17px; line-height:1}
+.bnav a.on{color:var(--rose,#d66073); font-weight:600}
+body.hasbnav{padding-bottom:calc(62px + env(safe-area-inset-bottom))}
+</style><nav class="bnav"><a class="bn" href="index.html"><span class="bi">🏠</span>首页</a><a class="bn" href="识花训练.html"><span class="bi">🌷</span>认花</a><a class="bn" href="index.html#qk"><span class="bi">🔎</span>查价</a><a class="bn" href="在售图鉴.html"><span class="bi">🛒</span>图鉴</a><a class="bn" href="小游戏.html"><span class="bi">🎮</span>游戏</a></nav>
+<script>(function(){document.body.classList.add("hasbnav");var gh=document.getElementById("goHome");if(gh)gh.remove();var b=document.querySelector(".bnav a[href='图片共建.html']");if(b)b.classList.add("on");})();</script></body>
+</html>

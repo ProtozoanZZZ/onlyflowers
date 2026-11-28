@@ -1,0 +1,371 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="只和花">
+<meta name="mobile-web-app-capable" content="yes">
+<link rel="apple-touch-icon" href="chars/c1-mint.webp">
+<title>视频学习 · 只和花</title>
+<script src="chars/wbcloud.js"></script>
+<style>
+:root{
+  --bg:#fff8fb; --card:#fff; --ink:#43343f; --ink2:#7a6874; --ink3:#8f7986;
+  --line:#ffe3ef; --rose:#d93f7c; --leaf:#2f8f72; --red:#c0392b;
+}
+*{box-sizing:border-box; -webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0}
+body{background:var(--bg); color:var(--ink);
+  font:400 14.5px/1.6 -apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+  -webkit-font-smoothing:antialiased}
+header{position:sticky; top:0; z-index:20; background:rgba(250,248,244,.94);
+  backdrop-filter:saturate(1.6) blur(12px); border-bottom:1px solid var(--line)}
+.hd{max-width:900px; margin:0 auto; padding:13px 16px 0}
+.hd-top{display:flex; align-items:baseline; gap:10px; flex-wrap:wrap}
+h1{margin:0; font-size:19px; font-weight:600} h1 em{font-style:normal; color:var(--rose)}
+.sub{font-size:12px; color:var(--ink3)}
+.tabs{display:flex; gap:16px; margin-top:11px}
+.tab{padding:9px 2px; font-size:14px; color:var(--ink2); cursor:pointer;
+  border-bottom:2px solid transparent; font-weight:500}
+.tab.on{color:var(--rose); border-color:var(--rose); font-weight:600}
+main{max-width:900px; margin:0 auto; padding:16px 16px 70px}
+
+.grid{display:grid; grid-template-columns:1fr; gap:14px}
+@media (min-width:680px){ .grid{grid-template-columns:1fr 1fr} }
+.card{background:var(--card); border:1px solid var(--line); border-radius:14px; overflow:hidden;
+  box-shadow:0 1px 2px rgba(60,50,40,.04), 0 5px 16px rgba(60,50,40,.05)}
+.vwrap{position:relative; background:#241f1b; aspect-ratio:16/9}
+.vwrap video{width:100%; height:100%; display:block; background:#241f1b}
+.vwrap .dur{position:absolute; right:9px; bottom:9px; background:rgba(0,0,0,.62); color:#fff;
+  font-size:11px; padding:2px 7px; border-radius:5px; pointer-events:none}
+.vwrap .play{position:absolute; inset:0; display:grid; place-items:center; pointer-events:none}
+.vwrap .play i{width:54px; height:54px; border-radius:50%; background:rgba(255,255,255,.86);
+  display:grid; place-items:center; font-style:normal; font-size:22px; color:var(--rose);
+  box-shadow:0 4px 14px rgba(0,0,0,.25); padding-left:4px}
+.vwrap.playing .play{display:none}
+.bd{padding:12px 14px 14px}
+.bd .t{font-size:14.5px; font-weight:600; line-height:1.4; margin-bottom:5px}
+.bd .m{font-size:12px; color:var(--ink3); display:flex; gap:10px; flex-wrap:wrap}
+.bd .note{font-size:13px; color:var(--ink2); margin-top:7px; line-height:1.6}
+
+.drop{border:2px dashed #e0d3c2; border-radius:16px; padding:26px 18px; text-align:center;
+  background:var(--card)}
+.drop .ic{font-size:34px} .drop h3{margin:9px 0 5px; font-size:16px}
+.drop p{margin:0 0 14px; font-size:12.5px; color:var(--ink3); line-height:1.7}
+.btn{display:inline-block; padding:12px 20px; border-radius:12px; border:1px solid var(--line);
+  background:#fff; color:var(--ink); font:inherit; font-weight:600; cursor:pointer}
+.btn.pri{background:linear-gradient(135deg,#d2456f,#d93f7c); border-color:transparent; color:#fff}
+.btn:disabled{opacity:.55; cursor:default}
+.hint{font-size:12px; color:var(--ink3); margin-top:12px; line-height:1.7}
+.prog{height:7px; border-radius:4px; background:#f0e7db; overflow:hidden; margin-top:14px; display:none}
+.prog.on{display:block}
+.prog i{display:block; height:100%; width:0; background:linear-gradient(90deg,#e5678f,#d93f7c); transition:width .2s}
+.gate{text-align:center; padding:40px 20px}
+.gate .em{font-size:38px} .gate h2{font-size:17px; margin:12px 0 8px}
+.gate p{font-size:13px; color:var(--ink2); line-height:1.75; margin:0 0 16px}
+.empty{text-align:center; color:var(--ink3); font-size:13px; padding:40px 10px}
+/*__iostap__*/
+/* iOS 手感：点按不闪灰块；按钮上的连点不触发双击缩放（双指缩放仍然可用） */
+*{-webkit-tap-highlight-color:transparent}
+button,a,input,select,textarea,label,[role="button"]{touch-action:manipulation}
+</style>
+</head>
+<body>
+<!-- ⭐ 回首页：这几个页面原来**没有任何入口回首页**，只能靠浏览器返回。
+     手机上从二维码/分享点进来时，返回键可能直接退出 ⇒ 滚过一屏就浮出一个小药丸。 -->
+<a id="goHome" href="index.html" aria-label="回首页">← 首页</a>
+<style>
+/* ⚠️ 放**左下角**：这些页面的左上角是粘性标题栏，放上面会盖住标题。
+   底部只有隐藏的灯箱和后台的居中提示，不冲突。 */
+#goHome{position:fixed; right:12px; bottom:calc(env(safe-area-inset-bottom) + 16px); z-index:95;
+  min-height:44px; min-width:64px; padding:0 13px; box-sizing:border-box;
+  display:flex; align-items:center; justify-content:center;
+  border-radius:999px; background:rgba(255,255,255,.94);
+  border:1px solid var(--line); box-shadow:0 3px 12px rgba(60,50,40,.16);
+  font-size:13px; color:var(--ink2); text-decoration:none; font-weight:600;
+  opacity:0; pointer-events:none; transition:opacity .18s}
+#goHome.on{opacity:1; pointer-events:auto}
+/* 底部留出药丸的高度：否则滚到底时它会压住最后一行的文字 */
+body{padding-bottom:84px}
+</style>
+<script>
+(function(){
+  var a=document.getElementById('goHome'); if(!a) return;
+  function upd(){ a.classList.toggle('on', (window.scrollY||0) > 420); }
+  addEventListener('scroll', upd, {passive:true}); upd();
+})();
+</script>
+
+<header>
+  <div class="hd">
+    <div class="hd-top"><h1>视频<em>学习</em></h1><span class="sub" id="sub">—</span></div>
+    <div class="tabs">
+      <div class="tab on" data-t="list">全部视频</div>
+      <div class="tab" data-t="up">我要上传</div>
+    </div>
+  </div>
+</header>
+<main><div id="stage"></div></main>
+
+<script>
+/* ══════════════════════════════════════════════════════════
+   视频学习 —— 包花手法、裁纸、养护操作，用视频讲
+   ------------------------------------------------------------
+   用户 2026-10-18：「以及**打包方法**，**可以上传视频**啊，**包装裁纸**啊这些」
+
+   ⚠️⚠️ **视频绝不塞进 localStorage / IndexedDB**：
+     手机拍的 30 秒视频就 20~60MB，而 localStorage 配额只有 ~4MB（实测），
+     IndexedDB 虽然大但**手机浏览器会随时清**。塞进去的结果只有一个：
+     `QuotaExceededError`，用户看到"上传失败"却不知道为什么。
+     ⇒ 视频**必须走云存储**（`CLOUD.storage.upload`），本地只存**路径**。
+
+   ⚠️ 复用 `pic_uploads` 表，靠 `kind='video'` 和图片区分（今天刚加的两个字段：
+      `kind` / `dur`）。这样审核、积分、管理后台那一整套**不用重写**。
+   ══════════════════════════════════════════════════════════ */
+
+const WBCFG = {
+  endpoint: 'https://onlyflowers.app.workbuddy.host',
+  oauthRelayBaseUrl: 'https://www.workbuddy.cn/v2/as/genie-baas/oauth',
+  publishableKey: 'wbpk_1Cs9r5PmFjA8STaea6PG52_SeZHZ0BZCbrJR11M3sHjUnYQR9dEhj1B',
+};
+const TABLE = 'pic_uploads';
+
+/* ⭐ 上传时**必须选一个场景**，不能让人随便写"包花/养护"。
+   ⚠️ 为什么：`打包方法.html` 要按场景把视频挂到对应的卡片下面。
+      如果 cat 是自由文本（"包花手法" vs "包花" vs "怎么包"），**永远匹配不上**。
+   ⇒ 固定清单，值直接就是场景名，卡片用同名去查。 */
+const SCENES = [
+  '螺旋花束加水', '保水管', '手捧花', '花泥',
+  '其他资材', '作品质量控制', '急救速查', '误区辨析',
+  '裁纸 / 包装', '基础手法（不归类）',
+];
+const MAX_MB = 60;
+const MAX_SEC = 180;
+
+let CLOUD = null, SESSION = null, TAB = 'list';
+const $ = id => document.getElementById(id);
+const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const fmtDur = s => { s = Math.round(+s || 0); return Math.floor(s/60) + ':' + String(s%60).padStart(2,'0'); };
+const fmtKb = k => k > 1024 ? (k/1024).toFixed(1) + ' MB' : k + ' KB';
+
+try{ if(window.WorkBuddyCloud) CLOUD = WorkBuddyCloud.createWorkBuddyCloud(WBCFG); }catch(e){}
+
+/* ── 登录 ── */
+async function ensureSession(){
+  if(!CLOUD) return null;
+  try{ const r = await CLOUD.auth.getSession(); SESSION = (r && r.data) ? r.data : null; }catch(e){ SESSION = null; }
+  return SESSION;
+}
+function goLogin(){
+  /* ⚠️ 微信回调只能落在站点根（静态托管没有 history fallback，直接访问子路径会 404）：
+     所以记下"从哪来"，去首页登录，登录完首页会把用户送回来。 */
+  sessionStorage.setItem('ss:back', '视频学习.html');
+  location.href = 'index.html';
+}
+
+/* ── 列表 ── */
+async function loadList(){
+  $('stage').innerHTML = '<div class="empty">正在加载…</div>';
+  let rows = [];
+  try{
+    /* ⚠️ 只列**审核通过**的（st='ok'）—— 传上去默认是 'wait'，
+       没审的视频不能直接给所有人看（这正是加审核那套的理由）。 */
+    /* ⚠️ SDK 的入口是 `CLOUD.database`（不是 `CLOUD` 本身）：
+       写成 `CLOUD.from(...)` 会抛 `CLOUD.from is not a function`，
+       整页视频列表直接读不出来 —— 而且只在真机上才显形（本地 file:// 不加载 SDK）。 */
+    const { data, error } = await CLOUD.database.from(TABLE)
+      .select('*').eq('kind', 'video').eq('st', 'ok')
+      .order('created_at', { ascending: false }).limit(60);
+    if(error) throw error;
+    rows = data || [];
+  }catch(e){
+    // ⚠️ 老数据没有 kind 字段时（加字段之前传的）会全被过滤掉，这是预期的：
+    //    那个年代只传图，不会有视频。若这里报错，说明表/权限有问题，直接显示原因。
+    $('stage').innerHTML = '<div class="empty">读不出来：' + esc(String(e.message || e).slice(0, 90)) + '</div>';
+    return;
+  }
+  // 签名 URL（⚠️ 会过期，每次进页面现换，不缓存）
+  let urls = {};
+  try{
+    const paths = rows.map(r => r.obj_path).filter(Boolean);
+    if(paths.length){
+      const r = await CLOUD.storage.createSignedUrls(paths, 3600);
+      const list = (r && r.data) ? r.data : (r || []);
+      for(const x of list){ if(x && x.path) urls[x.path] = x.signedUrl || x.signed_url || x.url; }
+    }
+  }catch(e){}
+
+  document.getElementById('sub').textContent = rows.length + ' 个视频';
+  if(!rows.length){
+    $('stage').innerHTML = '<div class="empty">还没有审核通过的视频<br><br>'
+      + '<span class="hint">切到「我要上传」传一段；传完要等店长在「管理后台」点通过</span></div>';
+    return;
+  }
+  $('stage').innerHTML = '<div class="grid">' + rows.map(r => {
+    const u = urls[r.obj_path] || '';
+    return '<div class="card">'
+      + '<div class="vwrap">'
+      +   (u ? '<video preload="metadata" playsinline controlsList="nodownload" src="' + esc(u) + '"></video>'
+           : '<div class="empty" style="color:#aaa">视频地址取不到</div>')
+      +   (r.dur ? '<span class="dur">' + fmtDur(r.dur) + '</span>' : '')
+      +   '<div class="play"><i>▶</i></div>'
+      + '</div>'
+      + '<div class="bd"><div class="t">' + esc(r.item || '未命名') + '</div>'
+      +   '<div class="m"><span>' + esc(r.cat || '未分类') + '</span>'
+      +   (r.kb ? '<span>' + fmtKb(r.kb) + '</span>' : '')
+      +   '<span>' + esc(String(r.created_at || '').slice(0, 10)) + '</span>'
+      +   (r.owner_name ? '<span>' + esc(r.owner_name) + '</span>' : '')
+      +   '</div>'
+      +   (r.note ? '<div class="note">' + esc(r.note) + '</div>' : '')
+      + '</div></div>';
+  }).join('') + '</div>';
+
+  // 点封面播放
+  document.querySelectorAll('.vwrap').forEach(w => {
+    const v = w.querySelector('video');
+    if(!v) return;
+    w.querySelector('.vwrap') // noop
+    v.addEventListener('play', () => w.classList.add('playing'));
+    v.addEventListener('pause', () => w.classList.remove('playing'));
+    w.addEventListener('click', e => {
+      if(e.target === v) return;
+      w.classList.add('playing');
+      v.play().catch(()=>{});
+    });
+  });
+}
+
+/* ── 上传 ── */
+async function renderUp(){
+  const s = await ensureSession();
+  if(!s || !s.user){
+    $('stage').innerHTML = '<div class="gate"><div class="em">🔐</div>'
+      + '<h2>先登录，才能传视频</h2>'
+      + '<p>视频存在云上、全店共享 —— 所以要知道是谁传的，<br>采纳了才好给谁记积分。</p>'
+      + '<button class="btn pri" id="gologin">微信登录</button></div>';
+    $('gologin').onclick = goLogin;
+    return;
+  }
+  $('stage').innerHTML = `
+  <div class="drop">
+    <div class="ic">🎬</div>
+    <h3>拍一段给同事看</h3>
+    <p>包花手法 · 裁纸 · 养护操作都可以<br>
+       ≤ ${MAX_MB}MB · ≤ ${MAX_SEC} 秒 · 手机横屏竖屏都行</p>
+    <input type="file" id="f" accept="video/*" style="display:none">
+    <button class="btn pri" id="pick">选视频</button>
+    <div class="prog" id="prog"><i id="progi"></i></div>
+    <div class="hint" id="tip"></div>
+  </div>
+  <div class="drop" style="margin-top:14px">
+    <h3 style="font-size:15px;margin:0 0 10px">填一下，别人好找</h3>
+    <div style="display:flex;flex-direction:column;gap:10px;text-align:left;max-width:420px;margin:0 auto">
+      <input id="item" placeholder="视频讲什么（例：螺旋花束收口手法）"
+        style="font:inherit;padding:11px 13px;border-radius:11px;border:1px solid var(--line);outline:none">
+      <select id="cat" style="font:inherit;padding:11px 13px;border-radius:11px;border:1px solid var(--line);outline:none;background:#fff">
+        <option value="">选一个：这段对应哪个场景（打包方法里会挂上去）</option>
+        ${SCENES.map(x=>'<option value="'+x+'">'+x+'</option>').join('')}
+      </select>
+      <input id="note" placeholder="补充一句（可选）"
+        style="font:inherit;padding:11px 13px;border-radius:11px;border:1px solid var(--line);outline:none">
+    </div>
+  </div>`;
+  let file = null, dur = 0;
+  $('pick').onclick = () => $('f').click();
+  $('f').onchange = async e => {
+    file = e.target.files[0];
+    if(!file) return;
+    $('tip').textContent = '';
+    if(file.size > MAX_MB * 1024 * 1024){
+      $('tip').innerHTML = '<b style="color:var(--red)">这个有 ' + (file.size/1024/1024).toFixed(1) + 'MB，超过 ' + MAX_MB + 'MB</b> —— 先剪短一点，或者用手机相册的"压缩"再传';
+      file = null; return;
+    }
+    // 读时长（顺便验一下是不是真能播）
+    dur = await new Promise(res => {
+      const v = document.createElement('video');
+      v.preload = 'metadata';
+      v.onloadedmetadata = () => res(Math.round(v.duration || 0));
+      v.onerror = () => res(0);
+      v.src = URL.createObjectURL(file);
+    });
+    if(dur > MAX_SEC){
+      $('tip').innerHTML = '<b style="color:var(--red)">这段 ' + dur + ' 秒，超过 ' + MAX_SEC + ' 秒</b> —— 剪成几段更好看，也更好找';
+      file = null; return;
+    }
+    $('tip').textContent = '已选：' + file.name + '（' + fmtKb(Math.round(file.size/1024)) + '，' + fmtDur(dur) + '）';
+  };
+  $('pick').dataset.ready = '';
+  $('pick').onclick = () => { if(file) upload(); else $('f').click(); };
+
+  async function upload(){
+    const item = ($('item').value || '').trim() || '未命名视频';
+    const cat = ($('cat').value || '').trim();
+    // ⚠️ 不选场景就不让传 —— 传了也挂不上去，等于白传（而且审核还要人看一眼）
+    if(!cat){
+      $('tip').innerHTML = '<b style="color:var(--red)">先选一个场景</b> —— 打包方法那边要按场景把视频挂到对应卡片上';
+      return;
+    }
+    const note = ($('note').value || '').trim();
+    $('pick').disabled = true;
+    $('prog').classList.add('on');
+    $('progi').style.width = '8%';
+    $('tip').textContent = '正在上传…（大文件要等一会儿，别关页面）';
+    try{
+      const ext = (file.name.split('.').pop() || 'mp4').toLowerCase().replace(/[^a-z0-9]/g, '') || 'mp4';
+      const path = CLOUD.storage.sharedPath(SESSION.user.id,
+        'videos/' + Date.now() + '_' + Math.random().toString(36).slice(2, 7) + '.' + ext);
+      $('progi').style.width = '35%';
+      const up = await CLOUD.storage.upload(path, file, { contentType: file.type || 'video/mp4', cacheControl: '3600' });
+      if(up && up.error) throw up.error;
+      $('progi').style.width = '72%';
+      const ins = await CLOUD.database.from(TABLE).insert([{
+        item: item.slice(0, 60),
+        cat: cat.slice(0, 20),
+        note: note.slice(0, 200),
+        obj_path: path,
+        kind: 'video',
+        dur: dur,
+        kb: Math.round(file.size / 1024),
+        w: 0, h: 0,
+        st: 'wait',
+        owner_name: (SESSION.user.user_metadata && (SESSION.user.user_metadata.name || SESSION.user.user_metadata.nickname)) || '',
+      }]);
+      if(ins && ins.error) throw ins.error;
+      $('progi').style.width = '100%';
+      $('tip').innerHTML = '<b style="color:var(--leaf)">传好了 ✓</b> 等店长审核通过就会出现在「全部视频」里';
+      setTimeout(() => { TAB = 'list'; syncTabs(); loadList(); }, 1200);
+    }catch(e){
+      $('prog').classList.remove('on');
+      $('pick').disabled = false;
+      $('tip').innerHTML = '<b style="color:var(--red)">没传上去</b>：' + esc(String(e.message || e).slice(0, 90));
+    }
+  }
+}
+
+function syncTabs(){
+  document.querySelectorAll('.tab').forEach(t => t.classList.toggle('on', t.dataset.t === TAB));
+}
+document.querySelectorAll('.tab').forEach(t => {
+  t.onclick = () => { TAB = t.dataset.t; syncTabs(); TAB === 'up' ? renderUp() : loadList(); };
+});
+
+/* 启动 */
+(async () => {
+  await ensureSession();
+  loadList();
+})();
+</script>
+<style>
+/* ⭐ 统一底部导航（_nav-build.py 注入） */
+.bnav{position:fixed; left:0; right:0; bottom:0; z-index:70; display:flex;
+  background:rgba(255,255,255,.96); backdrop-filter:blur(6px);
+  border-top:1px solid var(--line,#eee); padding-bottom:env(safe-area-inset-bottom)}
+.bnav a{flex:1; display:flex; flex-direction:column; align-items:center; gap:1px;
+  padding:7px 0 5px; text-decoration:none; color:var(--ink3,#999); font-size:10.5px; min-height:44px}
+.bnav a .bi{font-size:17px; line-height:1}
+.bnav a.on{color:var(--rose,#d66073); font-weight:600}
+body.hasbnav{padding-bottom:calc(62px + env(safe-area-inset-bottom))}
+</style><nav class="bnav"><a class="bn" href="index.html"><span class="bi">🏠</span>首页</a><a class="bn" href="识花训练.html"><span class="bi">🌷</span>认花</a><a class="bn" href="index.html#qk"><span class="bi">🔎</span>查价</a><a class="bn" href="在售图鉴.html"><span class="bi">🛒</span>图鉴</a><a class="bn" href="小游戏.html"><span class="bi">🎮</span>游戏</a></nav>
+<script>(function(){document.body.classList.add("hasbnav");var gh=document.getElementById("goHome");if(gh)gh.remove();var b=document.querySelector(".bnav a[href='视频学习.html']");if(b)b.classList.add("on");})();</script></body>
+</html>

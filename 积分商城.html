@@ -1,0 +1,536 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="只和花">
+<meta name="mobile-web-app-capable" content="yes">
+<link rel="apple-touch-icon" href="chars/c1-mint.webp">
+<title>积分商城 · 只和花</title>
+<style>
+:root{
+  --bg:#fff8fb; --card:#fff; --ink:#43343f; --ink2:#7a6874; --ink3:#8f7986;
+  --line:#ffe3ef; --rose:#d93f7c; --mint:#1d9e75; --gold:#b8791b; --red:#d64545;
+  --r:14px; --sh:0 1px 2px rgba(60,50,40,.05), 0 4px 16px rgba(60,50,40,.05);
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{background:var(--bg); color:var(--ink); min-height:100vh;
+  font:400 14px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+  -webkit-font-smoothing:antialiased}
+button{font:inherit; cursor:pointer}
+.wrap{max-width:920px; margin:0 auto; padding:18px 18px 60px}
+
+/* ── 余额条 ── */
+.hero{display:flex; align-items:center; gap:16px; flex-wrap:wrap;
+  padding:20px; background:var(--card); border:1px solid var(--line);
+  border-radius:18px; box-shadow:var(--sh)}
+.hero .bal{flex:1; min-width:180px}
+.hero .bal .n{font-size:38px; font-weight:600; color:var(--gold); line-height:1}
+.hero .bal .lb{font-size:12.5px; color:var(--ink3); margin-top:5px}
+.hero .how{font-size:12px; color:var(--ink3); line-height:1.8; max-width:420px}
+.hero .how b{color:var(--ink2); font-weight:500}
+.hero .acts{display:flex; gap:8px; flex-wrap:wrap}
+.hero .acts button, .hero .acts a{padding:10px 14px; border-radius:10px; font-size:13px;
+  border:1px solid var(--line); background:var(--bg); color:var(--ink2); text-decoration:none;
+  display:inline-flex; align-items:center}
+.hero .acts button:hover, .hero .acts a:hover{border-color:var(--rose); color:var(--rose)}
+
+/* ── 分类 ── */
+.tabs{display:flex; gap:8px; margin:20px 0 14px; flex-wrap:wrap}
+.tab{padding:8px 15px; border-radius:999px; border:1px solid var(--line);
+  background:var(--card); color:var(--ink2); font-size:13px}
+.tab.on{background:var(--rose); border-color:var(--rose); color:#fff}
+.tab i{font-style:normal; opacity:.6; margin-left:5px; font-size:11.5px}
+
+/* ── 商品 ── */
+/* ⚠️ 装扮是**角色立绘**（2:3 竖图），用 16:9 的图位会被裁得只剩头顶 —— 
+   这一类单独给它竖版图位。 */
+.grid{display:grid; gap:14px; grid-template-columns:repeat(auto-fill,minmax(215px,1fr))}
+.good{background:var(--card); border:1px solid var(--line); border-radius:var(--r);
+  overflow:hidden; box-shadow:var(--sh); display:flex; flex-direction:column}
+.good .ic{aspect-ratio:16/9; display:grid; place-items:center; font-size:46px;
+  background:#f4efe7; overflow:hidden}
+.good .ic img{height:100%; width:auto; object-fit:contain; display:block}
+.good.c-装扮 .ic{background:#fbecf1; aspect-ratio:4/5; padding:8px 0}
+.good.c-装扮 .ic img{height:auto; max-height:100%; width:auto; max-width:100%}
+/* 饰品是**方图**（1:1），给它方形图位，不然也会被裁 */
+.good.c-饰品 .ic{background:#f3f0fb; aspect-ratio:1/1; padding:14px}
+.good.c-饰品 .ic img{height:auto; max-height:100%; width:auto; max-width:100%}
+.good.c-实物 .ic{background:#eef4e6}
+.good.c-奖金 .ic{background:#fdf4e0}
+.good .bd{padding:12px 13px 14px; display:flex; flex-direction:column; gap:7px; flex:1}
+.good .nm{font-size:14.5px; font-weight:500; line-height:1.4}
+.good .ds{font-size:12px; color:var(--ink3); line-height:1.6; flex:1}
+.good .bt{display:flex; align-items:center; gap:9px; margin-top:2px}
+.good .cost{font-size:17px; font-weight:600; color:var(--gold)}
+.good .cost s{font-size:11.5px; text-decoration:none; margin-right:1px}
+.good .cost em{font-style:normal; font-size:11.5px; color:var(--ink3); font-weight:400}
+.good button{margin-left:auto; padding:9px 15px; border-radius:10px; border:0;
+  background:var(--rose); color:#fff; font-size:13px; font-weight:500}
+.good button:hover{filter:brightness(1.08)}
+.good button:disabled{background:#ddd6cc; cursor:default}
+.good button:disabled:hover{filter:none}
+.badge{position:relative}
+.badge::after{content:'已换过'; position:absolute; top:9px; right:9px;
+  background:var(--mint); color:#fff; font-size:10.5px; padding:2px 8px; border-radius:99px}
+
+/* ── 弹层 ── */
+.mask{position:fixed; inset:0; background:rgba(30,26,22,.6); z-index:50;
+  display:none; align-items:center; justify-content:center; padding:22px; backdrop-filter:blur(3px)}
+.mask.on{display:flex}
+.dlg{background:var(--bg); border-radius:18px; width:min(460px,100%);
+  max-height:88vh; overflow:auto; box-shadow:0 24px 70px rgba(30,20,10,.35)}
+.dlg .hd{padding:18px 20px 0; display:flex; align-items:flex-start; gap:12px}
+.dlg h2{margin:0; font-size:17px; font-weight:600; flex:1; line-height:1.4}
+.dlg .x{width:30px; height:30px; border-radius:50%; border:1px solid var(--line);
+  background:var(--card); color:var(--ink2); font-size:15px; flex:none}
+.dlg .bd{padding:14px 20px 20px}
+.dlg .row{display:flex; gap:12px; padding:9px 0; border-top:1px solid var(--line); font-size:13.5px}
+.dlg .row:first-child{border-top:0}
+.dlg .k{flex:none; width:66px; color:var(--ink3); font-size:12.5px}
+.dlg .v{flex:1}
+.dlg .v b{color:var(--gold); font-weight:600}
+.dlg .note{margin-top:12px; padding:11px 13px; border-radius:10px; font-size:12.5px;
+  line-height:1.7; background:#f6f2ea; color:var(--ink2)}
+.dlg .note.warn{background:#fdeee0; color:#8a4b12}
+.dlg .go{display:block; width:100%; margin-top:14px; padding:14px; border:0;
+  background:var(--rose); color:#fff; border-radius:12px; font-size:15px; font-weight:600}
+.dlg .go:disabled{background:#ddd6cc; cursor:default}
+.big{text-align:center; padding:8px 0 2px}
+.big .em{font-size:46px}
+.big .t{font-size:16px; font-weight:600; margin-top:8px}
+.big .s{font-size:12.5px; color:var(--ink3); margin-top:5px}
+.ticket{margin-top:14px; border:1px dashed var(--line); border-radius:12px;
+  padding:14px; background:var(--card)}
+.ticket .no{font-size:12px; color:var(--ink3); letter-spacing:.5px}
+.ticket .code{font-size:20px; font-weight:600; letter-spacing:2px; color:var(--rose); margin:4px 0 8px}
+.ticket .li{font-size:12.5px; color:var(--ink2); line-height:1.8}
+
+/* ── 记录 ── */
+.logs{margin-top:34px}
+.logs h3{font-size:14px; font-weight:500; margin:0 0 11px; color:var(--ink2)}
+.logs .row{display:flex; align-items:center; gap:10px; font-size:12.5px;
+  padding:8px 0; border-top:1px solid var(--line); color:var(--ink2)}
+.logs .row:first-of-type{border-top:0}
+.logs .row .t{color:var(--ink3); font-variant-numeric:tabular-nums; flex:none; width:118px}
+.logs .row .w{flex:1}
+.logs .row .p{font-weight:600; flex:none}
+.logs .row .p.plus{color:var(--mint)}
+.logs .row .p.minus{color:var(--red)}
+.foot{text-align:center; margin-top:26px; font-size:12px; color:var(--ink3); line-height:1.9}
+.foot a{color:var(--ink2); display:inline-block; padding:11px 3px; margin:-7px 0}
+.empty{text-align:center; padding:24px; color:var(--ink3); font-size:12.5px}
+
+
+/* ⚠️ 2026-10-18 体检：这些筛选按钮在 390px 宽下只有 35~39px 高（不到 40px 触控线）
+   ⇒ 手机上"点三次中一次"。**只改窄屏**，桌面原来就合适。 */
+@media (max-width:520px){
+  .tab{padding:11px 14px; min-height:42px; display:inline-flex; align-items:center; justify-content:center}
+}  /* touch-tall */
+
+
+/* ⚠️ 2026-10-18 体检：兑换按钮在 390px 下只有 38px 高（"还差 400"那种）。
+   差 2px 看着没事，手机上就是"点两次中一次"。 */
+@media (max-width:520px){
+  .bt button{min-height:42px; padding:10px 14px}
+}  /* touch-tall-bt */
+/*__iostap__*/
+/* iOS 手感：点按不闪灰块；按钮上的连点不触发双击缩放（双指缩放仍然可用） */
+*{-webkit-tap-highlight-color:transparent}
+button,a,input,select,textarea,label,[role="button"]{touch-action:manipulation}
+</style>
+</head>
+<body>
+<!-- ⭐ 回首页：这几个页面原来**没有任何入口回首页**，只能靠浏览器返回。
+     手机上从二维码/分享点进来时，返回键可能直接退出 ⇒ 滚过一屏就浮出一个小药丸。 -->
+<a id="goHome" href="index.html" aria-label="回首页">← 首页</a>
+<style>
+/* ⚠️ 放**左下角**：这些页面的左上角是粘性标题栏，放上面会盖住标题。
+   底部只有隐藏的灯箱和后台的居中提示，不冲突。 */
+#goHome{position:fixed; right:12px; bottom:calc(env(safe-area-inset-bottom) + 16px); z-index:95;
+  min-height:44px; min-width:64px; padding:0 13px; box-sizing:border-box;
+  display:flex; align-items:center; justify-content:center;
+  border-radius:999px; background:rgba(255,255,255,.94);
+  border:1px solid var(--line); box-shadow:0 3px 12px rgba(60,50,40,.16);
+  font-size:13px; color:var(--ink2); text-decoration:none; font-weight:600;
+  opacity:0; pointer-events:none; transition:opacity .18s}
+#goHome.on{opacity:1; pointer-events:auto}
+/* 底部留出药丸的高度：否则滚到底时它会压住最后一行的文字 */
+body{padding-bottom:84px}
+</style>
+<script>
+(function(){
+  var a=document.getElementById('goHome'); if(!a) return;
+  function upd(){ a.classList.toggle('on', (window.scrollY||0) > 420); }
+  addEventListener('scroll', upd, {passive:true}); upd();
+})();
+</script>
+
+<div class="wrap">
+
+  <div class="hero">
+    <div class="bal">
+      <div class="n" id="bal">0</div>
+      <div class="lb">积分余额</div>
+    </div>
+    <div class="how">
+      <b>怎么赚：</b>三条路，随便走哪条<br>
+      · 玩小游戏 —— 每局 <b>+5</b>（每天前 5 局），打满再 <b>+10</b><br>
+      · 玩一个<b>没玩过</b>的游戏 —— 额外 <b>+10</b>（一共 17 个）<br>
+      · 给店里<b>传商品图</b> —— 每张 <b>+20</b>（每天 3 张），采纳再 <b>+50</b><br>
+      <span style="color:#b8791b">想快一点：传图最快，其次是把没玩过的游戏都试一遍。</span>
+    </div>
+    <div class="acts">
+      <a href="套餐配花.html">去练一局</a>
+      <button id="showRedeem">我的兑换</button>
+    </div>
+  </div>
+
+  <div class="tabs" id="tabs"></div>
+  <div class="grid" id="grid"></div>
+
+  <div class="logs">
+    <h3>积分流水（最近的）</h3>
+    <div id="logs"></div>
+  </div>
+
+  <p class="foot">
+    <a href="套餐配花.html">套餐配花</a> · <a href="鲜花图鉴.html">鲜花图鉴</a> ·
+    <a href="绿植图鉴.html">绿植图鉴</a> · <a href="套餐图鉴.html">套餐图鉴</a><br>
+    实物 / 奖金类凭兑换码找店长核销；装扮类（形象）换完回首页<b>点「换个形象」</b>就能换上。
+  </p>
+</div>
+
+<div class="mask" id="mask"><div class="dlg" id="dlg"></div></div>
+
+<script>
+/* ============================================================
+   积分商城
+   ------------------------------------------------------------
+   用户原话：「游玩完可以获得积分，用于兑换装扮，或者其他什么礼品等等。
+              比如真实的鲜花剪刀，奖金奖励等。」
+   ⚠️ 三件事必须分开说实话：
+      · **装扮**能真生效（解锁一个形象，回首页「换个形象」就能换）
+      · **实物 / 奖金**前端只能**记账 + 出兑换码** —— 真发货/发钱得线下有人核销。
+        所以对话框里必须写明"凭码找谁领"，不能假装已经发货。
+   ============================================================ */
+
+const CRED_KEY = 'onlyflowers.credits.v1';
+const REDEEM_KEY = 'onlyflowers.redeem.v1';
+const TOWN_KEY = 'onlyflowers.town.v1';
+
+const GOODS = [
+  /* ── 装扮 = **解锁形象** ──
+     ⚠️ 原来这几件是"围裙/头巾"，兑换后改小镇角色的配色 —— 但小镇已经砍了。
+     ⚠️ 而且"换装扮"原来是给角色图加 hue-rotate 换颜色，对**二次元立绘**很怪
+        （整张脸连同肤色一起变色）⇒ 改成手游那套：**形象本身就是装扮**。
+     ⇒ 这里只列**还没解锁**的，价格跟 index.html 里的 `CHAR_COST` 保持一致。 */
+  { id:'d1', cat:'装扮', img:'chars/c1-mint.webp', nm:'薄荷', cost:400, char:'c1-mint',
+    ds:'绿色围裙，抱向日葵 —— 最清爽的一身' },
+  { id:'d2', cat:'装扮', img:'chars/c2-rose.webp', nm:'玫瑰', cost:400, char:'c2-rose',
+    ds:'粉裙子，抱一束红玫瑰 —— 站柜台最打眼' },
+  { id:'d3', cat:'装扮', img:'chars/c3-blue.webp', nm:'蓝布', cost:600, char:'c3-blue',
+    ds:'蓝围裙配白帽，手里拿剪刀 —— 干活那身' },
+  { id:'d4', cat:'装扮', img:'chars/c4-yellow.webp', nm:'暖黄', cost:600, char:'c4-yellow',
+    ds:'黄围裙，金发马尾 —— 一亮起来客人就笑' },
+  { id:'d5', cat:'装扮', img:'chars/c5-lavender.webp', nm:'紫藤', cost:800, char:'c5-lavender',
+    ds:'草帽配紫围裙，提着水壶 —— 像在花园里' },
+  { id:'d6', cat:'装扮', img:'chars/c6-coral.webp', nm:'珊瑚', cost:800, char:'c6-coral',
+    ds:'珊瑚色短裙，抱一朵绣球 —— 甜的那一路' },
+  /* 第二页的形象（店里的男同事 + 三个女生）—— 价格跟 index.html 的 CHAR_COST 对齐 */
+  { id:'d7', cat:'装扮', img:'chars/c7-teal.webp', nm:'青柏', cost:600, char:'c7-teal',
+    ds:'男生款 · 深青围裙，抱一捧尤加利叶' },
+  { id:'d8', cat:'装扮', img:'chars/c8-forest.webp', nm:'林子', cost:600, char:'c8-forest',
+    ds:'男生款 · 墨绿围裙，手上总捧着一束' },
+  { id:'d9', cat:'装扮', img:'chars/c9-grey.webp', nm:'灰豆', cost:800, char:'c9-grey',
+    ds:'男生款 · 灰色围裙，喜欢摆弄盆栽' },
+  { id:'d10', cat:'装扮', img:'chars/c10-silver.webp', nm:'雪见', cost:400, char:'c10-silver',
+    ds:'银紫长发，抱一把满天星' },
+  { id:'d11', cat:'装扮', img:'chars/c11-orange.webp', nm:'小满月', cost:400, char:'c11-orange',
+    ds:'橙棕双马尾，举着一朵大向日葵' },
+  { id:'d12', cat:'装扮', img:'chars/c12-red.webp', nm:'红玉', cost:800, char:'c12-red',
+    ds:'黑长直配红围裙，抱一束粉白玫瑰' },
+  /* 第三批：女生凑够 12、男生凑够 6（用户要的比例） */
+  { id:'d13', cat:'装扮', img:'chars/c13-candy.webp', nm:'糖果', cost:400, char:'c13-candy',
+    ds:'粉色短发配星星发夹，拎一篮杂花' },
+  { id:'d14', cat:'装扮', img:'chars/c14-plum.webp', nm:'紫苏', cost:600, char:'c14-plum',
+    ds:'紫发丸子头，手里一朵白牡丹' },
+  { id:'d15', cat:'装扮', img:'chars/c15-sky.webp', nm:'小蓝', cost:400, char:'c15-sky',
+    ds:'棕马尾配蓝围裙，抱一把飞燕草' },
+  { id:'d16', cat:'装扮', img:'chars/c16-mint2.webp', nm:'青禾', cost:600, char:'c16-mint2',
+    ds:'薄荷绿长发别着蝴蝶夹，端一盆白兰' },
+  { id:'d17', cat:'装扮', img:'chars/c17-navy.webp', nm:'阿岩', cost:600, char:'c17-navy',
+    ds:'男生款 · 藏青围裙，手里一枝红玫瑰' },
+  { id:'d18', cat:'装扮', img:'chars/c18-olive.webp', nm:'老灰', cost:800, char:'c18-olive',
+    ds:'男生款 · 银灰短发，总拎着水壶' },
+
+  /* ── 饰品（戴在头上的小东西）──
+     价格跟 index.html 的 `DECOS` 保持一致；解锁后写进 `ME.decos`，
+     回首页「换个形象」就能戴上。 */
+  /* ⚠️ 顺序跟首页的 `DECOS` 保持一致：**价格从低到高** */
+  { id:'x1', cat:'饰品', img:'chars/deco-bow.webp', nm:'蝴蝶结', cost:150, deco:'deco-bow',
+    ds:'歪着戴在耳边，甜一点' },
+  { id:'x2', cat:'饰品', img:'chars/deco-flower.webp', nm:'花环', cost:200, deco:'deco-flower',
+    ds:'一圈小花，最百搭的那件' },
+  { id:'x6', cat:'饰品', img:'chars/deco-star.webp', nm:'星星发夹', cost:250, deco:'deco-star',
+    ds:'别在耳边，一低头就闪一下' },
+  { id:'x3', cat:'饰品', img:'chars/deco-ears.webp', nm:'猫耳', cost:300, deco:'deco-ears',
+    ds:'毛绒绒的，一戴上就不一样' },
+  { id:'x7', cat:'饰品', img:'chars/deco-straw.webp', nm:'草帽', cost:400, deco:'deco-straw',
+    ds:'夏天戴它，帽檐上别了朵小花' },
+  { id:'x4', cat:'饰品', img:'chars/deco-crown.webp', nm:'小皇冠', cost:500, deco:'deco-crown',
+    ds:'金的，带宝石 —— 今天是主角' },
+  { id:'x8', cat:'饰品', img:'chars/deco-bunny.webp', nm:'兔耳', cost:650, deco:'deco-bunny',
+    ds:'两只垂下来的长耳朵，软软的' },
+  { id:'x5', cat:'饰品', img:'chars/deco-halo.webp', nm:'星环', cost:800, deco:'deco-halo',
+    ds:'飘在头顶上方，会发光' },
+
+  /* ── 实物（凭码找店长核销）── */
+  { id:'p1', cat:'实物', ic:'✂️', nm:'花艺剪刀', cost:3000,
+    ds:'店里用的那种枝剪。⚠️ 凭兑换码找周姐领' },
+  { id:'p2', cat:'实物', ic:'🌸', nm:'鲜花一束（80 元内自选）', cost:1800,
+    ds:'自己挑、自己包。⚠️ 凭兑换码找周姐领' },
+  { id:'p3', cat:'实物', ic:'📐', nm:'花艺工具包', cost:4200,
+    ds:'剪刀 + 花泥刀 + 铁丝剪。⚠️ 凭兑换码找周姐领' },
+  { id:'p4', cat:'实物', ic:'📓', nm:'花卡便签本', cost:400,
+    ds:'写贺卡练手用。⚠️ 凭兑换码找周姐领' },
+
+  /* ── 奖金 ── */
+  { id:'m1', cat:'奖金', ic:'💰', nm:'10 元红包', cost:1200,
+    ds:'⚠️ 线下发放，凭兑换码找周姐' },
+  { id:'m2', cat:'奖金', ic:'🧧', nm:'50 元红包', cost:5000,
+    ds:'⚠️ 线下发放，凭兑换码找周姐' },
+];
+
+/* ── 积分 ── */
+function readCredits(){
+  try{ const c = JSON.parse(localStorage.getItem(CRED_KEY) || 'null'); if(c && typeof c.n === 'number') return c; }catch(e){}
+  return { n:0, log:[] };
+}
+function writeCredits(c){ try{ localStorage.setItem(CRED_KEY, JSON.stringify(c)); }catch(e){} }
+/* ── 兑换记录 ── */
+function readRedeem(){
+  try{ const r = JSON.parse(localStorage.getItem(REDEEM_KEY) || 'null'); if(r && Array.isArray(r.list)) return r; }catch(e){}
+  return { list: [] };
+}
+function writeRedeem(r){ try{ localStorage.setItem(REDEEM_KEY, JSON.stringify(r)); }catch(e){} }
+
+/* ── 装扮 = **解锁形象** ──
+   ⚠️ 原来这一段操作的是"花艺小镇"的存档（给角色改配色）—— 小镇已经砍了（用户说没用）。
+      而且给**二次元立绘**做全局 hue-rotate 换色很怪（整张脸连同肤色一起变）。
+   ⇒ 改成手游那套：**形象本身就是装扮**，一个形象一件，用积分解锁。
+      解锁后写进 `onlyflowers.me.v1` 的 `owned` 数组，回首页「换个形象」就能换上。
+   ⚠️ 没建过形象就兑换的话，解锁了没地方挂 ⇒ **拦住**并说清原因。 */
+const MEK = 'onlyflowers.me.v1';
+function meReady(){
+  try{ const v = localStorage.getItem(MEK); const d = v ? JSON.parse(v) : null; return !!(d && d.c); }
+  catch(e){ return false; }
+}
+function unlockChar(g){
+  try{
+    const d = JSON.parse(localStorage.getItem(MEK));
+    if(g.deco){                                  /* 饰品 */
+      d.decos = Array.isArray(d.decos) ? d.decos : [];
+      if(d.decos.indexOf(g.deco) >= 0) return { ok:false, msg:'这个饰品已经解锁过了' };
+      d.decos.push(g.deco);
+      localStorage.setItem(MEK, JSON.stringify(d));
+      return { ok:true, msg:'解锁了饰品「' + g.nm + '」· 回首页点「换个形象」就能戴上' };
+    }
+    d.owned = Array.isArray(d.owned) ? d.owned : [d.c];   /* 形象 */
+    if(d.owned.indexOf(g.char) >= 0) return { ok:false, msg:'这个形象已经解锁过了' };
+    d.owned.push(g.char);
+    localStorage.setItem(MEK, JSON.stringify(d));
+    return { ok:true, msg:'解锁了「' + g.nm + '」· 回首页点「换个形象」就能换上' };
+  }catch(e){ return { ok:false, msg:String(e.message).slice(0, 40) }; }
+}
+/* 已经解锁的形象不再摆上货架（省得换重） */
+function ownedChars(){
+  try{
+    const d = JSON.parse(localStorage.getItem(MEK) || 'null');
+    if(!d) return [];
+    return Array.isArray(d.owned) ? d.owned : (d.c ? [d.c] : []);
+  }catch(e){ return []; }
+}
+/* 已解锁的饰品 */
+function ownedDecos(){
+  try{
+    const d = JSON.parse(localStorage.getItem(MEK) || 'null');
+    return (d && Array.isArray(d.decos)) ? d.decos : [];
+  }catch(e){ return []; }
+}
+
+let CR = readCredits(), RD = readRedeem();
+let TAB = '全部';
+const owned = () => new Set(RD.list.filter(x => x.goodId).map(x => x.goodId));
+
+function esc(s){ return String(s==null?'':s).replace(/[&<>"]/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[m])); }
+function ticketNo(){
+  const d = new Date();
+  const p = n => String(n).padStart(2, '0');
+  return 'ZH' + String(d.getFullYear()).slice(2) + p(d.getMonth()+1) + p(d.getDate())
+    + '-' + Math.random().toString(36).slice(2, 6).toUpperCase();
+}
+function fmt(t){
+  const d = new Date(t), p = n => String(n).padStart(2, '0');
+  return (d.getMonth()+1) + '-' + p(d.getDate()) + ' ' + p(d.getHours()) + ':' + p(d.getMinutes());
+}
+
+/* ═══════ 渲染 ═══════ */
+function renderHero(){ document.getElementById('bal').textContent = CR.n; }
+
+function renderTabs(){
+  const cats = ['全部', '装扮', '饰品', '实物', '奖金'];
+  document.getElementById('tabs').innerHTML = cats.map(c => {
+    const n = c === '全部' ? GOODS.length : GOODS.filter(g => g.cat === c).length;
+    return '<button class="tab' + (TAB === c ? ' on' : '') + '" data-c="' + c + '">'
+      + c + '<i>' + n + '</i></button>';
+  }).join('');
+}
+
+function renderGrid(){
+  const ownCh = ownedChars();      /* 已解锁的**形象**（数组） */
+  const ownGd = owned();           /* 已兑换过的**商品**（Set）—— 变量名分开，别混 */
+  const list0 = TAB === '全部' ? GOODS : GOODS.filter(g => g.cat === TAB);
+  /* 装扮类里已经解锁的不再显示（不然换重了还占一格） */
+  const ownDc = ownedDecos();
+  const list = list0.filter(g => {
+    if(g.cat === '装扮' && g.char && ownCh.indexOf(g.char) >= 0) return false;
+    if(g.cat === '饰品' && g.deco && ownDc.indexOf(g.deco) >= 0) return false;
+    return true;
+  });
+  document.getElementById('grid').innerHTML = list.map(g => {
+    const can = CR.n >= g.cost;
+    const has = ownGd.has(g.id) && g.cat !== '实物' && g.cat !== '奖金';
+    return '<div class="good c-' + g.cat + (has ? ' badge' : '') + '">'
+      + '<div class="ic">' + (g.img ? '<img src="' + esc(g.img) + '" alt="" loading="lazy">' : g.ic) + '</div>'
+      + '<div class="bd">'
+      +   '<div class="nm">' + esc(g.nm) + '</div>'
+      +   '<div class="ds">' + esc(g.ds) + '</div>'
+      +   '<div class="bt"><span class="cost"><s>✦</s>' + g.cost + '<em> 分</em></span>'
+      +     '<button data-g="' + g.id + '"' + (can ? '' : ' disabled') + '>'
+      +     (can ? '兑换' : '还差 ' + (g.cost - CR.n)) + '</button></div>'
+      + '</div></div>';
+  }).join('');
+}
+
+function renderLogs(){
+  const log = (CR.log || []).slice().reverse().slice(0, 12);
+  const red = RD.list.slice().reverse().slice(0, 6).map(r =>
+    ({ t: r.t, n: -r.cost, why: '兑换「' + r.nm + '」' }));
+  const all = log.concat(red).sort((a, b) => b.t - a.t).slice(0, 14);
+  document.getElementById('logs').innerHTML = all.length
+    ? all.map(x => '<div class="row"><span class="t">' + fmt(x.t) + '</span>'
+        + '<span class="w">' + esc(x.why) + '</span>'
+        + '<span class="p ' + (x.n > 0 ? 'plus' : 'minus') + '">' + (x.n > 0 ? '+' : '') + x.n + '</span></div>').join('')
+    : '<div class="empty">还没有积分记录 —— 去「套餐配花」练一局就有了</div>';
+}
+
+function render(){ renderHero(); renderTabs(); renderGrid(); renderLogs(); }
+
+/* ═══════ 兑换 ═══════ */
+const mask = document.getElementById('mask'), dlg = document.getElementById('dlg');
+function closeDlg(){ mask.classList.remove('on'); }
+mask.addEventListener('click', e => { if (e.target === mask) closeDlg(); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closeDlg(); });
+
+function openConfirm(g){
+  const left = CR.n - g.cost;
+  const needTown = (g.cat === '装扮' || g.cat === '饰品') && !meReady();
+  dlg.innerHTML = '<div class="hd"><h2>兑换「' + esc(g.nm) + '」</h2>'
+    + '<button class="x" id="dx">✕</button></div><div class="bd">'
+    + '<div class="row"><span class="k">花销</span><span class="v"><b>✦' + g.cost + '</b> 分</span></div>'
+    + '<div class="row"><span class="k">余额</span><span class="v">' + CR.n + ' → <b>' + left + '</b> 分</span></div>'
+    + (needTown ? '<div class="note warn">⚠️ <b>你还没给自己做过形象</b>，解锁了也没地方挂。<br>先回首页把形象建出来（第一次是免费的），再回来解锁。</div>'
+                : (g.cat === '实物' || g.cat === '奖金'
+                   ? '<div class="note warn">⚠️ 这一件是<b>线下领取</b>的：兑换后会给你一个兑换码，<b>凭码找店长核销</b>。这里只是记账，不会自动发货。</div>'
+                   : '<div class="note">解锁后回首页点「<b>换个形象</b>」就能换上 —— 一个形象一件，收着玩。</div>'))
+    + '<button class="go" id="dgo"' + (needTown ? ' disabled' : '') + '>'
+    + (needTown ? '先回首页建个形象' : '确认兑换（✦' + g.cost + '）') + '</button>'
+    + '</div>';
+  mask.classList.add('on');
+  document.getElementById('dx').addEventListener('click', closeDlg);
+  const b = document.getElementById('dgo');
+  if(b) b.addEventListener('click', () => doRedeem(g));
+}
+
+function doRedeem(g){
+  if(CR.n < g.cost) return;
+  let note = '';
+  if(g.cat === '装扮' || g.cat === '饰品'){
+    const r = unlockChar(g);
+    if(!r.ok){ alert('解锁失败：' + r.msg); return; }
+    note = r.msg;
+  }
+  CR.n -= g.cost;
+  CR.log = (CR.log || []).slice(-300);
+  CR.log.push({ t: Date.now(), n: -g.cost, why: '兑换「' + g.nm + '」' });
+  writeCredits(CR);
+  const code = ticketNo();
+  RD.list.push({ t: Date.now(), goodId: g.id, nm: g.nm, cat: g.cat, cost: g.cost, code, note });
+  writeRedeem(RD);
+  render();
+  openTicket(g, code, note);
+}
+
+function openTicket(g, code, note){
+  const offline = g.cat === '实物' || g.cat === '奖金';
+  dlg.innerHTML = '<div class="hd"><h2>' + (offline ? '兑换码已生成' : '换好了') + '</h2>'
+    + '<button class="x" id="dx">✕</button></div><div class="bd">'
+    + '<div class="big"><div class="em">' + g.ic + '</div><div class="t">' + esc(g.nm) + '</div>'
+    + '<div class="s">花了 ✦' + g.cost + ' 分 · 余额 ✦' + CR.n + '</div></div>'
+    + '<div class="ticket"><div class="no">兑换码</div><div class="code">' + code + '</div>'
+    + '<div class="li">' + fmt(Date.now()) + ' · ' + esc(g.cat) + '</div></div>'
+    + '<div class="note' + (offline ? ' warn' : '') + '">'
+    + (offline
+        ? '⚠️ <b>凭上面这串码找店长核销</b>，领「' + esc(g.nm) + '」。<br>这一步只是记账，真东西要线下领。'
+        : '✅ ' + esc(note || '已解锁'))
+    + '</div>'
+    + '<button class="go" id="dk">知道了</button></div>';
+  mask.classList.add('on');
+  document.getElementById('dx').addEventListener('click', closeDlg);
+  document.getElementById('dk').addEventListener('click', closeDlg);
+}
+
+/* ═══════ 我的兑换 ═══════ */
+function openRedeemList(){
+  const list = RD.list.slice().reverse();
+  dlg.innerHTML = '<div class="hd"><h2>我的兑换（' + list.length + '）</h2>'
+    + '<button class="x" id="dx">✕</button></div><div class="bd">'
+    + (list.length ? list.map(r => '<div class="row"><span class="k">' + fmt(r.t) + '</span>'
+        + '<span class="v">' + esc(r.nm) + '<br><b style="color:#d93f7c;letter-spacing:1px">'
+        + r.code + '</b><span style="color:#8f7986;font-size:12px"> ✦' + r.cost + '</span></span></div>').join('')
+      : '<div class="empty">还没换过东西</div>')
+    + '</div>';
+  mask.classList.add('on');
+  document.getElementById('dx').addEventListener('click', closeDlg);
+}
+
+document.getElementById('tabs').addEventListener('click', e => {
+  const b = e.target.closest('.tab'); if(!b) return;
+  TAB = b.dataset.c; renderTabs(); renderGrid();
+});
+document.getElementById('grid').addEventListener('click', e => {
+  const b = e.target.closest('button[data-g]'); if(!b) return;
+  const g = GOODS.find(x => x.id === b.dataset.g);
+  if(g) openConfirm(g);
+});
+document.getElementById('showRedeem').addEventListener('click', openRedeemList);
+
+render();
+</script>
+<style>
+/* ⭐ 统一底部导航（_nav-build.py 注入） */
+.bnav{position:fixed; left:0; right:0; bottom:0; z-index:70; display:flex;
+  background:rgba(255,255,255,.96); backdrop-filter:blur(6px);
+  border-top:1px solid var(--line,#eee); padding-bottom:env(safe-area-inset-bottom)}
+.bnav a{flex:1; display:flex; flex-direction:column; align-items:center; gap:1px;
+  padding:7px 0 5px; text-decoration:none; color:var(--ink3,#999); font-size:10.5px; min-height:44px}
+.bnav a .bi{font-size:17px; line-height:1}
+.bnav a.on{color:var(--rose,#d66073); font-weight:600}
+body.hasbnav{padding-bottom:calc(62px + env(safe-area-inset-bottom))}
+</style><nav class="bnav"><a class="bn" href="index.html"><span class="bi">🏠</span>首页</a><a class="bn" href="识花训练.html"><span class="bi">🌷</span>认花</a><a class="bn" href="index.html#qk"><span class="bi">🔎</span>查价</a><a class="bn" href="在售图鉴.html"><span class="bi">🛒</span>图鉴</a><a class="bn" href="小游戏.html"><span class="bi">🎮</span>游戏</a></nav>
+<script>(function(){document.body.classList.add("hasbnav");var gh=document.getElementById("goHome");if(gh)gh.remove();var b=document.querySelector(".bnav a[href='积分商城.html']");if(b)b.classList.add("on");})();</script></body>
+</html>

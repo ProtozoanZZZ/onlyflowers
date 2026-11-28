@@ -1,0 +1,463 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="只和花">
+<meta name="mobile-web-app-capable" content="yes">
+<link rel="apple-touch-icon" href="chars/c1-mint.webp">
+<title>养护速查 · 只和花</title>
+<style>
+:root{
+  --bg:#fff8fb; --card:#fff; --ink:#43343f; --ink2:#7a6874; --ink3:#8f7986;
+  --line:#ffe3ef; --rose:#d93f7c; --leaf:#2f8f72; --amber:#b8791b; --red:#c0392b; --blue:#4b7fa8;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{background:var(--bg); color:var(--ink);
+  font:400 14px/1.65 -apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+  -webkit-font-smoothing:antialiased}
+header{position:sticky; top:0; z-index:20; background:rgba(250,248,244,.95);
+  backdrop-filter:saturate(1.6) blur(12px); border-bottom:1px solid var(--line)}
+.hd{max-width:860px; margin:0 auto; padding:13px 16px 0}
+.hd-top{display:flex; align-items:baseline; gap:10px; flex-wrap:wrap}
+h1{margin:0; font-size:19px; font-weight:600} h1 em{font-style:normal; color:var(--leaf)}
+.sub{font-size:12px; color:var(--ink3)}
+.tabs{display:flex; gap:17px; margin-top:11px;
+  overflow-x:auto; scrollbar-width:none; -webkit-overflow-scrolling:touch}
+.tabs::-webkit-scrollbar{display:none}   /* ⚠️ 12-xx：320px 下 4 个 tab 的 nowrap 宽度 > 容器，会顶得整页横向溢出 18px */
+.tab{padding:9px 1px; font-size:14px; color:var(--ink2); cursor:pointer;
+  border-bottom:2px solid transparent; font-weight:500; white-space:nowrap}
+.tab.on{color:var(--leaf); border-color:var(--leaf); font-weight:600}
+.bar{display:flex; gap:8px; margin:10px 0 9px}
+/* ⭐ 限制条件筛选（乙烯 / 水位 / 温区）—— 教材里最值钱的就是这三类"不能怎么做"
+   ⚠️ 高度必须 42px 起：这是**控件**不是正文链接，手机上点不准等于没有 */
+.fx{display:flex; gap:7px; overflow-x:auto; padding:0 0 9px; scrollbar-width:none}
+.fx::-webkit-scrollbar{display:none}
+.fx button{flex:none; min-height:42px; padding:0 13px; border-radius:20px;
+  border:1px solid var(--line); background:var(--card); color:var(--ink2);
+  font:inherit; font-size:12.5px; cursor:pointer; white-space:nowrap}
+.fx button.on{background:var(--leaf); border-color:var(--leaf); color:#fff; font-weight:600}
+.fx button em{font-style:normal; opacity:.62; margin-left:5px}
+input[type=search]{flex:1; font:inherit; background:var(--card); border:1px solid var(--line);
+  border-radius:10px; padding:9px 12px; outline:none; color:var(--ink)}
+input[type=search]:focus{border-color:var(--leaf)}
+main{max-width:860px; margin:0 auto; padding:12px 16px 60px}
+
+/* 花材表 */
+.fl{background:var(--card); border:1px solid var(--line); border-radius:14px; margin-bottom:10px;
+  padding:13px 15px; box-shadow:0 1px 2px rgba(60,50,40,.04), 0 4px 14px rgba(60,50,40,.04)}
+.fl .top{display:flex; align-items:baseline; gap:10px; margin-bottom:8px}
+.fl .n{font-size:16px; font-weight:600}
+.fl .e{font-size:11px; padding:1px 7px; border-radius:5px; font-weight:600}
+.fl .e.hi{background:#fdecec; color:var(--red)}
+.fl .e.mid{background:#fdf6e8; color:var(--amber)}
+.fl .e.lo{background:#eef5f0; color:var(--leaf)}
+.fl .e.na{background:#f0ede8; color:var(--ink3)}
+.fl .row{display:flex; gap:8px; font-size:13px; margin-bottom:4px; line-height:1.6}
+.fl .row .k{flex:none; width:52px; color:var(--ink3); font-size:12px}
+.fl .row .v{flex:1; color:#3a352f}
+.fl .row .v b{color:var(--ink); font-weight:600}
+/* ⭐ 「店里在卖的玫瑰 ›」—— 店員正讲养护、顾客顺口问价时一键过去
+   ⚠️ 这是**安全方向**：卡片的名就是受控词表里那 29 个词，
+      拿它去搜在售图鉴（模糊搜索）不会教错任何东西。 */
+/* ── 冷柜对照 ── */
+.cbnote{font-size:12.5px; line-height:1.75; color:var(--ink2); background:#fdf8f1;
+  border:1px solid #f0e3d2; border-radius:12px; padding:11px 13px; margin:0 0 12px}
+.cgrp{background:var(--card); border:1px solid var(--line); border-radius:14px;
+  padding:12px 14px; margin-bottom:10px}
+.cgrp .chd{display:flex; align-items:baseline; gap:8px; margin-bottom:8px}
+.cgrp .chd b{font-size:15px}
+.cgrp .chd span{font-size:11.5px; color:var(--ink3)}
+.cnames{display:flex; flex-wrap:wrap; gap:6px}
+/* ⚠️ 这些胶囊是**可点的**（跳到对应花材卡），所以必须 ≥40px ——
+   原来 30px 高，只当文字看没事，一旦变成按钮，手机上就是"点三次中一次"。 */
+.cnames button{font:inherit; font-size:12.5px; color:var(--ink2); background:var(--bg);
+  border:1px solid var(--line); border-radius:99px; padding:0 13px; min-height:40px;
+  display:inline-flex; align-items:center; gap:5px; cursor:pointer; line-height:1.25}
+.cnames button:active{background:#f1e9dd; border-color:var(--line2)}
+/* 正文里的花名链接：**行内**样式，不撑到 40px —— 撑了会把整段行高毁掉
+   （体检里"行内链接"是单独一类，不算小按钮）。 */
+/* ⚠️ 用 `text-decoration` 画虚下划线，**不能用 border-bottom**：
+   体检是拿"有没有边框/底色"判断"这是不是按钮"的，加了边框它就变成
+   "30px 高的小按钮"⇒ 直接判不合格。下划线不算边框。 */
+.nlink{color:var(--rose); text-decoration:underline; text-decoration-style:dashed;
+  text-decoration-color:rgba(200,90,90,.45); text-underline-offset:3px;
+  padding:0; cursor:pointer}
+.nlink:active{background:rgba(200,90,90,.1)}
+.cnames i{font-style:normal; color:#b0651c; font-size:11px}
+.cgrp.hot{border-color:#f2d9bd; background:#fdf6ec}
+.flgo{display:flex; align-items:center; justify-content:space-between; gap:8px;
+  min-height:42px; margin-top:8px; padding-top:9px; border-top:1px dashed var(--line);
+  color:var(--leaf); font-size:13px; font-weight:600; text-decoration:none}
+.flgo em{font-style:normal; color:var(--ink3); font-weight:400; font-size:12px}
+
+/* 症状速诊 */
+.sym{background:var(--card); border:1px solid var(--line); border-radius:14px; margin-bottom:10px;
+  padding:13px 15px; box-shadow:0 1px 2px rgba(60,50,40,.04)}
+.symh{font-size:15px; font-weight:700; margin-bottom:8px}
+.symh span{font-weight:400; font-size:11.5px; color:var(--ink3); margin-left:6px}
+.symi{border-top:1px dashed var(--line); padding:7px 0}
+.symi:first-of-type{border-top:0}
+.symi summary{cursor:pointer; font-size:13.5px; font-weight:600; color:var(--ink); list-style:none;
+  display:flex; align-items:center; justify-content:space-between; min-height:38px}
+.symi summary::-webkit-details-marker{display:none}
+.symi summary::after{content:'展开 ›'; font-weight:400; font-size:11.5px; color:var(--ink3)}
+.symi[open] summary::after{content:'收起 ‹'}
+.symi summary i{font-style:normal; font-weight:400; font-size:10.5px; color:var(--ink3); margin-left:6px}
+.symd{font-size:13px; color:#2f4a3c; background:#f2f7f3; border-left:3px solid var(--leaf);
+  border-radius:7px; padding:8px 11px; margin-top:5px; line-height:1.75}
+.symchain{margin-top:9px; font-size:12px; color:var(--ink2); background:#fff9ee; border:1px solid #f0e2c6;
+  border-radius:9px; padding:8px 11px; line-height:1.8}
+.symchain b{display:block; color:var(--ink); margin-bottom:2px; font-size:12.5px}
+.symsrc{margin-top:7px; font-size:10.5px; color:var(--ink3)}
+
+/* 急救 */
+.aid{background:var(--card); border:1px solid var(--line); border-radius:14px; margin-bottom:10px;
+  padding:14px 16px; box-shadow:0 1px 2px rgba(60,50,40,.04)}
+.aid .h{display:flex; align-items:center; gap:8px; margin-bottom:9px}
+.aid .h b{font-size:15px}
+.aid .do{font-size:13.5px; color:#2f4a3c; background:#f2f7f3; border-left:3px solid var(--leaf);
+  border-radius:7px; padding:8px 11px; margin-bottom:6px}
+.aid .ex{font-size:12.5px; color:var(--ink2); background:#fbf8f3; border-left:3px solid var(--amber);
+  border-radius:7px; padding:7px 11px}
+.aid .ex::before{content:'经验 / 注意 · '; color:var(--amber); font-weight:600}
+
+/* 误区 */
+.myth{background:var(--card); border:1px solid var(--line); border-radius:14px; margin-bottom:10px;
+  padding:13px 16px; box-shadow:0 1px 2px rgba(60,50,40,.04)}
+.myth .w{font-size:14px; font-weight:600; color:#8a3a32; margin-bottom:6px}
+.myth .w::before{content:'✗ '; }
+.myth .r{font-size:13.5px; color:#2f4a3c; line-height:1.7}
+.myth .r::before{content:'✓ '; color:var(--leaf); font-weight:700}
+
+.note{margin-top:16px; padding:13px 15px; border-radius:12px; background:#f7f4ee;
+  border:1px dashed var(--line); font-size:12.5px; color:var(--ink2); line-height:1.75}
+.note b{color:var(--ink)}
+.empty{text-align:center; color:var(--ink3); padding:36px 10px; font-size:13px}
+/*__iostap__*/
+/* iOS 手感：点按不闪灰块；按钮上的连点不触发双击缩放（双指缩放仍然可用） */
+*{-webkit-tap-highlight-color:transparent}
+button,a,input,select,textarea,label,[role="button"]{touch-action:manipulation}
+</style>
+</head>
+<body>
+<!-- ⭐ 回首页：这几个页面原来**没有任何入口回首页**，只能靠浏览器返回。
+     手机上从二维码/分享点进来时，返回键可能直接退出 ⇒ 滚过一屏就浮出一个小药丸。 -->
+<a id="goHome" href="index.html" aria-label="回首页">← 首页</a>
+<style>
+/* ⚠️ 放**左下角**：这些页面的左上角是粘性标题栏，放上面会盖住标题。
+   底部只有隐藏的灯箱和后台的居中提示，不冲突。 */
+#goHome{position:fixed; right:12px; bottom:calc(env(safe-area-inset-bottom) + 16px); z-index:95;
+  min-height:44px; min-width:64px; padding:0 13px; box-sizing:border-box;
+  display:flex; align-items:center; justify-content:center;
+  border-radius:999px; background:rgba(255,255,255,.94);
+  border:1px solid var(--line); box-shadow:0 3px 12px rgba(60,50,40,.16);
+  font-size:13px; color:var(--ink2); text-decoration:none; font-weight:600;
+  opacity:0; pointer-events:none; transition:opacity .18s}
+#goHome.on{opacity:1; pointer-events:auto}
+/* 底部留出药丸的高度：否则滚到底时它会压住最后一行的文字 */
+body{padding-bottom:84px}
+</style>
+<script>
+(function(){
+  var a=document.getElementById('goHome'); if(!a) return;
+  function upd(){ a.classList.toggle('on', (window.scrollY||0) > 420); }
+  addEventListener('scroll', upd, {passive:true}); upd();
+})();
+</script>
+
+<header>
+  <div class="hd">
+    <div class="hd-top"><h1>养护<em>速查</em></h1><span class="sub" id="sub">—</span></div>
+    <div class="tabs">
+      <div class="tab on" data-t="f">29 种花材</div>
+      <div class="tab" data-t="a">出问题怎么办</div>
+      <div class="tab" data-t="m">常见误区</div>
+      <div class="tab" data-t="c">冷柜对照</div>
+    </div>
+    <div class="bar"><input type="search" id="q" placeholder="搜：绣球 / 浅水 / 乙烯 / 花泥…"></div>
+  </div>
+</header>
+<!-- ⚠️ 筛选条**不能**放进 header：header 是 position:sticky，
+     多 51px 就等于首屏永久少 51px（实测 213px 占 27%，iPhone SE 上会到 37%）。
+     它是"筛这个列表"的东西，跟着列表滚才合理。 -->
+<main><div class="fx" id="fx"></div><div id="list"></div></main>
+<style>
+/* "教材没写"的那块：暖色底、跟正文区分开，但不抢主内容 */
+.missnote{margin-top:14px; padding:12px 14px; border-radius:12px; background:#fff9ee;
+  border:1px solid #f0e2c6; font-size:12.5px; line-height:1.85; text-align:left; color:var(--ink2)}
+.missnote b{color:var(--ink)}
+.missnote i{font-style:normal; color:var(--ink3)}
+.mytag{display:inline-block; margin-left:2px; padding:1px 6px; border-radius:6px;
+  background:#f3ece0; color:#8a6a3a; font-size:11px}
+</style>
+
+<script>
+/* ⭐ 养护速查 —— 29 种花材 / 急救 / 误区，**全部出自《鲜切花养护科学教材》**
+   ⚠️⚠️ 用户要"给知识加背景故事或说法"。
+      教材里**没有故事**，只有**原理**。硬编故事 = 编造，比没有更糟。
+      ⇒ 这一页给的是**"为什么这么做"**，而且**原句照搬**，一个字没改写。
+   ⚠️ 花材表是从 PDF 里解析出来的（`温度°C` 是锚点，前面是水位、后面是乙烯），
+      29 条全部核对过。解析不出来的宁可空着，也不猜。
+*/
+const DATA = {"flowers":[{"n":"玫瑰","m":"重剪、酸化水合、防灰霉","w":"中深","t":"0‒2°C","e":"中"},{"n":"康乃馨","m":"抗乙烯预处理","w":"中","t":"0‒2°C","e":"高"},{"n":"百合","m":"显色未开采、去花药","w":"中深","t":"2‒4°C","e":"低‒中"},{"n":"郁金香","m":"直立水合、预留伸长","w":"低‒中","t":"1‒2°C","e":"低"},{"n":"满天星","m":"防闷湿、远乙烯","w":"常规","t":"0‒2°C*","e":"中"},{"n":"菊花","m":"去水下叶、防灰霉","w":"中","t":"0‒2°C","e":"低"},{"n":"唐菖蒲","m":"直立、糖促顶花","w":"中深","t":"2‒5°C","e":"中"},{"n":"红掌","m":"防擦伤、防冷害","w":"常规","t":"12.5‒18°C","e":"低"},{"n":"鹤望兰","m":"套袋、可拉出后续花","w":"中深","t":"8‒13°C","e":"低"},{"n":"情人草","m":"快速水合/可干制","w":"常规","t":"0‒2°C*","e":"中"},{"n":"尤加利","m":"锋利剪、浅纵剖","w":"常规","t":"0‒5°C*","e":"低"},{"n":"洋牡丹","m":"浅水、冷凉、防折茎","w":"浅‒中","t":"0‒5°C","e":"中"},{"n":"银莲花","m":"冷凉、直立","w":"浅‒中","t":"0‒5°C*","e":"中"},{"n":"风信子","m":"保留茎基、低水位","w":"低","t":"0.6‒1.7°C","e":"低"},{"n":"芍药","m":"棉花糖期、防灰霉","w":"中深","t":"0‒2°C","e":"低‒中"},{"n":"非洲菊","m":"浅水、勤洗、窄口支撑","w":"5‒7cm","t":"4‒6°C","e":"低"},{"n":"向日葵","m":"复水深、陈列浅、忌干运","w":"5‒8cm","t":"2‒5°C","e":"低"},{"n":"绣球","m":"深水、纵剖、花泥配水管","w":"深","t":"0‒5°C*","e":"低"},{"n":"马蹄莲","m":"浅水、铁丝支撑","w":"1/4瓶","t":"按供应商","e":"低"},{"n":"大丽花","m":"低温复水、铁丝经验法","w":"常规","t":"0‒5°C*","e":"低‒中"},{"n":"荷花","m":"茎内注水、高身深水","w":"深","t":"待验证","e":"不详"},{"n":"洋桔梗","m":"低糖、去弱蕾、直立","w":"常规","t":"2‒5°C","e":"低"},{"n":"茉莉","m":"含苞短存、通风","w":"常规","t":"待验证","e":"可能敏感"},{"n":"蝴蝶兰","m":"防授粉、抗乙烯、水管单枝管","w":"—","t":"7‒10°C*","e":"高"},{"n":"睡莲","m":"深水、现采现售","w":"深","t":"待验证","e":"不详"},{"n":"商陆","m":"结构修剪、防误食","w":"常规","t":"按供应商","e":"不详"},{"n":"瓶子草","m":"瓶插、防压伤","w":"常规","t":"按供应商","e":"不详"},{"n":"水仙","m":"单养12‒24h排黏液,混插后不重剪","w":"常规","t":"0‒2°C*","e":"1级"},{"n":"小苍兰","m":"第一朵开时采、常规保鲜","w":"常规","t":"0‒2°C*","e":"2级"}],"aid":[["通用脱水","重剪，深水或合适水位复水 15‒20 分钟，降温","查导管、叶面积、风口。"],["绣球脱水","深水重剪，湿纸巾包花头","整朵泡水约 2 小时**有争议**，须甩干。"],["非洲菊弯头","剪除软段、浅水、窄口瓶支撑","养水管；热水烫根**小试**。"],["大丽花垂头","低温复水、洁净液","24 号铁丝固定；烫根**经验法**。"],["马蹄莲弯头","浅水、洁净、窄口瓶","穿铁丝至花头下，或半内半外。"],["荷花脱水","茎内注水 + 高身瓶深水","缩短离水时间。"],["向日葵垂头","重剪 + 深水醒花 2‒3 小时","沸水烫根**仅作经验小试**。"],["玫瑰折颈","低温、重剪、酸化水合","**严重折颈多不可逆**。"],["水仙混插","水仙单独水养 12‒24 小时排黏液","之后**不再重剪**水仙再混插。"]],"myths":[["斜剪角度越大越好","45° 主要防切口贴底；关键是**锋利、平整**与剪后立即入液。"],["砸碎木本茎更吸水","**会压碎导管**。用斜剪 + 浅十字或纵剖。"],["热水烫对所有花都好","只对**少数花材**有经验用法；多数先用合适温度水合液。"],["花瓶水越深越好","非洲菊、马蹄莲、洋牡丹等**软茎宜浅**；玫瑰、荷花等按需深。"],["所有花都喜欢冰水","球根花偏冷凉；**热带花忌低温**。"],["铜钱能杀菌","现代硬币难释放有效铜离子，**无可靠效果**。"],["阿司匹林万能","证据不足、剂量不可控，**不推荐**。"],["汽水直接倒瓶就行","糖过高会促菌；兑水也不能替代抑菌与卫生。"],["鲜花放家用冰箱即可","蔬果乙烯、温度波动、低湿与混放污染都有风险；**热带花会冷害**。"],["水仙能直接和玫瑰混插","先单独排黏液 12‒24 小时；混插后**不再重剪水仙**。"],["花泥可反复使用","孔壁破坏、接触不良且细菌污染，**不重复用**。"],["换水不用洗瓶","**瓶壁生物膜是细菌库**，必须刷洗。"],["去刺去叶越多越好","去水线下叶和必要刺即可；**额外伤口增加感染**。"],["保鲜剂配一次用一周","按标签与水质更换；浑浊、异味、黏液**立即处理**。"]],"missing":[{"n":"雪柳","c":2},{"n":"帝王花","c":2},{"n":"鸢尾","c":2},{"n":"洋甘菊","c":2},{"n":"针垫","c":1},{"n":"冬青","c":1},{"n":"雏菊","c":1},{"n":"紫罗兰","c":1},{"n":"丁香","c":1}],"confuse":{"牡丹":"洋牡丹"}};
+let TAB = 'f', Q = '', FX = '';
+
+/* ⭐ 三个"不能怎么做"的筛选。判据全部来自表里的原始字段，不额外编造：
+     · 乙烯敏感 = 单独放（教材：康乃馨、蝴蝶兰这类会和水果/别的花互相催老）
+     · 浅水位   = 泡深了烂茎（软茎花）
+     · 不能进 0–2℃ = 热带花会冷害（红掌 12.5‒18、鹤望兰 8‒13）
+   ⚠️ 温区是自由文本（`0‒2°C*` / `12.5‒18°C` / `按供应商`）⇒ 只取**第一个数字**当初温，
+      取不到（"按供应商"）就**不算**热带花，不能猜。 */
+const tMin = t => { const m = String(t == null ? '' : t).match(/\d+(?:\.\d+)?/); return m ? +m[0] : null; };
+const FXD = [
+  { id: '', n: '全部', f: () => true },
+  { id: 'eth', n: '乙烯敏感', f: r => /高|可能敏感/.test(r.e) },
+  { id: 'low', n: '浅水位', f: r => /浅|5‒7cm|5‒8cm|5-7cm|5-8cm/.test(r.w) },
+  { id: 'hot', n: '不能进 0–2℃', f: r => { const t = tMin(r.t); return t !== null && t >= 5; } }
+];
+const fxName = () => (FXD.find(x => x.id === FX) || FXD[0]).n;
+
+const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const md = s => esc(s).replace(/\*\*([^*]+)\*\*/g, '<b>$1</b>');
+
+/* 乙烯敏感度分色 —— 这是"能不能和别的一起放"的关键 */
+function ethCls(e){
+  if(!e || e === '—') return 'na';
+  if(/高|可能敏感/.test(e)) return 'hi';
+  if(/中/.test(e)) return 'mid';
+  if(/低/.test(e)) return 'lo';
+  return 'na';
+}
+
+/* ⭐ 冷柜对照：按**教材原文的温区**分组
+   ------------------------------------------------------------
+   ⚠️ 不做换算、不合并区间：「0–2℃」和「0–5℃」是教材里的两种说法，
+      合并它们等于替教材下结论（热带花进冰温柜会冷害，代价很实在）。
+   ⚠️ 星号是原表的脚注标记，去掉后不影响分组。
+   ⚠️ 乙烯那一段只收**原文写「高」或「可能敏感」**的；「中 / 低‒中 / 1级 / 2级」
+      这些原文没给统一标度，不硬翻成低/中/高。 */
+function tempKey(t){
+  return String(t).replace(/\*/g, '').replace(/°\s*C/g, '℃').replace(/‒/g, '–').trim();
+}
+/* ⭐ 冷柜对照里的花名做成**可点**的：看到「康乃馨」想知道怎么处理，
+   就在原地点一下跳过去 —— 原来是一段死文字，只能自己回上面搜。 */
+function cnameBtn(name, sub){
+  return '<button type="button" class="cname" data-n="' + esc(name) + '">' + esc(name)
+    + (sub ? ' <i>' + esc(sub) + '</i>' : '') + '</button>';
+}
+function viewC(){
+  const groups = {};
+  DATA.flowers.forEach(r => {
+    const k = tempKey(r.t);
+    (groups[k] = groups[k] || []).push(r);
+  });
+  const num = s => { const m = String(s).match(/\d+(\.\d+)?/); return m ? parseFloat(m[0]) : 999; };
+  const keys = Object.keys(groups).sort((a, b) => num(a) - num(b) || a.localeCompare(b));
+  let h = '<div class="cbnote">温度按<b>教材原文</b>分组，<b>没有换算、也没有合并区间</b> —— '
+        + '「0–2℃」和「0–5℃」是两种说法，能不能并一柜，按店里的柜子和花的状态判断。</div>';
+  h += keys.map(k =>
+    '<div class="cgrp"><div class="chd"><b>' + esc(k) + '</b><span>' + groups[k].length + ' 种</span></div>'
+    + '<div class="cnames">' + groups[k].map(r => cnameBtn(r.n)).join('') + '</div></div>'
+  ).join('');
+  const hot = DATA.flowers.filter(r => /高|可能敏感/.test(r.e));
+  if(hot.length){
+    h += '<div class="cgrp hot"><div class="chd"><b>乙烯偏高 · 尽量单独放</b><span>' + hot.length + ' 种</span></div>'
+      + '<div class="cnames">' + hot.map(r => cnameBtn(r.n, '乙烯 ' + r.e)).join('') + '</div>'
+      + '<div style="font-size:11.5px;color:var(--ink3);margin-top:8px;line-height:1.7">'
+      + '别和水果、香豌豆这种乙烯释放大的挤一起（这条在「新人指南」里也是三条硬规矩之一）。</div></div>';
+  }
+  return h;
+}
+function viewF(){
+  const q = Q.toLowerCase();
+  let rows = DATA.flowers;
+  /* ⚠️ 显示归一：中文字体会把 `°` 和 `C` 按全宽排成「0‒2° C」——
+     温度串里合成 `℃` 才不裂缝。⚠️ 搜索仍用原始值（`r.t`），别跟着改。 */
+  const fmtT = t => String(t).replace(/°\s*C/g, '℃').replace(/‒/g, '–');
+  const fx = FXD.find(x => x.id === FX);
+  if(fx && fx.id) rows = rows.filter(fx.f);
+  if(q) rows = rows.filter(r => (r.n + r.m + r.w + r.t + r.e).toLowerCase().indexOf(q) >= 0);
+  /* ⭐ "教材没写到的花"这块，两种情形都要用：
+       ① 搜不到（表里完全没有）
+       ② **搜到了别的**（搜「牡丹」会命中「洋牡丹」—— 那是花毛茛，不是牡丹！）
+      ⚠️ 情形②比①危险：给了一张卡，人就以为那是他要找的东西。 */
+  const miss = (DATA.missing || []);
+  const missHit = (Q && Q.length >= 2) ? miss.find(x => x.n.indexOf(Q) >= 0 || Q.indexOf(x.n) >= 0) : null;
+  const exactHit = rows.some(r => r.n === Q);
+  const confuse = (DATA.confuse || {});
+  const cfTarget = (Q && !exactHit) ? confuse[Q] : null;   /* 搜"牡丹"实际给的是"洋牡丹" */
+  function missBlock(){
+    if(!miss.length && !cfTarget) return '';
+    const hit = missHit;
+    const list = hit ? [hit] : miss;
+    const lead = cfTarget
+        ? '<b>你要找的「' + esc(Q) + '」教材里没有</b>，店里也没有这一种。<br>'
+          + '<span style="color:#c0392b">下面卡里的是「' + esc(cfTarget) + '」—— <b>那是另一种花</b>，别当成同一种用。</span>'
+        : hit
+        ? '<b>你要找的「' + esc(hit.n) + '」教材里没有单独一条</b>（店里 ' + hit.c + ' 款商品用到）。'
+          + (rows.length && !exactHit
+              ? '<br><span style="color:#c0392b">下面列的是名字里带这两个字的其它花，<b>不是同一种</b>。</span>'
+              : '')
+        : '<b>教材没写到的花（店里在用）：</b>' + list.map(x => esc(x.n) + '(' + x.c + ')').join('、');
+    return '<div class="missnote">' + lead + '<br>'
+      + '<b>怎么处理：</b><br>'
+      + '① 先看<b>供应商标签</b> —— 教材原话：<i>以供应商标签为最终依据</i><br>'
+      + '② 分温带还是热带 —— 教材原文：<i>温带花多数适合接近冰点的专业冷藏；'
+      + '热带花需要较高温度</i><br>'
+      + '③ 拿不准就按温带、先少量试 —— <span class="mytag">经验建议，不是教材原话</span>'
+      + '</div>';
+  }
+
+  if(!rows.length){
+    const why = [];
+    if(Q) why.push('没搜到「' + esc(Q) + '」');
+    if(FX) why.push('没有「' + esc(fxName()) + '」的花材');
+    return '<div class="empty">' + (why.join('，') || '没有花材') + '<br>'
+      + '<span style="font-size:12px">这张表只收了 29 种常见切花，不是全品类词典</span>'
+      + missBlock() + '</div>';
+  }
+  return rows.map(r => `<div class="fl">
+    <div class="top"><span class="n">${esc(r.n)}</span><span class="e ${ethCls(r.e)}">乙烯 ${esc(r.e)}</span></div>
+    <div class="row"><span class="k">关键手法</span><span class="v">${esc(r.m)}</span></div>
+    <div class="row"><span class="k">水位</span><span class="v"><b>${esc(r.w)}</b></span></div>
+    <div class="row"><span class="k">温区</span><span class="v"><b>${esc(fmtT(r.t))}</b></span></div>
+    <a class="flgo" href="在售图鉴.html?q=${encodeURIComponent(r.n)}">
+      <span>店里在卖的${esc(r.n)}</span><em>看价格与库存 →</em></a>
+  </div>`).join('')
+  + ((cfTarget || (missHit && !exactHit)) ? missBlock() : '')
+  + `<div class="note"><b>怎么读这张表：</b><br>
+     · <b>水位</b>「浅」= 只泡 5‒8cm（软茎花怕烂）；「中深 / 深」= 泡到 1/3 以上。<br>
+     · <b>温区</b>带 <b>*</b> 的，教材标明是<b>经验范围</b> —— 以供应商技术单和本店验证为准。
+       热带花（红掌 12.5‒18°C、鹤望兰 8‒13°C）<b>不能进 0‒2°C 的冷库</b>，会冷害。<br>
+     · <b>乙烯</b>「高」的花（康乃馨、蝴蝶兰）要<b>单独放</b>，别和苹果香蕉、别和其他花挤在一起。</div>`;
+}
+/* ⭐ 正文里的花名做成可点：急救/误区里提到的花，点一下就能看它怎么处理。
+   ⚠️ 必须**单遍正则**（名字按长度降序拼成 alternation）：
+      如果按名字逐个 `replace`，第二遍会把上一遍刚写进 `data-n="…"` 里的名字
+      再包一层，属性被打断 ⇒ 整段变乱码。
+   ⚠️ 只包**行内链接**，不做 40px 按钮 —— 句中的词撑到 40px 会把行高毁掉。 */
+const FLOWER_NAMES = DATA.flowers.map(f => f.n).sort((a, b) => b.length - a.length);
+const NAME_RE = new RegExp('(' + FLOWER_NAMES.map(n => n.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|') + ')', 'g');
+function linkNames(html){
+  return String(html).replace(NAME_RE, m => '<a class="nlink" href="#" data-n="' + m + '">' + m + '</a>');
+}
+/* ⭐ 症状速诊（教材《鲜切花养护科学》原话直引：第一章·判断端 / 光照章·症状反推环境）
+   限制条件优先原则：只教教材写了的，拆不出来不猜。 */
+const SYM = [
+  { s: '花头软垂', d: '提示<b>失水</b>（吸水赶不上蒸腾）', src: '第一章·判断端' },
+  { s: '叶片失去光泽', d: '提示<b>能量不足</b>', src: '第一章·判断端' },
+  { s: '茎基黏滑', d: '提示<b>微生物污染</b>', src: '第一章·判断端' },
+  { s: '上午正常、下午蔫', d: '优先查<b>日晒、射灯、风口、水温与叶面积</b>，而不是先加糖', src: '症状反推环境' },
+  { s: '冷库后出现褐斑', d: '查<b>花瓣结露、灰霉、冷害与机械伤</b>；不要把所有褐斑归因于"冻坏"', src: '症状反推环境' }
+];
+function symHtml(){
+  return '<div class="sym">'
+    + '<div class="symh">🔍 症状速诊 <span>看到什么，先对号</span></div>'
+    + SYM.map(function(x, i){
+        return '<details class="symi"' + (i < 2 ? ' open' : '') + '><summary>'
+          + esc(x.s) + '<i>' + x.src + '</i></summary><div class="symd">' + x.d + '</div></details>';
+      }).join('')
+    + '<div class="symchain"><b>诊断顺序</b>温度与风 → 水质与切口 → 病害与机械伤 → 成熟度与品种 → 最后才考虑特殊药剂</div>'
+    + '<div class="symsrc">出处：《鲜切花养护科学》第一章 · 光照章（症状反推环境），原话直引</div>'
+    + '</div>';
+}
+function viewA(){
+  const q = Q.toLowerCase();
+  let rows = DATA.aid;
+  if(q) rows = rows.filter(r => (r[0]+r[1]+r[2]).toLowerCase().indexOf(q) >= 0);
+  if(!rows.length) return (q ? '<div class="empty">没搜到</div>' : symHtml());
+  return (q ? '' : symHtml()) + rows.map(([n, doo, ex]) => `<div class="aid">
+    <div class="h"><b>${linkNames(esc(n))}</b></div>
+    <div class="do">先做：${linkNames(esc(doo))}</div>
+    <div class="ex">${linkNames(md(ex))}</div>
+  </div>`).join('')
+  + `<div class="note"><b>急救原则</b>（教材原话）：<br>
+     先排<b>污染、温度、失水</b>；结构固定（铁丝、支撑）<b>只能改善外观，不能修复已坏死组织</b>。<br>
+     ⇒ 意思很直接：<b>花头已经烂了，铁丝只能让它看起来站着</b>，别指望救回来。</div>`;
+}
+function viewM(){
+  const q = Q.toLowerCase();
+  let rows = DATA.myths;
+  if(q) rows = rows.filter(r => (r[0]+r[1]).toLowerCase().indexOf(q) >= 0);
+  if(!rows.length) return '<div class="empty">没搜到</div>';
+  return rows.map(([w, r]) => `<div class="myth">
+    <div class="w">${linkNames(esc(w))}</div><div class="r">${linkNames(md(r))}</div></div>`).join('')
+  + `<div class="note"><b>一句话判据</b>（教材原话）：<br>
+     一个做法如果没有说明「<b>适用花材、浓度/温度、时长、对照、停用条件</b>」，
+     <b>就不能直接升级为门店 SOP</b>。<br>
+     ⇒ 听到"某某花这样做特别好"，先问这五样，缺一条就只当小试。</div>`;
+}
+
+function fxBar(){
+  const el = document.getElementById('fx');
+  if(TAB !== 'f'){ el.style.display = 'none'; return; }
+  el.style.display = 'flex';
+  /* 数字从数据现算，不写死 —— 表以后加花材，chip 上的数自己会变 */
+  el.innerHTML = FXD.map(x =>
+    '<button type="button" data-fx="' + x.id + '"' + (FX === x.id ? ' class="on"' : '') + '>'
+    + esc(x.n) + '<em>' + DATA.flowers.filter(x.f).length + '</em></button>').join('');
+}
+function render(){
+  document.querySelectorAll('.tab').forEach(t => t.classList.toggle('on', t.dataset.t === TAB));
+  document.getElementById('list').innerHTML = TAB === 'f' ? viewF()
+    : TAB === 'a' ? viewA() : TAB === 'm' ? viewM() : viewC();
+  const n = TAB === 'f' || TAB === 'c' ? DATA.flowers.length : TAB === 'a' ? DATA.aid.length : DATA.myths.length;
+  /* ⚠️ 只在副标题写总数会造成"说 29 种、实际只显示 1 张"的错觉。
+     筛过/搜过就补一句实际显示几条 —— 数字从**真的渲染出来的**卡片数来数。 */
+  const shown = document.querySelectorAll('#list .fl, #list .aid, #list .myth').length;
+  document.getElementById('sub').textContent = n
+    + (TAB === 'f' ? ' 种花材' : TAB === 'c' ? ' 种花材 · 按温区' : TAB === 'a' ? ' 种情况' : ' 条误区')
+    + ((Q || FX) ? (TAB === 'f' ? ' · 显示 ' + shown : ' · 搜到 ' + shown) : '');
+  fxBar();
+}
+document.querySelectorAll('.tab').forEach(t => {
+  t.onclick = () => { TAB = t.dataset.t; Q = ''; document.getElementById('q').value = ''; render(); };
+});
+document.getElementById('q').oninput = e => { Q = e.target.value.trim(); render(); };
+/* 冷柜对照里点花名 → 切到「花材」并直接搜它（不让用户自己去复制再粘贴） */
+document.getElementById('list').addEventListener('click', e => {
+  const b = e.target.closest('.cname, .nlink'); if(!b) return;
+  e.preventDefault();
+  TAB = 'f'; FX = ''; Q = b.dataset.n || '';
+  document.getElementById('q').value = Q;
+  render();
+  const box = document.getElementById('list');
+  if(box) box.scrollIntoView({ block: 'start' });
+});
+/* 筛选按钮用委托：chip 是每次 render 重画的，直接绑会在重画后失效 */
+document.getElementById('fx').onclick = e => {
+  const b = e.target.closest('button[data-fx]'); if(!b) return;
+  FX = b.getAttribute('data-fx') || ''; render();
+  /* ⚠️ 390 上第四个 chip 会被右边缘切掉半个字（点了才发现在外面）。
+     `block:'nearest'` 只横向滚、不动页面 —— 加 inline 不带 block 会把整页往上拽。 */
+  const on = document.querySelector('#fx button.on');
+  if(on) on.scrollIntoView({ block: 'nearest', inline: 'center' });
+};
+/* ⭐ 从「在售图鉴」带 ?q= 过来（店员在图鉴里搜了"玫瑰"，想顺手看怎么跟顾客说）。
+   ⚠️ 这里**只做搜索**，不判断"顾客买的那款到底是什么花" —— 那个判断只能由人做。
+   ⚠️ 三个 tab 里只有"花材"有搜索结果的意义，所以强制切到 f。 */
+(function(){
+  let q0 = '';
+  try{ q0 = new URLSearchParams(location.search).get('q') || ''; }catch(e){ q0 = ''; }
+  if(q0){ TAB = 'f'; Q = q0; document.getElementById('q').value = q0; }
+})();
+render();
+</script>
+
+<style>
+/* ⭐ 统一底部导航（_nav-build.py 注入） */
+.bnav{position:fixed; left:0; right:0; bottom:0; z-index:70; display:flex;
+  max-width:720px; margin:0 auto;
+  background:rgba(255,255,255,.96); backdrop-filter:blur(6px);
+  border-top:1px solid var(--line,#eee); padding-bottom:env(safe-area-inset-bottom)}
+.bnav a{flex:1; display:flex; flex-direction:column; align-items:center; gap:1px;
+  padding:7px 0 5px; text-decoration:none; color:var(--ink3,#999); font-size:10.5px; min-height:44px}
+.bnav a .bi{font-size:17px; line-height:1}
+.bnav a.on{color:var(--rose,#d66073); font-weight:600}
+body.hasbnav{padding-bottom:calc(62px + env(safe-area-inset-bottom))}
+</style><nav class="bnav"><a class="bn" href="index.html"><span class="bi">🏠</span>首页</a><a class="bn" href="识花训练.html"><span class="bi">🌷</span>认花</a><a class="bn" href="index.html#qk"><span class="bi">🔎</span>查价</a><a class="bn" href="在售图鉴.html"><span class="bi">🛒</span>图鉴</a><a class="bn" href="小游戏.html"><span class="bi">🎮</span>游戏</a></nav>
+<script>(function(){document.body.classList.add("hasbnav");var gh=document.getElementById("goHome");if(gh)gh.remove();var b=document.querySelector(".bnav a[href='养护速查.html']");if(b)b.classList.add("on");})();</script></body>
+</html>

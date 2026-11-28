@@ -1,0 +1,579 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#8a6bd0">
+<title>套餐配花 · 只和花</title>
+<style>
+:root{
+  --bg:#fff8fb; --card:#fff; --ink:#43343f; --ink2:#7a6874; --ink3:#8f7986;
+  --line:#ffe3ef; --rose:#d93f7c; --leaf:#2f8f72; --gold:#b8791b; --purple:#8a6bd0;
+  --mint:#1d9e75; --red:#d64545;
+  --grad:linear-gradient(135deg,#9070d8 0%,#8a6bd0 100%);
+  --r:16px;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{
+  background:
+    radial-gradient(1100px 460px at 50% -160px, #f1ecfb 0%, rgba(241,236,251,0) 62%),
+    linear-gradient(180deg,#fff8fb 0%,#fdf3f8 100%);
+  background-attachment:fixed;
+  color:var(--ink); min-height:100vh;
+  font:400 15px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+  -webkit-font-smoothing:antialiased;
+}
+button{font:inherit}
+.wrap{max-width:780px; margin:0 auto; padding:20px 18px 50px}
+.sec{display:none}
+.sec.on{display:block}
+a{color:inherit}
+
+/* ── 首页 ── */
+.head{text-align:center; padding:14px 0 18px}
+.head h1{margin:0 0 6px; font-size:27px; font-weight:600; letter-spacing:2px}
+.head h1 em{font-style:normal; color:var(--purple)}
+.head p{margin:0; font-size:13px; color:var(--ink3); line-height:1.7}
+.stat{display:grid; grid-template-columns:repeat(3,1fr); gap:10px; margin:6px 0 16px}
+.stat div{background:var(--card); border:1px solid var(--line); border-radius:14px;
+  padding:13px 8px; text-align:center; box-shadow:0 2px 8px rgba(60,50,40,.04)}
+.stat b{display:block; font-size:21px; font-weight:600; line-height:1.25}
+.stat .a b{color:var(--purple)} .stat .b b{color:var(--gold)} .stat .c b{color:var(--leaf)}
+.stat span{font-size:11.5px; color:var(--ink3)}
+
+.go{display:block; width:100%; margin-top:6px; padding:17px; border:0;
+  background:var(--grad); color:#fff; border-radius:16px; font-size:17px; font-weight:700;
+  letter-spacing:1.5px; box-shadow:0 5px 0 #5d43a0; transition:.1s}
+.go:hover{transform:translateY(-1px); box-shadow:0 6px 0 #5d43a0}
+.go:active{transform:translateY(3px); box-shadow:0 2px 0 #5d43a0}
+.tip{margin-top:14px; font-size:12.5px; color:var(--ink3); line-height:1.9; text-align:center}
+.tip b{color:var(--ink2); font-weight:500}
+
+/* 系列筛选 */
+.srs{display:flex; gap:8px; overflow-x:auto; margin:16px 0 4px; padding-bottom:4px;
+  scrollbar-width:none}
+.srs::-webkit-scrollbar{display:none}
+/* ⚠️ 竖向 padding 必须撑到总高 ≥40px：这是每次都要点的筛选条，
+   35px 在手机上就是"点三次中一次"（全站体检也会直接判不合格）。 */
+.sr{flex:none; font-size:12.5px; padding:10px 14px; border-radius:999px; cursor:pointer;
+  border:1px solid var(--line); background:var(--card); color:var(--ink2); white-space:nowrap}
+.sr.on{background:var(--purple); border-color:var(--purple); color:#fff}
+.sr i{font-style:normal; opacity:.6; margin-left:5px; font-size:11px}
+
+/* ── 答题 ── */
+.bar{display:flex; align-items:center; gap:11px; margin-bottom:12px;
+  background:var(--card); border:1px solid var(--line); border-radius:14px; padding:11px 15px;
+  box-shadow:0 2px 8px rgba(60,50,40,.05)}
+.bar .no{font-size:12.5px; color:var(--ink3); white-space:nowrap}
+.bar .no b{color:var(--ink); font-size:15px}
+.bar .tm{flex:1; height:9px; background:#efe8de; border-radius:99px; overflow:hidden}
+.bar .tm i{display:block; height:100%; width:100%; border-radius:99px; transition:width .28s linear}
+.bar .sc{font-size:16px; font-weight:700; color:var(--purple); white-space:nowrap;
+  font-variant-numeric:tabular-nums}
+
+.qbox{background:var(--card); border:1px solid var(--line); border-radius:20px;
+  overflow:hidden; box-shadow:0 4px 24px rgba(60,50,40,.09)}
+/* 套餐封面（成分拼贴）—— 只当视觉锚点，题问的是配方 */
+.cv{display:grid; gap:3px; aspect-ratio:16/9; max-height:30vh; background:#f1ebe2;
+  grid-template-columns:repeat(4,1fr)}
+.cv img{width:100%; height:100%; object-fit:contain; display:block; background:#fbf7f1}
+.cv.one{grid-template-columns:1fr}
+.cv.two{grid-template-columns:1fr 1fr}
+.cv.three{grid-template-columns:repeat(3,1fr)}
+.qhead{padding:14px 18px 0; text-align:center}
+.qhead .nm{font-size:18px; font-weight:600; letter-spacing:.3px}
+.qhead .sc2{font-size:12px; color:var(--ink3); margin-top:3px}
+.ask{padding:14px 18px 6px; font-size:15px; line-height:1.6; text-align:center}
+.ask b{color:var(--purple); font-weight:600}
+.ask .big{font-size:19px; color:var(--ink); font-weight:600}
+
+/* 数量选项 */
+.nums{display:grid; grid-template-columns:repeat(4,1fr); gap:9px; padding:12px 16px 16px}
+.nu{padding:16px 8px; border-radius:14px; border:1px solid var(--line); background:var(--card);
+  font-size:20px; font-weight:700; color:var(--ink); cursor:pointer; transition:.1s;
+  box-shadow:0 3px 0 #e6ddd0}
+.nu:hover:not(:disabled){border-color:var(--purple); color:var(--purple); transform:translateY(-1px)}
+.nu:active:not(:disabled){transform:translateY(2px); box-shadow:0 1px 0 #e6ddd0}
+.nu small{display:block; font-size:11px; font-weight:400; color:var(--ink3); margin-top:2px}
+.nu.ok{border-color:var(--mint); background:rgba(29,158,117,.13); color:#0d6b4f;
+  box-shadow:0 3px 0 rgba(29,158,117,.3)}
+.nu.no{border-color:var(--red); background:rgba(214,69,69,.09); color:#a32d2d;
+  box-shadow:0 3px 0 rgba(214,69,69,.22)}
+.nu:disabled{cursor:default}
+/* 成分选项 */
+.opts2{display:grid; gap:9px; padding:12px 16px 16px}
+.op{padding:14px 16px; border-radius:14px; border:1px solid var(--line); background:var(--card);
+  font-size:14.5px; text-align:left; cursor:pointer; transition:.1s; box-shadow:0 3px 0 #e6ddd0}
+.op:hover:not(:disabled){border-color:var(--purple); color:var(--purple); transform:translateY(-1px)}
+.op:active:not(:disabled){transform:translateY(2px); box-shadow:0 1px 0 #e6ddd0}
+.op.ok{border-color:var(--mint); background:rgba(29,158,117,.13); color:#0d6b4f; font-weight:600;
+  box-shadow:0 3px 0 rgba(29,158,117,.3)}
+.op.no{border-color:var(--red); background:rgba(214,69,69,.09); color:#a32d2d;
+  text-decoration:line-through; box-shadow:0 3px 0 rgba(214,69,69,.22)}
+.op:disabled{cursor:default}
+
+/* 配方表（答完必看 —— 这才是"学"的地方） */
+.recipe{margin-top:14px; background:var(--card); border:1px solid var(--line);
+  border-radius:18px; overflow:hidden; box-shadow:0 3px 16px rgba(60,50,40,.07)}
+.recipe h3{margin:0; padding:14px 17px 10px; font-size:14px; font-weight:600;
+  display:flex; align-items:center; gap:8px}
+.recipe h3 span{font-size:11.5px; font-weight:400; color:var(--ink3)}
+.rrow{display:flex; align-items:center; gap:11px; padding:8px 17px;
+  border-top:1px solid var(--line); font-size:13.5px}
+.rrow .th{width:42px; height:42px; flex:none; border-radius:9px; overflow:hidden;
+  background:#f2ece3; display:grid; place-items:center}
+.rrow .th .nopic{display:grid;place-items:center;height:100%;font-size:16px;opacity:.35}
+.rrow .th img{width:100%; height:100%; object-fit:contain; display:block}
+.rrow .nm{flex:1; min-width:0; line-height:1.4}
+.rrow .qt{flex:none; font-size:15px; font-weight:700; color:var(--purple);
+  font-variant-numeric:tabular-nums}
+.rrow.hit{background:rgba(122,92,196,.09)}
+.rrow.hit .qt{color:var(--purple)}
+.next{display:block; width:100%; margin-top:13px; padding:15px; border:0;
+  background:var(--ink); color:#fff; border-radius:14px; font-size:15.5px; font-weight:600}
+.next:hover{opacity:.9}
+
+/* 反馈条 */
+.fb{margin-top:14px; border-radius:16px; padding:14px 16px; border:1px solid var(--line);
+  background:var(--card); font-size:13.5px; line-height:1.65; box-shadow:0 3px 16px rgba(60,50,40,.06)}
+.fb.good{border-color:rgba(29,158,117,.45); background:rgba(29,158,117,.07)}
+.fb.bad{border-color:rgba(214,69,69,.4); background:rgba(214,69,69,.06)}
+.fb b{font-weight:600}
+.fb .hd{font-size:15px; font-weight:600; margin-bottom:4px}
+.fb.good .hd{color:#0d6b4f}
+.fb.bad .hd{color:#a32d2d}
+
+/* ── 结算 ── */
+.sum{text-align:center; padding:16px 0 2px}
+.sum .big{font-size:50px; font-weight:700; color:var(--purple); line-height:1}
+.sum .lb{font-size:13px; color:var(--ink3); margin-top:8px; line-height:1.7}
+.g3{display:grid; grid-template-columns:repeat(3,1fr); gap:10px; margin:18px 0}
+.g3 div{background:var(--card); border:1px solid var(--line); border-radius:12px;
+  padding:13px; text-align:center}
+.g3 b{display:block; font-size:20px; font-weight:600}
+.g3 span{font-size:11.5px; color:var(--ink3)}
+.acts{display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:18px}
+.acts button{padding:15px; border-radius:13px; font-size:14.5px; font-weight:500;
+  border:1px solid var(--line); background:var(--card); color:var(--ink)}
+.acts button.pri{background:var(--grad); border-color:transparent; color:#fff; font-weight:600;
+  box-shadow:0 4px 0 #5d43a0}
+.foot{text-align:center; margin-top:22px; font-size:12px; color:var(--ink3); line-height:1.9}
+.foot a{color:var(--ink2); border-bottom:1px solid var(--line)}
+/*__iostap__*/
+/* iOS 手感：点按不闪灰块；按钮上的连点不触发双击缩放（双指缩放仍然可用） */
+*{-webkit-tap-highlight-color:transparent}
+button,a,input,select,textarea,label,[role="button"]{touch-action:manipulation}
+.realU{margin-top:10px;padding:9px 11px;background:#f6f9f4;border:1px solid #dfe9dc;border-radius:10px;font-size:12px;color:#3c5a3a}
+.realU b{font-size:12.5px}
+.realU span{color:#7c8f79;margin-left:6px;font-size:11px}
+.realU div{margin-top:5px;line-height:1.7}
+</style>
+</head>
+<body>
+<script>
+/* ⭐ 音效引擎（11-14"更像一个游戏"第三弹）：Web Audio 合成音，零资源文件、离线可用。
+   开关存 onlyflowers.sfx（'0'=静音）；手机上叠加震动。 */
+window.__sfx = (function(){
+  var on = null, ctx = null;
+  function enabled(){
+    if(on === null){ try{ on = localStorage.getItem('onlyflowers.sfx') !== '0'; }catch(e){ on = true; } }
+    return on;
+  }
+  function beep(f, t, type, when, vol){
+    try{
+      ctx = ctx || new (window.AudioContext || window.webkitAudioContext)();
+      if(ctx.state === 'suspended') ctx.resume();
+      var o = ctx.createOscillator(), g = ctx.createGain();
+      o.type = type || 'sine'; o.frequency.value = f;
+      var t0 = ctx.currentTime + (when || 0);
+      g.gain.setValueAtTime(vol || 0.11, t0);
+      g.gain.exponentialRampToValueAtTime(0.001, t0 + t);
+      o.connect(g); g.connect(ctx.destination);
+      o.start(t0); o.stop(t0 + t);
+    }catch(e){}
+  }
+  function vib(p){ try{ if(navigator.vibrate && enabled()) navigator.vibrate(p); }catch(e){} }
+  return {
+    ok:    function(){ if(enabled()){ beep(660, .09, 'sine', 0); beep(880, .12, 'sine', .08); } vib(30); },
+    bad:   function(){ if(enabled()) beep(170, .18, 'square', 0, .07); vib([60, 40, 60]); },
+    combo: function(){ if(enabled()){ beep(660, .08, 'sine', 0); beep(880, .08, 'sine', .07); beep(1100, .13, 'sine', .14); } vib(45); },
+    level: function(){ if(enabled()){ [523, 659, 784, 1046].forEach(function(f, i){ beep(f, .2, 'triangle', i * .13, .14); }); } vib([50, 30, 50, 30, 80]); },
+    toggle:function(){ on = !enabled(); try{ localStorage.setItem('onlyflowers.sfx', on ? '1' : '0'); }catch(e){} return on; },
+    on:    enabled
+  };
+})();
+</script>
+
+<div class="wrap">
+
+  <!-- ═══ 首页 ═══ -->
+  <section class="sec on" id="s-home">
+    <div class="head">
+      <h1>套餐<em>配花</em></h1>
+      <p>把每个套餐的配方记熟 —— <b>由什么组成、各用几枝</b><br>
+         客人点一束，你得知道该抓几枝</p>
+    </div>
+
+    <div class="stat">
+      <div class="a"><b id="stSeen">0</b><span>背熟套餐</span></div>
+      <div class="b"><b id="stTotal">0</b><span>可练总数</span></div>
+      <div class="c"><b id="stStreak">0</b><span>最长连对</span></div>
+    </div>
+
+    <div class="srs" id="srs"></div>
+
+    <button class="go" id="startBtn">开始配花 · 一局 10 束</button>
+    <p class="tip">
+      <b>两种考法：</b>「这束用几枝」和「这束里有哪一种」。<br>
+      <b>答完一定会看到整张配方</b> —— 那才是要记住的东西。
+    </p>
+  </section>
+
+  <!-- ═══ 答题 ═══ -->
+  <section class="sec" id="s-quiz">
+    <div class="bar">
+      <span class="no">第 <b id="qNo">1</b> 束</span>
+      <span class="tm"><i id="qTm"></i></span>
+      <span class="sc">✦<span id="qSc">0</span></span>
+    </div>
+    <div id="qSlot"></div>
+    <div id="fbSlot"></div>
+  </section>
+
+  <!-- ═══ 结算 ═══ -->
+  <section class="sec" id="s-done">
+    <div class="sum">
+      <div class="big" id="dnBig">0</div>
+      <div class="lb" id="dnLb"></div>
+    </div>
+    <div class="g3">
+      <div><b id="dnOk">0</b><span>配对</span></div>
+      <div><b id="dnStreak">0</b><span>最长连对</span></div>
+      <div><b id="dnBest">0</b><span>历史最好</span></div>
+    </div>
+    <div class="acts">
+      <button class="pri" id="again">再来一局</button>
+      <button id="back">回首页</button>
+    </div>
+    <p class="foot">
+      <a href="识花训练.html">识花训练</a> ·
+      <a href="套餐图鉴.html">套餐图鉴</a> ·
+      <a href="积分商城.html">积分商城</a> ·
+      <a href="index.html">花艺中心</a>
+    </p>
+  </section>
+
+</div>
+
+<script>
+/* ⭐ 明细在传输时是**字典 + 索引**：4424 条明细只有 465 种花名，而且 91% 的
+   "显示名"就是花名本身（纯冗余）；封面 URL 574 处只有 388 个不同。
+   直接写要 427KB，写成索引约 120KB —— 页面在线路上不压缩，省的都是实打实的等待。
+   ⚠️⚠️ 这里**还原成原来的形状** `[花名, 数量, 图, 显示名]`，下游一个字都不用改。
+   ⚠️ 索引 -1 分别表示："这张没有图" / "显示名就是花名"（不能用 0，0 是字典第一项）。 */
+const DATA = (function(raw){
+  var N = raw.nm || [], I = raw.di || [];
+  (raw.rows || []).forEach(function(r){
+    if(Array.isArray(r.d)){
+      r.d = r.d.map(function(d){
+        return [N[d[0]], d[1], (d[2] < 0 ? '' : I[d[2]]), (d[3] < 0 ? N[d[0]] : N[d[3]])];
+      });
+    }
+    if(Array.isArray(r.cv)) r.cv = r.cv.map(function(u){ return I[u]; });
+  });
+  return raw;
+})(/*__DATA__*/null);
+const ROWS = DATA.rows, META = DATA.meta;
+
+const esc = s => String(s==null?'':s).replace(/[&<>"]/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[m]));
+const shuffle = a => { const x=a.slice(); for(let i=x.length-1;i>0;i--){ const j=(Math.random()*(i+1))|0; [x[i],x[j]]=[x[j],x[i]]; } return x; };
+const pad = n => (n<10?'0':'') + n;
+function bigUrl(u){ return u ? u.split('!')[0].split('?')[0] + '?imageView2/0/w/500' : ''; }
+/* 数量显示：整数不带小数点，小数保留一位（实测成分量有 1.5 这种） */
+const qs = q => (Math.abs(q - Math.round(q)) < 0.05 ? String(Math.round(q)) : String(q));
+
+/* ── 背熟了哪些套餐（答对就算） ── */
+const KN_KEY = 'onlyflowers.combo.v1';
+function readKn(){ try{ const v = JSON.parse(localStorage.getItem(KN_KEY) || 'null'); return v && v.n ? v : { n:[], streak:0 }; }catch(e){ return { n:[], streak:0 }; } }
+function writeKn(v){ try{ localStorage.setItem(KN_KEY, JSON.stringify(v)); }catch(e){} }
+let KN = readKn();
+const knSet = () => new Set(KN.n);
+
+/* ══════════════════════════════════════════════════════════
+   出题
+   ------------------------------------------------------------
+   ⚠️ 两种题型都要**题面齐全**（踩过一次：出题类功能漏了题面，探针还全绿）：
+      ① 数量题 → 题面 = 套餐名 + 成分名，「用几枝」必须问得明明白白
+      ② 成分题 → 题面 = 套餐名，「这束里有哪一种」
+   ⚠️ 干扰项要有道理：
+      数量题的错误项**贴在正确值附近**（±1/±2/翻倍），不能出现 3 和 99 这种一眼假的。
+      成分题的干扰项取**别的套餐里的成分**（都像模像样，但不在这一束里）。
+   ══════════════════════════════════════════════════════════ */
+function numOpts(truth){
+  const cand = new Set([truth]);
+  const deltas = [1, -1, 2, -2, 3, -3, 5, -5];
+  shuffle(deltas).forEach(d => {
+    if(cand.size >= 4) return;
+    const v = truth + d;
+    if(v >= 1 && Math.abs(v - truth) >= 1) cand.add(v);
+  });
+  let g = 0;
+  while(cand.size < 4 && g++ < 40) cand.add(Math.max(1, Math.round(truth * (2 + Math.random() * 2))));
+  return shuffle([...cand].slice(0, 4));
+}
+function makeQ(row){
+  const kn = knSet();
+  const big = row.d.filter(d => d[1] >= 2);            /* 只有 ≥2 枝的才值得考数量 */
+  const useNum = big.length > 0 && (Math.random() < 0.62 || row.d.length < 4);
+  if(useNum){
+    const t = big[(Math.random() * big.length) | 0];
+    return { row, kind:'num', target:t, nums:numOpts(t[1]), ans:t[1], answered:false };
+  }
+  /* 成分题：正确项从配方里取；干扰项从**别的套餐**的成分里取 */
+  const inList = row.d.map(d => d[0]);
+  const others = [];
+  let guard = 0;
+  while(others.length < 3 && guard++ < 200){
+    const r2 = ROWS[(Math.random() * ROWS.length) | 0];
+    if(r2 === row) continue;
+    const c = r2.d[(Math.random() * r2.d.length) | 0][0];
+    if(!inList.includes(c) && !others.includes(c)) others.push(c);
+  }
+  const truth = inList[(Math.random() * inList.length) | 0];
+  return { row, kind:'pick', truth, opts:shuffle([truth, ...others]), answered:false };
+}
+
+/* ══════════════════════════════════════════════════════════
+   一局
+   ══════════════════════════════════════════════════════════ */
+const NQ = 10, QT = 18;
+const G = { list:[], i:0, ok:0, bad:0, streak:0, maxStreak:0, score:0, timer:null, t:0, fresh:0 };
+let SR = '';   /* 系列筛选，'' = 全部 */
+
+function pool(){
+  const base = SR ? ROWS.filter(r => r.sc === SR) : ROWS;
+  /* 先考还没背熟的（背熟的按 1/3 概率复习） */
+  const kn = knSet();
+  const fresh = base.filter(r => !kn.has(r.n));
+  const done = base.filter(r => kn.has(r.n));
+  return shuffle(fresh).concat(shuffle(done).filter(() => Math.random() < 0.34));
+}
+function startGame(){
+  let p = pool();
+  /* ⭐ ?q=款号：从「今天要做的」点"配花"进来，只练这一款（找不到就正常出题） */
+  try{
+    const m = (location.hash || '').match(/^#q=([^&]+)/);
+    if(m){
+      const code = decodeURIComponent(m[1]).trim();
+      const pr = p.filter(r => (r.c || '').toUpperCase() === code.toUpperCase());
+      if(pr.length){ p = pr; G.focus = true; }
+    }
+  }catch(e){}
+  if(p.length < 4){ alert('这个系列的可练套餐不够'); return; }
+  G.list = (G.focus ? p : shuffle(p).slice(0, NQ)).map(makeQ);
+  G.i = 0; G.ok = 0; G.bad = 0; G.streak = 0; G.maxStreak = 0; G.score = 0; G.fresh = 0;
+  show('s-quiz');
+  renderQ();
+}
+function stopTm(){ if(G.timer){ clearInterval(G.timer); G.timer = null; } }
+function show(id){
+  document.querySelectorAll('.sec').forEach(s => s.classList.toggle('on', s.id === id));
+  window.scrollTo(0, 0);
+  if(id !== 's-quiz') stopTm();
+}
+function coverHtml(row){
+  const cv = row.cv || [];
+  if(!cv.length) return '';
+  const n = Math.min(cv.length, 4);
+  const cls = n === 1 ? 'one' : n === 2 ? 'two' : n === 3 ? 'three' : '';
+  return '<div class="cv ' + cls + '">' + cv.map(u => '<img src="' + esc(u) + '" alt="" referrerpolicy="no-referrer" onerror="this.remove()">').join('') + '</div>';
+}
+function recipeHtml(row, hitName){
+  let h = '<div class="recipe"><h3>这束的配方 <span>共 ' + row.d.length + ' 种成分</span></h3>';
+  h += row.d.map(d => {
+    const hit = hitName && d[0] === hitName;
+    return '<div class="rrow' + (hit ? ' hit' : '') + '">'
+      + '<div class="th">' + (d[2]
+          ? '<img src="' + esc(d[2]) + '" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">'
+          : '<span class="nopic">无图</span>') + '</div>'
+      + '<div class="nm">' + esc(d[3] || d[0]) + '</div>'
+      + '<div class="qt">×' + qs(d[1]) + '</div></div>';
+  }).join('');
+  if(row.real && row.real.ings && row.real.ings.length){
+    h += '<div class="realU"><b>🔍 真实使用</b><span>最近一单 ' + esc(row.real.last || '')
+      + ' · 30 天 ' + (row.real.n30 || 0) + ' 单</span><div>'
+      + row.real.ings.map(i => (i.g ? '<a href="花材点名.html?g=' + encodeURIComponent(i.g) + '" style="color:inherit;text-decoration:underline;text-decoration-color:#9abf96">' + esc(i.w) + '</a>' : esc(i.w)) + '×' + i.q).join('、')
+      + (row.real.more ? ' ' + esc(row.real.more) : '') + '</div></div>';
+  }
+  return h + '</div>';
+}
+
+function renderQ(){
+  stopTm();
+  const q = G.list[G.i];
+  if(!q) return finish();
+  q.answered = false;
+  G.t = QT;
+  document.getElementById('qNo').textContent = G.i + 1;
+  document.getElementById('qSc').textContent = G.score;
+  const row = q.row;
+  let askHtml, optHtml;
+  if(q.kind === 'num'){
+    askHtml = '这束里，<b>' + esc(q.target[0]) + '</b><br>用<span class="big">几枝</span>？';
+    optHtml = '<div class="nums" id="opts">' + q.nums.map(v =>
+      '<button class="nu" data-v="' + v + '">' + qs(v) + '<small>枝</small></button>').join('') + '</div>';
+  } else {
+    askHtml = '这束里，<span class="big">有下面哪一种</span>？';
+    optHtml = '<div class="opts2" id="opts">' + q.opts.map(nm =>
+      '<button class="op" data-n="' + esc(nm) + '">' + esc(nm) + '</button>').join('') + '</div>';
+  }
+  document.getElementById('qSlot').innerHTML =
+    '<div class="qbox">' + coverHtml(row)
+    + '<div class="qhead"><div class="nm">' + esc(row.n) + '</div>'
+    +   '<div class="sc2">' + esc(row.sc) + '系列 · ' + row.d.length + ' 种成分</div></div>'
+    + '<div class="ask">' + askHtml + '</div>'
+    + optHtml + '</div>';
+  document.getElementById('fbSlot').innerHTML = '';
+  paintTm();
+  G.timer = setInterval(() => {
+    G.t -= 0.5; paintTm();
+    if(G.t <= 0){ clearInterval(G.timer); G.timer = null; timeout(); }
+  }, 500);
+}
+function paintTm(){
+  const el = document.getElementById('qTm');
+  const p = Math.max(0, G.t / QT);
+  el.style.width = (p * 100) + '%';
+  el.style.background = p > 0.5 ? 'var(--grad)' : (p > 0.25 ? 'var(--grad-gold)' : 'linear-gradient(135deg,#e06a5c,#d64545)');
+}
+document.getElementById('qSlot').addEventListener('click', e => {
+  const b = e.target.closest('.nu, .op'); if(!b) return;
+  if(b.disabled) return;
+  answer(b.classList.contains('nu') ? +b.dataset.v : b.dataset.n);
+});
+
+function timeout(){
+  const q = G.list[G.i]; if(q.answered) return;
+  q.answered = true;
+  G.bad++; G.streak = 0;
+  markAll(q, null);
+  showFeedback(q, false, true);
+}
+
+function answer(pick){
+  const q = G.list[G.i]; if(q.answered) return;
+  q.answered = true;
+  q.picked = pick;              /* ⚠️ 存下来 —— 反馈里要说"你选的是几" */
+  stopTm();
+  const good = q.kind === 'num' ? (pick === q.ans) : (pick === q.truth);
+  if(good){
+    G.ok++; G.streak++; G.maxStreak = Math.max(G.maxStreak, G.streak);
+    if(window.__sfx) __sfx.ok();
+    const kn = knSet();
+    if(!kn.has(q.row.n)){ kn.add(q.row.n); KN.n = [...kn]; G.fresh++; }
+    if(G.streak > (KN.streak || 0)) KN.streak = G.streak;
+    /* ⭐ 记下"哪天练过" —— 首页的「活跃天数」要读它（跟经验墙的日期合起来算） */
+    const d0 = new Date();
+    const day = d0.getFullYear() + '-' + String(d0.getMonth()+1).padStart(2,'0') + '-' + String(d0.getDate()).padStart(2,'0');
+    KN.days = Array.isArray(KN.days) ? KN.days : [];
+    if(KN.days.indexOf(day) < 0) KN.days.push(day);
+    KN.lastDay = day;
+    writeKn(KN);
+    G.score += 10 + Math.max(0, (G.streak - 1)) * 3;
+    document.getElementById('qSc').textContent = G.score;
+  } else {
+    G.bad++; G.streak = 0;
+    if(window.__sfx) __sfx.bad();
+  }
+  markAll(q, pick);
+  showFeedback(q, good, false);
+}
+function markAll(q, pick){
+  document.querySelectorAll('#opts .nu, #opts .op').forEach(b => {
+    b.disabled = true;
+    if(q.kind === 'num'){
+      const v = +b.dataset.v;
+      if(v === q.ans) b.classList.add('ok');
+      else if(v === pick) b.classList.add('no');
+    } else {
+      const nm = b.dataset.n;
+      if(nm === q.truth) b.classList.add('ok');
+      else if(nm === pick) b.classList.add('no');
+    }
+  });
+}
+function showFeedback(q, good, to){
+  const row = q.row;
+  const last = G.i >= G.list.length - 1;
+  const hitName = q.kind === 'num' ? q.target[0] : q.truth;
+  let h = '<div class="fb ' + (good ? 'good' : 'bad') + '">'
+    + '<div class="hd">' + (good ? '✓ 配对了' : (to ? '超时了' : '✗ 记错了')) + '</div>'
+    + '<div>' + (q.kind === 'num'
+        ? ('「<b>' + esc(q.target[0]) + '</b>」用 <b>' + qs(q.ans) + '</b> 枝'
+           + (good || to ? '' : '　你选的是 <b>' + qs(q.picked) + '</b>'))
+        : ('这束里有 <b>' + esc(q.truth) + '</b>'
+           + (good || to ? '' : '　你选的是「' + esc(q.picked) + '」')))
+    + '</div></div>';
+  document.getElementById('fbSlot').innerHTML = h
+    + recipeHtml(row, hitName)
+    + '<button class="next" id="nextBtn">' + (last ? '看这一局的成绩 →' : '下一束 →') + '</button>';
+  document.getElementById('nextBtn').addEventListener('click', () => { G.i++; renderQ(); });
+}
+
+function finish(){
+  stopTm();
+  const total = G.ok + G.bad;
+  const rate = Math.round(100 * G.ok / Math.max(1, total));
+  const best = Math.max(KN.best || 0, G.score);
+  if(G.score > (KN.best || 0)){ KN.best = G.score; writeKn(KN); }
+  document.getElementById('dnBig').textContent = G.score;
+  document.getElementById('dnLb').innerHTML = '配对 <b>' + G.ok + '</b> / ' + total + ' 束　准确率 <b>' + rate + '%</b>'
+    + (G.fresh ? '　新背熟 <b>' + G.fresh + '</b> 束' : '');
+  document.getElementById('dnOk').textContent = G.ok;
+  document.getElementById('dnStreak').textContent = G.maxStreak;
+  document.getElementById('dnBest').textContent = best;
+  show('s-done');
+}
+
+/* ══════════════════════════════════════════════════════════
+   首页
+   ══════════════════════════════════════════════════════════ */
+function renderHome(){
+  const kn = knSet();
+  document.getElementById('stSeen').textContent = kn.size;
+  document.getElementById('stTotal').textContent = ROWS.length;
+  document.getElementById('stStreak').textContent = KN.streak || 0;
+  const cnt = {};
+  ROWS.forEach(r => cnt[r.sc] = (cnt[r.sc] || 0) + 1);
+  const list = ['', ...Object.keys(cnt).sort((a, b) => cnt[b] - cnt[a])];
+  document.getElementById('srs').innerHTML = list.map(k =>
+    '<button class="sr' + (SR === k ? ' on' : '') + '" data-s="' + esc(k) + '">'
+    + (k === '' ? '全部' : esc(k)) + '<i>' + (k === '' ? ROWS.length : cnt[k]) + '</i></button>').join('');
+}
+document.getElementById('srs').addEventListener('click', e => {
+  const b = e.target.closest('.sr'); if(!b) return;
+  SR = b.dataset.s;
+  document.querySelectorAll('.sr').forEach(x => x.classList.toggle('on', x === b));
+  renderHome();
+});
+document.getElementById('startBtn').addEventListener('click', startGame);
+document.getElementById('again').addEventListener('click', startGame);
+document.getElementById('back').addEventListener('click', () => { renderHome(); show('s-home'); });
+
+renderHome();
+</script>
+
+<button id="sfxBtn" aria-label="音效开关" title="音效开关">🔊</button>
+<style>#sfxBtn{position:fixed; right:12px; bottom:calc(env(safe-area-inset-bottom) + 62px); z-index:96;
+  min-width:40px; min-height:40px; border-radius:999px; border:1px solid var(--line,#eee);
+  background:rgba(255,255,255,.94); font-size:16px; box-shadow:0 2px 8px rgba(60,50,40,.14)}
+#sfxBtn:active{transform:scale(.92)}</style>
+<script>(function(){
+  var b = document.getElementById('sfxBtn');
+  function paint(){ try{ b.textContent = window.__sfx.on() ? '🔊' : '🔇'; }catch(e){} }
+  b.onclick = function(){ window.__sfx.toggle(); paint(); };
+  paint();
+})();</script>
+</body>
+</html>

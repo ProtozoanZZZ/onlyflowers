@@ -1,0 +1,503 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#2f8f72">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="只和花">
+<meta name="mobile-web-app-capable" content="yes">
+<link rel="apple-touch-icon" href="chars/c1-mint.webp">
+<title>管理后台 · 只和花</title>
+<script src="chars/wbcloud.js"></script>
+<style>
+/* 「图不对」清单：一行一个，右边恢复 */
+.badlist{padding:4px 0}
+.badrow{display:flex; align-items:center; gap:12px; padding:12px 14px; border-top:1px solid var(--line)}
+.badrow:first-child{border-top:none}
+.badrow .nm{flex:1; min-width:0; font-size:13.5px; line-height:1.4}
+.badrow .btn{flex:none}
+:root{
+  --bg:#f7f4f0; --card:#fff; --ink:#43343f; --ink2:#7a6874; --ink3:#8f7986;
+  --line:#e8e0d6; --leaf:#2f8f72; --gold:#b8791b; --mint:#1d9e75; --red:#d64545;
+  --grad:linear-gradient(135deg,#4fc39a 0%,#2f8f72 100%);
+  /* ⚠️ iPhone 底部那条横条会盖住内容 ⇒ 所有"贴底"的间距都要让开它 */
+  --safe-b:env(safe-area-inset-bottom, 0px);
+}
+*{box-sizing:border-box; -webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0}
+body{
+  background:var(--bg);
+  color:var(--ink); min-height:100vh;
+  font:400 15px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+  -webkit-font-smoothing:antialiased;
+}
+button{font:inherit; cursor:pointer}
+a{color:inherit; text-decoration:none}
+input,select,textarea{font:inherit}
+.wrap{max-width:720px; margin:0 auto; padding:0 14px calc(28px + var(--safe-b))}
+
+/* 在售数据新鲜度：>3 天变黄 —— 报旧价是这家店最贵的错误 */
+.fresh{margin-top:8px; font-size:12.5px; line-height:1.6; color:var(--ink3)}
+.fresh b{color:var(--ink2)}
+.fresh .warn{color:#a33b34; font-weight:600}
+.fresh .hint{display:block; font-size:11.5px; color:var(--ink3); opacity:.9}
+
+/* 顶栏：手机上固定，滚动时一直能看到"待审几条" */
+.top{position:sticky; top:0; z-index:20; background:rgba(247,244,240,.94);
+  backdrop-filter:blur(10px); -webkit-backdrop-filter:blur(10px);
+  border-bottom:1px solid var(--line); margin:0 -14px 14px; padding:12px 14px 10px}
+.top .r1{display:flex; align-items:center; gap:10px}
+.top h1{margin:0; font-size:19px; font-weight:600; letter-spacing:1px; flex:1}
+.top h1 em{font-style:normal; color:var(--leaf)}
+.top .sub{font-size:12px; color:var(--ink3); margin-top:3px}
+
+.stats{display:grid; grid-template-columns:repeat(3,1fr); gap:8px; margin-bottom:12px}
+.stats div{background:var(--card); border:1px solid var(--line); border-radius:14px;
+  padding:12px 8px; text-align:center}
+.stats b{display:block; font-size:22px; font-weight:700; line-height:1.2; font-variant-numeric:tabular-nums}
+.stats span{font-size:11px; color:var(--ink3)}
+.stats .w b{color:var(--gold)} .stats .o b{color:var(--mint)} .stats .n b{color:var(--ink2)}
+
+.seg{display:flex; gap:6px; background:#efeae3; padding:4px; border-radius:13px; margin-bottom:14px}
+.seg button{flex:1; border:0; background:transparent; color:var(--ink2);
+  padding:10px 6px; border-radius:10px; font-size:13.5px; transition:.15s}
+.seg button.on{background:var(--card); color:var(--leaf); font-weight:600;
+  box-shadow:0 1px 4px rgba(60,50,40,.12)}
+
+.card{background:var(--card); border:1px solid var(--line); border-radius:16px;
+  padding:14px; margin-bottom:12px; box-shadow:0 1px 6px rgba(60,50,40,.04)}
+.card .hd{display:flex; align-items:center; gap:8px; margin-bottom:10px}
+.card .hd b{font-size:15.5px; font-weight:600; flex:1; min-width:0; word-break:break-all}
+.who{font-size:12px; color:var(--ink3); white-space:nowrap}
+
+/* ⚠️ 手机上**上下排**，不并排 —— 并排两张图在 390px 宽下每张只剩 170px，
+   看不清细节，而"看清细节"正是审核要做的事。 */
+.shots{display:grid; gap:8px; margin-bottom:10px}
+.shot{position:relative; border-radius:12px; overflow:hidden; background:#f4f0e9; aspect-ratio:4/3}
+.shot img{width:100%; height:100%; object-fit:contain; display:block}
+.shot .tag{position:absolute; left:8px; top:8px; background:rgba(0,0,0,.55); color:#fff;
+  font-size:11px; padding:3px 9px; border-radius:99px}
+.shot.old .tag{background:rgba(90,84,76,.72)}
+.shot .miss{position:absolute; inset:0; display:grid; place-items:center;
+  color:var(--ink3); font-size:13px}
+
+.meta{font-size:12px; color:var(--ink3); line-height:1.7; margin-bottom:10px}
+.meta .st{display:inline-block; font-size:11.5px; padding:2px 9px; border-radius:99px; margin-right:6px}
+.st.wait{background:rgba(184,134,11,.14); color:var(--gold)}
+.st.ok{background:rgba(29,158,117,.14); color:#0d6b4f}
+.st.no{background:rgba(214,69,69,.11); color:#a32d2d}
+
+/* 按钮：手机上要**大**（≥48px 才点得准） */
+.acts{display:grid; grid-template-columns:1fr 1fr; gap:9px}
+.acts.one{grid-template-columns:1fr}
+.btn{border:0; border-radius:13px; padding:15px 12px; font-size:15.5px; font-weight:600;
+  background:var(--grad); color:#fff; box-shadow:0 3px 0 #1e4a36; transition:.1s; width:100%}
+.btn:active{transform:translateY(2px); box-shadow:0 1px 0 #1e4a36}
+.btn.ghost{background:var(--card); border:1px solid var(--line); color:var(--ink2); box-shadow:none}
+.btn.danger{background:#fff; border:1px solid var(--line); color:var(--red); box-shadow:none}
+.btn[disabled]{opacity:.5}
+.btn.sm{padding:11px 12px; font-size:14px; border-radius:11px}
+
+/* ⚠️ 手机上**不要用 prompt/confirm** —— 系统弹窗又丑又难用。
+   打回原因做成**卡片里展开的一小块**。 */
+.reasonBox{display:none; margin-top:10px}
+.reasonBox.on{display:block}
+.reasonBox input{width:100%; padding:12px 13px; border-radius:11px; border:1px solid var(--line);
+  outline:none; margin-bottom:8px}
+.reasonBox input:focus{border-color:var(--leaf)}
+.quick{display:flex; flex-wrap:wrap; gap:6px; margin-bottom:8px}
+.quick button{border:1px solid var(--line); background:#faf8f5; color:var(--ink2);
+  border-radius:99px; padding:7px 12px; font-size:12.5px}
+
+.empty{text-align:center; padding:40px 18px; color:var(--ink3); font-size:13.5px; line-height:2}
+.empty .em{font-size:40px; display:block; margin-bottom:10px}
+
+.gate{text-align:center; padding:40px 18px}
+.gate .em{font-size:44px}
+.gate h2{margin:14px 0 8px; font-size:19px}
+.gate p{font-size:13.5px; color:var(--ink2); line-height:1.9; margin:0 0 6px}
+.gate input{width:190px; text-align:center; padding:13px; border-radius:12px;
+  border:1px solid var(--line); letter-spacing:3px; outline:none; display:block; margin:16px auto 14px}
+
+.rank{list-style:none; padding:0; margin:0}
+.rank li{display:flex; align-items:center; gap:10px; padding:11px 0; border-bottom:1px solid #f4f0e9}
+.rank li:last-child{border-bottom:0}
+.rank .n{width:24px; height:24px; border-radius:8px; background:#f2eee8; color:var(--ink2);
+  font-size:12.5px; display:grid; place-items:center; flex:none; font-weight:600}
+.rank li:nth-child(1) .n{background:#fdf3d8; color:#8a6100}
+.rank .nm{flex:1; min-width:0; font-size:14px; word-break:break-all}
+.rank .v{font-size:13px; color:var(--ink3); font-variant-numeric:tabular-nums}
+
+.toast{position:fixed; left:50%; bottom:calc(24px + var(--safe-b)); transform:translateX(-50%);
+  background:rgba(44,42,38,.94); color:#fff; padding:12px 20px; border-radius:12px;
+  font-size:14px; z-index:99; opacity:0; transition:.25s; pointer-events:none; max-width:86vw; text-align:center}
+.toast.on{opacity:1}
+.spin{display:inline-block; width:14px; height:14px; border:2px solid rgba(255,255,255,.4);
+  border-top-color:#fff; border-radius:99px; animation:sp .7s linear infinite; vertical-align:-2px}
+@keyframes sp{to{transform:rotate(360deg)}}
+/*__iostap__*/
+/* iOS 手感：点按不闪灰块；按钮上的连点不触发双击缩放（双指缩放仍然可用） */
+*{-webkit-tap-highlight-color:transparent}
+button,a,input,select,textarea,label,[role="button"]{touch-action:manipulation}
+</style>
+</head>
+<body>
+<!-- ⭐ 回首页：这几个页面原来**没有任何入口回首页**，只能靠浏览器返回。
+     手机上从二维码/分享点进来时，返回键可能直接退出 ⇒ 滚过一屏就浮出一个小药丸。 -->
+<a id="goHome" href="index.html" aria-label="回首页">← 首页</a>
+<style>
+/* ⚠️ 放**左下角**：这些页面的左上角是粘性标题栏，放上面会盖住标题。
+   底部只有隐藏的灯箱和后台的居中提示，不冲突。 */
+#goHome{position:fixed; right:12px; bottom:calc(env(safe-area-inset-bottom) + 16px); z-index:95;
+  min-height:44px; min-width:64px; padding:0 13px; box-sizing:border-box;
+  display:flex; align-items:center; justify-content:center;
+  border-radius:999px; background:rgba(255,255,255,.94);
+  border:1px solid var(--line); box-shadow:0 3px 12px rgba(60,50,40,.16);
+  font-size:13px; color:var(--ink2); text-decoration:none; font-weight:600;
+  opacity:0; pointer-events:none; transition:opacity .18s}
+#goHome.on{opacity:1; pointer-events:auto}
+/* 底部留出药丸的高度：否则滚到底时它会压住最后一行的文字 */
+body{padding-bottom:84px}
+</style>
+<script>
+(function(){
+  var a=document.getElementById('goHome'); if(!a) return;
+  function upd(){ a.classList.toggle('on', (window.scrollY||0) > 420); }
+  addEventListener('scroll', upd, {passive:true}); upd();
+})();
+</script>
+
+<div class="wrap">
+
+  <div class="top">
+    <div class="r1">
+      <h1>管理<em>后台</em></h1>
+      <span id="me" style="font-size:12px;color:var(--ink3)"></span>
+    </div>
+    <div class="sub" id="sub">只和花 · 图片共建</div>
+    <!-- ⭐ 店长最需要知道的一件事：价格是哪天抓的。页面别的地方都只说"多少钱" -->
+    <div class="fresh" id="fresh"></div>
+  </div>
+
+  <div id="stage"><div class="empty">正在连接…</div></div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+/* ══════════════════════════════════════════════════════════
+   管理后台（移动端优先）—— 用户原话：
+   「移动端做成可以直接浏览的 app，微信登录，并且**后台可以管理**。**注意移动端的排版**」
+
+   三个"移动端必须这么写"的地方：
+     ① **新旧图上下排，不并排**：390px 宽下并排每张只剩 ~170px，
+        而审核恰恰是要看清细节 —— 看不清就等于没审。
+     ② **不用 prompt / confirm**：手机上的系统弹窗又丑又难用（还常被浏览器拦）。
+        打回原因做成卡片里展开的一小块 + 常用理由一键填。
+     ③ **给 iPhone 底部横条留位置**：`env(safe-area-inset-bottom)`，
+        不留的话最后一排按钮永远被那条横条压住。
+
+   ⚠️ 审核动作走的是**服务端函数** `pic_review`（带口令）——
+      因为 RLS 只让改自己的记录，而审核要改别人的。**权限判在服务端**。
+   ══════════════════════════════════════════════════════════ */
+const WBCFG = {
+  endpoint: 'https://onlyflowers.app.workbuddy.host',
+  oauthRelayBaseUrl: 'https://www.workbuddy.cn/v2/as/genie-baas/oauth',
+  publishableKey: 'wbpk_1Cs9r5PmFjA8STaea6PG52_SeZHZ0BZCbrJR11M3sHjUnYQR9dEhj1B',
+};
+const TABLE = 'pic_uploads';
+const DEF_PASS = '8888';
+
+const esc = s => String(s==null?'':s).replace(/[&<>"]/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[m]));
+const $ = id => document.getElementById(id);
+const fmt = t => { if(!t) return ''; const d=new Date(t), p=n=>(n<10?'0':'')+n;
+  return p(d.getMonth()+1)+'-'+p(d.getDate())+' '+p(d.getHours())+':'+p(d.getMinutes()); };
+function toast(msg, ms){
+  const el = $('toast'); el.textContent = msg; el.classList.add('on');
+  clearTimeout(toast._t); toast._t = setTimeout(()=>el.classList.remove('on'), ms||2000);
+}
+
+let CLOUD = null, SESSION = null, LIST = [], SIGNED = {}, TAB = 'wait', OPEN = null;
+/* 被人工标记「图不对」的商品（pic_bad）。他们不会进识花训练/识别类游戏，
+   所以这里要能看见、能撤销 —— 点错了否则就永久没了。 */
+let BADLIST = [];
+try{ if(window.WorkBuddyCloud) CLOUD = WorkBuddyCloud.createWorkBuddyCloud(WBCFG); }catch(e){}
+
+const pass = () => localStorage.getItem('onlyflowers.picup.pass.v1') || DEF_PASS;
+const okImg = p => SIGNED[p] || '';
+const ST = { wait:['待审','wait'], ok:['已采纳','ok'], no:['已打回','no'] };
+
+/* 在售数据（newin.json 1KB）：多少款 + 价格是哪天抓的 */
+function paintFresh(){
+  const el = $('fresh'); if(!el) return;
+  fetch('newin.json', { cache: 'no-store' }).then(r => r.ok ? r.json() : null).then(d => {
+    if(!d || !d.total){ el.textContent = ''; return; }
+    const t = Date.parse(String(d.built || '').replace(' ', 'T'));
+    const days = isNaN(t) ? null : Math.floor((Date.now() - t) / 864e5);
+    const age = days == null ? ''
+      : (days <= 0 ? '今天抓的' : (days >= 30 ? days + ' 天没更新' : days + ' 天前抓的'));
+    const warn = days != null && days >= 3;
+    el.innerHTML = '在售 <b>' + d.total + '</b> 款 · 价格'
+      + (warn ? ' <span class="warn">' + age + '</span>' : ' ' + age)
+      + (warn ? '<span class="hint">已超过 3 天 —— 顾客看到的价可能变了，报价前先在小程序核对。'
+          + '<br><b>价格快照已停止自动同步</b>：要更新只能在电脑上换一份新的商品清单，'
+          + '别指望它自己变新。</span>'
+        : '<span class="hint">快照是 3 天内的，可直接报价。</span>');
+  }).catch(() => { el.textContent = ''; });
+}
+
+/* ⭐ 2026-10-18：这个台子原来只审图。现在同一张表里还放了**视频**（`kind='video'`），
+   ⇒ 审核时视频必须**能直接播**（只给一张首帧图，店长根本判断不了手法对不对）。
+   ⚠️ 但**图那条老路一点都不能动** —— 图是线上正在用的，改坏了比不审更糟。 */
+const isVid = x => String(x && x.kind) === 'video';
+const fmtDur = s => { s = Math.round(+s||0); return Math.floor(s/60)+':'+String(s%60).padStart(2,'0'); };
+
+/* ── 读数据 ── */
+async function load(){
+  const { data, error } = await CLOUD.database.from(TABLE)
+    .select('id, owner_id, owner_name, item, cat, old_pic, obj_path, w, h, kb, st, note, created_at, audited_at')
+    .order('created_at', { ascending: false }).limit(500);
+  if(error) throw error;
+  LIST = Array.isArray(data) ? data : [];
+  SIGNED = {};
+  const paths = LIST.map(x=>x.obj_path).filter(Boolean);
+  try{
+    const br = await CLOUD.database.from('pic_bad').select('item,n,at').order('at', { ascending: false }).limit(300);
+    BADLIST = (br && br.data) || [];
+  }catch(e){ BADLIST = []; }
+  if(paths.length){
+    try{
+      const r = await CLOUD.storage.createSignedUrls(paths, 3600);
+      ((r && r.data) || []).forEach((x,i)=>{ if(x){ const p=x.path||paths[i]; const u=x.signedUrl||x.signedURL||x.url; if(p&&u) SIGNED[p]=u; } });
+    }catch(e){}
+  }
+}
+
+/* ── 渲染 ── */
+function paintTop(){
+  const w = LIST.filter(x=>x.st==='wait').length;
+  const o = LIST.filter(x=>x.st==='ok').length;
+  $('me').textContent = SESSION && SESSION.user
+    ? (SESSION.user.name || SESSION.user.email || '已登录') : '未登录';
+  return { w, o };
+}
+paintFresh();
+
+function render(){
+  if(!CLOUD){ $('stage').innerHTML = '<div class="empty"><span class="em">📡</span>云服务没连上<br>检查网络后刷新</div>'; return; }
+  if(!SESSION){
+    $('stage').innerHTML = '<div class="gate"><span class="em">🔐</span>'
+      + '<h2>管理后台</h2>'
+      + '<p>要登录才能进 —— 审核用的是你的身份，<br>采纳了要记给上传的人。</p>'
+      + '<button class="btn" id="go" style="max-width:260px;margin:18px auto 0">微信登录</button></div>';
+    $('go').onclick = () => { sessionStorage.setItem('ss:back','管理后台.html'); location.href='index.html'; };
+    return;
+  }
+  if(sessionStorage.getItem('picup:admin') !== '1') return gate();
+  const c = paintTop();
+  $('sub').textContent = '只和花 · 共 ' + LIST.length + ' 条上传';
+  const body = TAB==='wait' ? viewWait()
+    : TAB==='all' ? viewAll()
+    : TAB==='bad' ? viewBad()
+    : viewStat();
+  $('stage').innerHTML =
+    '<div class="stats">'
+    + '<div class="w"><b>'+c.w+'</b><span>待审</span></div>'
+    + '<div class="o"><b>'+c.o+'</b><span>已采纳</span></div>'
+    + '<div><b>'+LIST.length+'</b><span>总上传</span></div></div>'
+    + '<div class="seg">'
+    + '<button data-t="wait" class="'+(TAB==='wait'?'on':'')+'">待审'+(c.w?' '+c.w:'')+'</button>'
+    + '<button data-t="all" class="'+(TAB==='all'?'on':'')+'">全部</button>'
+    + '<button data-t="stat" class="'+(TAB==='stat'?'on':'')+'">概览</button>'
+    + '<button data-t="bad" class="'+(TAB==='bad'?'on':'')+'">图不对'+(BADLIST.length?' '+BADLIST.length:'')+'</button></div>'
+    + body;
+  wire();
+}
+/* 被标记「图不对」的商品：点错了要能恢复，否则永久消失 */
+function viewBad(){
+  if(!BADLIST.length){
+    return '<div class="card"><div class="empty"><span class="em">🖼️</span>还没有被标记的图'
+      + '<br><span style="font-size:12px;color:var(--ink3)">同事在识花训练里点「这张图不对」就会出现在这里</span></div></div>';
+  }
+  return '<div class="card"><div class="badlist">' + BADLIST.map(x =>
+    '<div class="badrow"><div class="nm">' + esc(x.item) + '</div>'
+    + '<button class="btn sm ghost" data-unbad="' + esc(x.item) + '">恢复</button></div>').join('')
+    + '</div></div>';
+}
+
+function gate(){
+  $('stage').innerHTML = '<div class="gate"><span class="em">🔒</span>'
+    + '<h2>审核口令</h2>'
+    + '<p>这一步只是把门 —— <b>真正的权限判在服务器上</b>，<br>所以口令错了什么也改不动。</p>'
+    + '<input id="pw" type="password" inputmode="numeric" placeholder="口令">'
+    + '<button class="btn" id="in" style="max-width:260px;margin:0 auto">进去</button>'
+    + '<p style="font-size:12px;color:var(--ink3);margin-top:14px">默认 8888</p></div>';
+  $('in').onclick = async () => {
+    if($('pw').value.trim() !== pass()){ toast('口令不对'); return; }
+    sessionStorage.setItem('picup:admin','1');
+    /* ⚠️⚠️ 这里必须**重新拉一次数据**：启动时的 `load()` 只在上次已经进过（sessionStorage 有标记）
+       时才执行。第一次输对新口令时若只 `render()`，列表还是空的 ——
+       店长会看到"没有待审的图"，以为没人传，其实是没读。
+       （实测就是这么发现的：打桩返回一条待审，进去却显示 0 条。） */
+    try{
+      await load();
+    }catch(e){
+      $('stage').innerHTML = '<div class="empty">读数据失败<br>' + esc((e && e.message) || '') + '</div>';
+      return;
+    }
+    render();
+  };
+}
+
+/* 待审：一条一张卡，图上占满宽 */
+function viewWait(){
+  const W = LIST.filter(x=>x.st==='wait');
+  if(!W.length) return '<div class="empty"><span class="em">✨</span>没有待审的图 / 视频<br>同事传了新的会出现在这里</div>';
+  return W.map(x => {
+    const open = OPEN === x.id;
+    const oldShot = isVid(x)
+      ? '<div class="shot old"><span class="tag">对比</span><div class="miss">视频没有"旧图"可比<br>看画面/手法就行</div></div>'
+      : (x.old_pic
+          ? '<div class="shot old"><span class="tag">现在用的</span><img src="'+esc(x.old_pic)+'" alt=""></div>'
+          : '<div class="shot old"><span class="tag">现在用的</span><div class="miss">原来没有图</div></div>');
+    /* ⚠️ 视频一定要**能播**：店长要看的是"手法对不对"，静帧看不出来。 */
+    const newShot = isVid(x)
+      ? (okImg(x.obj_path)
+          ? '<div class="shot"><span class="tag">视频 · '+(x.dur?fmtDur(x.dur)+' · ':'')+esc(x.kb||0)+'KB</span>'
+            + '<video src="'+esc(okImg(x.obj_path))+'" controls playsinline preload="metadata" '
+            + 'style="width:100%;border-radius:10px;background:#241f1b"></video></div>'
+          : '<div class="shot"><span class="tag">视频</span><div class="miss">视频在加载…</div></div>')
+      : (okImg(x.obj_path)
+          ? '<div class="shot"><span class="tag">同事传的 ✨</span><img src="'+esc(okImg(x.obj_path))+'" alt=""></div>'
+          : '<div class="shot"><span class="tag">同事传的 ✨</span><div class="miss">图在加载…</div></div>');
+    return '<div class="card" data-id="'+x.id+'">'
+      + '<div class="hd"><b>'+esc(x.item)+'</b><span class="who">'+esc(x.owner_name||'（没留名字）')+'</span></div>'
+      + '<div class="shots">'+oldShot+newShot+'</div>'
+      + '<div class="meta">'+esc(x.cat||'')+' · '+esc(fmt(x.created_at))
+      + (x.w?' · '+esc(x.w)+'×'+esc(x.h)+' · '+esc(x.kb)+'KB':'')+'</div>'
+      + '<div class="acts">'
+      +   '<button class="btn" data-ok="'+x.id+'">✓ 通过</button>'
+      +   '<button class="btn danger" data-open="'+x.id+'">打回</button>'
+      + '</div>'
+      + '<div class="reasonBox'+(open?' on':'')+'" id="rb-'+x.id+'">'
+      +   '<div class="quick">'
+      +     (isVid(x)
+              ? ['画面太抖，用手机架一下','光线太暗，看不清手法','太长了，剪成 60 秒以内','拍歪了，看不清手上动作']
+              : ['图糊了，再拍一张清楚的','角度不对，要正面','颜色不对，别加滤镜','光线太暗，重拍一张']
+            ).map(t=>
+              '<button data-fill="'+x.id+'" data-txt="'+esc(t)+'">'+esc(t)+'</button>').join('')
+      +   '</div>'
+      +   '<input id="ri-'+x.id+'" placeholder="打回原因（会显示给 TA）">'
+      +   '<div class="acts"><button class="btn ghost sm" data-cancel="'+x.id+'">算了</button>'
+      +   '<button class="btn sm" data-no="'+x.id+'" style="background:#c94f4f;box-shadow:0 3px 0 #9c3a3a">确认打回</button></div>'
+      + '</div></div>';
+  }).join('');
+}
+function viewAll(){
+  if(!LIST.length) return '<div class="empty"><span class="em">📭</span>还没有人传过图</div>';
+  return LIST.slice(0,120).map(x => {
+    const s = ST[x.st] || ['?','wait'];
+    const img = okImg(x.obj_path);
+    return '<div class="card" style="display:flex;gap:12px;align-items:flex-start">'
+      + '<div style="width:86px;height:86px;border-radius:12px;overflow:hidden;background:#f4f0e9;flex:none;position:relative">'
+      + (img && !isVid(x) ? '<img src="'+esc(img)+'" style="width:100%;height:100%;object-fit:cover" alt="">' : '')
+      + (isVid(x) ? '<div style="width:100%;height:100%;display:grid;place-items:center;font-size:26px;background:#2b2520">🎬</div>' : '')
+      + '</div>'
+      + '<div style="flex:1;min-width:0">'
+      + '<b style="font-size:14.5px;display:block;word-break:break-all;margin-bottom:5px">'+esc(x.item)+'</b>'
+      + '<div class="meta"><span class="st '+s[1]+'">'+s[0]+'</span>'+esc(x.owner_name||'—')
+      + ' · '+esc(fmt(x.created_at))+(x.note?'<br>原因：'+esc(x.note):'')+'</div></div></div>';
+  }).join('');
+}
+function viewStat(){
+  const by = {};
+  LIST.forEach(x=>{ const k = x.owner_name || '（没留名字）'; by[k] = (by[k]||0)+1; });
+  const rank = Object.entries(by).sort((a,b)=>b[1]-a[1]).slice(0,15);
+  const ok = LIST.filter(x=>x.st==='ok').length;
+  const rate = LIST.length ? Math.round(ok/LIST.length*100) : 0;
+  const items = new Set(LIST.map(x=>x.item)).size;
+  return '<div class="card"><div class="hd"><b>谁在补图</b></div>'
+    + (rank.length ? '<ul class="rank">' + rank.map((r,i)=>
+        '<li><span class="n">'+(i+1)+'</span><span class="nm">'+esc(r[0])+'</span>'
+        + '<span class="v">'+r[1]+' 张</span></li>').join('') + '</ul>'
+      : '<div class="empty" style="padding:20px">还没有数据</div>') + '</div>'
+    + '<div class="card"><div class="hd"><b>覆盖情况</b></div>'
+    + '<div class="meta">被补过图的商品：<b style="color:var(--ink)">'+items+'</b> 款<br>'
+    + '采纳率：<b style="color:var(--ink)">'+rate+'%</b>（'+ok+' / '+LIST.length+'）</div></div>';
+}
+
+/* ── 交互 ── */
+function wire(){
+  document.querySelectorAll('.seg button').forEach(b=>{
+    b.onclick = () => { TAB = b.dataset.t; render(); };
+  });
+  $('stage').onclick = async e => {
+    /* 恢复被误标的商品：删掉 pic_bad 里那一行（匿名没有删除权限，这里必须是登录态） */
+    const un = e.target.closest('[data-unbad]');
+    if(un){
+      un.disabled = true;
+      try{
+        const r = await CLOUD.database.from('pic_bad').delete().eq('item', un.dataset.unbad);
+        if(r && r.error) throw new Error(r.error.message);
+        toast('已恢复「' + un.dataset.unbad + '」');
+        await load(); render();
+      }catch(err){
+        un.disabled = false;
+        toast('没恢复：' + ((err && err.message) || '未知原因'), 3000, true);
+      }
+      return;
+    }
+    const t = e.target.closest('[data-ok],[data-no],[data-open],[data-cancel],[data-fill]');
+    if(!t) return;
+    if(t.dataset.open){ OPEN = +t.dataset.open; render(); return; }
+    if(t.dataset.cancel){ OPEN = null; render(); return; }
+    if(t.dataset.fill){ const i=$('ri-'+t.dataset.fill); if(i){ i.value = t.dataset.txt; } return; }
+    const isOk = !!t.dataset.ok;
+    const id = isOk ? +t.dataset.ok : +t.dataset.no;
+    const row = LIST.find(x=>x.id===id);
+    const note = isOk ? null : (($('ri-'+id)||{}).value || '图不好，重拍一张');
+    t.disabled = true;
+    if(t.classList.contains('btn')) t.innerHTML = '<span class="spin"></span>';
+    try{
+      /* ⚠️ 走服务端函数：RLS 只让改自己的，而审核要改别人的。
+         口令在服务器校验 —— 前端按钮藏不藏都不影响权限。 */
+      const r = await CLOUD.database.rpc('pic_review', {
+        p_id: id, p_st: isOk ? 'ok' : 'no', p_note: note, p_pass: pass(),
+      });
+      if(r.error) throw new Error(r.error.message);
+      const out = r && r.data;
+      if(out && out.ok === false){ toast(out.msg === 'pass' ? '口令不对（去图片共建页改）' : '这条已经审过了'); render(); return; }
+      OPEN = null;
+      await load(); render();
+      toast(isOk ? ('已通过「' + (row?row.item:'') + '」') : '已打回');
+    }catch(err){
+      toast('没成功：' + ((err && err.message) || '未知原因'), 3000);
+      render();
+    }
+  };
+}
+
+/* ── 启动 ── */
+(async () => {
+  if(!CLOUD) return render();
+  try{ const r = await CLOUD.auth.getSession(); SESSION = (r && r.data) ? r.data : null; }catch(e){}
+  if(SESSION && sessionStorage.getItem('picup:admin') === '1'){
+    try{ await load(); }catch(e){ $('stage').innerHTML = '<div class="empty">读数据失败<br>'+esc((e&&e.message)||'')+'</div>'; return; }
+  }
+  render();
+})();
+</script>
+<style>
+/* ⭐ 统一底部导航（_nav-build.py 注入） */
+.bnav{position:fixed; left:0; right:0; bottom:0; z-index:70; display:flex;
+  background:rgba(255,255,255,.96); backdrop-filter:blur(6px);
+  border-top:1px solid var(--line,#eee); padding-bottom:env(safe-area-inset-bottom)}
+.bnav a{flex:1; display:flex; flex-direction:column; align-items:center; gap:1px;
+  padding:7px 0 5px; text-decoration:none; color:var(--ink3,#999); font-size:10.5px; min-height:44px}
+.bnav a .bi{font-size:17px; line-height:1}
+.bnav a.on{color:var(--rose,#d66073); font-weight:600}
+body.hasbnav{padding-bottom:calc(62px + env(safe-area-inset-bottom))}
+</style><nav class="bnav"><a class="bn" href="index.html"><span class="bi">🏠</span>首页</a><a class="bn" href="识花训练.html"><span class="bi">🌷</span>认花</a><a class="bn" href="index.html#qk"><span class="bi">🔎</span>查价</a><a class="bn" href="在售图鉴.html"><span class="bi">🛒</span>图鉴</a><a class="bn" href="小游戏.html"><span class="bi">🎮</span>游戏</a></nav>
+<script>(function(){document.body.classList.add("hasbnav");var gh=document.getElementById("goHome");if(gh)gh.remove();var b=document.querySelector(".bnav a[href='管理后台.html']");if(b)b.classList.add("on");})();</script></body>
+</html>

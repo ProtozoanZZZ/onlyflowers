@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#f3fbf6">
+<title>花材点名 · 只和花</title>
+<style>
+:root{
+  --bg:#f3fbf6; --card:#fff; --ink:#2c3a33; --ink2:#5f7568; --ink3:#8aa094;
+  --line:#d8ede2; --leaf:#2f8f72; --leaf-d:#267a61; --red:#d64545;
+  --grad:linear-gradient(135deg,#3aa284 0%,#267a61 100%);
+  --sh:0 2px 10px rgba(60,120,90,.08),0 12px 26px rgba(60,120,90,.10);
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{background:
+    radial-gradient(900px 380px at 15% -100px,#e2f6ec 0%,rgba(226,246,236,0) 60%),
+    linear-gradient(180deg,#f3fbf6 0%,#eef7f1 100%);
+  background-attachment:fixed;color:var(--ink);min-height:100vh;
+  font:15px/1.6 -apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+  -webkit-tap-highlight-color:transparent}
+.wrap{max-width:520px;margin:0 auto;padding:14px 14px calc(28px + env(safe-area-inset-bottom))}
+h1{margin:2px 0 2px;font-size:20px;letter-spacing:.5px}
+h1 em{font-style:normal;color:var(--leaf-d)}
+.sub{margin:0 0 10px;font-size:12.5px;color:var(--ink3)}
+.pbar{height:9px;border-radius:99px;background:#e3f1e9;overflow:hidden;margin:8px 0 4px}
+.pbar i{display:block;height:100%;background:var(--grad);border-radius:99px;transition:width .4s}
+.ptxt{font-size:12px;color:var(--ink2);margin-bottom:12px}
+.tabs{display:flex;gap:8px;margin-bottom:12px}
+.tabs button{flex:1;min-height:42px;border:1px solid var(--line);background:#fff;color:var(--ink2);
+  border-radius:12px;font-size:14px}
+.tabs button.on{background:var(--grad);border-color:transparent;color:#fff;font-weight:600}
+
+/* ── 点名卡 ── */
+.stage{min-height:340px;display:flex;flex-direction:column;justify-content:center}
+.card{background:var(--card);border-radius:22px;box-shadow:var(--sh);padding:26px 20px;
+  display:flex;flex-direction:column;align-items:center;min-height:300px;cursor:pointer}
+.wtag{align-self:flex-start;font-size:11.5px;color:var(--leaf-d);background:#eaf7f0;
+  border:1px solid var(--line);border-radius:99px;padding:3px 10px;margin-bottom:14px}
+.big{font-size:26px;font-weight:700;line-height:1.4;text-align:center;letter-spacing:.5px;
+  padding:26px 6px;word-break:break-all}
+.hint{margin-top:auto;font-size:12px;color:var(--ink3);display:flex;align-items:center;gap:6px}
+.hint i{font-style:normal;width:18px;height:18px;border:1px solid var(--line);border-radius:50%;
+  display:grid;place-items:center;font-size:10px}
+.img{width:min(78vw,300px);aspect-ratio:1/1;object-fit:cover;border-radius:16px;
+  background:#f2f7f4;display:block}
+.res{align-self:stretch;margin-top:12px;text-align:center;font-size:13px;color:var(--ink2)}
+.acts{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
+.acts button{min-height:48px;border-radius:14px;border:1px solid var(--line);background:#fff;
+  font-size:15px;color:var(--ink2)}
+.acts .ok{background:var(--grad);border-color:transparent;color:#fff;font-weight:600}
+/* 分组点名：横滑的组 chips（"这周主攻玫瑰"这种学法） */
+.chips{display:flex;gap:7px;overflow-x:auto;padding:2px 0 8px;-webkit-overflow-scrolling:touch}
+.chips::-webkit-scrollbar{display:none}
+.chips button{flex:none;min-height:40px;padding:0 13px;border-radius:99px;border:1px solid var(--line);
+  background:#fff;color:var(--ink2);font-size:12.5px}
+.chips button.on{background:var(--grad);border-color:transparent;color:#fff;font-weight:600}
+.chips button i{font-style:normal;opacity:.75;font-size:11px}
+
+/* 翻面后的养护行（有温区数据的花材才显示） */
+.care{align-self:stretch;margin-top:12px;min-height:40px;display:flex;align-items:center;
+  justify-content:center;font-size:12.5px;color:#2c6a8a;background:#eaf4fa;
+  border:1px solid #cfe6f3;border-radius:10px;padding:8px 10px;text-align:center;
+  text-decoration:none}
+.done-card{text-align:center;padding:34px 18px}
+.done-card .big2{font-size:44px}
+.done-card p{color:var(--ink2);margin:10px 0 18px}
+
+/* 搜索框：只在"全部花材"视图出现 */
+.q{display:none; width:100%; min-height:44px; border:1px solid var(--line); border-radius:12px;
+  background:#fff; color:var(--ink); font-size:14px; padding:0 14px; margin-bottom:6px}
+.q:focus{outline:2px solid #bfe3d3}
+
+/* ── 全录 ── */
+.grp{margin-top:16px}
+.grp h3{font-size:13.5px;color:var(--leaf-d);margin:0 0 8px;font-weight:700}
+.glist{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.gitem{background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden;position:relative}
+.gitem img{width:100%;aspect-ratio:1/1;object-fit:cover;background:#f2f7f4;display:block}
+.gitem b{display:block;font-size:11px;line-height:1.35;padding:6px 7px 8px;font-weight:600;
+  color:var(--ink);word-break:break-all}
+/* ✓ 是**按钮**：误点"记住了"时在全录里点它撤销。视觉小圆 + 透明命中区扩到 40px */
+.gitem .tick{position:absolute;top:3px;right:3px;width:40px;height:40px;border:0;
+  background:transparent;display:grid;place-items:center;padding:0;cursor:pointer}
+.gitem .tick::after{content:'✓';width:22px;height:22px;border-radius:50%;
+  background:var(--grad);color:#fff;font-size:12px;display:grid;place-items:center}
+.reset{margin-top:18px;min-height:44px;width:100%;border-radius:12px;border:1px solid #f3c8c8;
+  background:#fff;color:var(--red);font-size:13.5px}
+.tip{margin-top:10px;font-size:12px;color:var(--ink3);text-align:center}
+.hotg{color:#d66073;font-size:10.5px;font-weight:600;text-decoration:none}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>花材<em>点名</em></h1>
+  <p class="sub">店里的花材都在这 —— 叫得出名字、对得上图，才算认识</p>
+  <div class="pbar"><i id="pbar" style="width:0%"></i></div>
+  <div class="ptxt" id="ptxt"></div>
+  <div class="tabs">
+    <button id="tRecall" class="on">点名（回忆）</button>
+    <button id="tAll">全部花材</button>
+  </div>
+  <input id="q" class="q" placeholder="搜花材名（全录里用）" style="display:none">
+  <div id="stage" class="stage"></div>
+</div>
+
+<script>
+/* ══════════════════════════════════════════════════════════
+   💐 花材点名 —— 数据由 _hua-build.py 注入（_shop-data/game-items.json 的鲜花类）
+   ⚠️ 用户 2026-11-04：「不要那种先看，然后就选的」
+      ⇒ 没有 ABCD 选项。给名字想图、给图想名，**翻面自己判** —— 回忆，不是再认。
+   ⚠️ "记住了"存 localStorage（onlyflowers.hua.v1）；重置按钮在这里（误点可重来）。
+   ══════════════════════════════════════════════════════════ */
+const HUA = [{"n":"Adore 爱慕","i":"img/1f87ffff04653bf1.jpg","g":"其他鲜花"},{"n":"Aglow 千红 54","i":"img/c046a749f26c686b.jpg","g":"其他鲜花"},{"n":"Allure 春彩","i":"img/600c2ad16b9bd90b.jpg","g":"其他鲜花"},{"n":"Ambrade 玉珀","i":"img/e317a1cd65af960c.jpg","g":"其他鲜花"},{"n":"Anemones 暖流 雷","i":"img/b876490769cfc880.jpg","g":"其他鲜花"},{"n":"Angel of Snow","i":"img/0f57ab34bb616424.jpg","g":"其他鲜花"},{"n":"Angel 天使的翅膀","i":"img/2f9f623a8552eb60.jpg","g":"其他鲜花"},{"n":"Anthurium 花烛 ","i":"img/fd1942b9125475eb.jpg","g":"其他鲜花"},{"n":"Aries 献给白羊座の花","i":"img/d9587624a0dadfdc.jpg","g":"其他鲜花"},{"n":"Astrantia 大星芹","i":"img/bfe1d2a5ef5dd43b.jpg","g":"其他鲜花"},{"n":"Aurelene 晴澜飘樱","i":"img/f3d804ac6bb9dc7c.jpg","g":"其他鲜花"},{"n":"Aurelia 娇色","i":"img/2c5e757c28238bc7.jpg","g":"其他鲜花"},{"n":"Awakening Spr","i":"img/b59d195838c92690.jpg","g":"其他鲜花"},{"n":"Azure & Ember","i":"img/3ff83a625fcda5c0.jpg","g":"其他鲜花"},{"n":"Azure 紫冠蓝山","i":"img/9af1c10f2e78ea23.jpg","g":"其他鲜花"},{"n":"Azure 蓝色只和花","i":"img/9b2d7e4e27bb7b01.jpg","g":"其他鲜花"},{"n":"B1122 挽歌中间品","i":"img/5a890a2fd47e6b81.png","g":"其他鲜花"},{"n":"B1151 复古只和花中间","i":"img/5a890a2fd47e6b81.png","g":"其他鲜花"},{"n":"B644 黄色所有花中间品","i":"img/5a890a2fd47e6b81.png","g":"其他鲜花"},{"n":"B776 帝王所有花中间品","i":"img/5a890a2fd47e6b81.png","g":"其他鲜花"},{"n":"Baby Face 花囡","i":"img/48cfb79650df2486.jpg","g":"其他鲜花"},{"n":"Balloon Flowe","i":"img/ba53a06ac6708d95.jpg","g":"其他鲜花"},{"n":"Banksia Integ","i":"img/2972f5acf797007a.jpg","g":"其他鲜花"},{"n":"Beautiful Mom","i":"img/503b41166e92a982.jpg","g":"其他鲜花"},{"n":"Big Shot 所有帝王","i":"img/a353d422c68da16b.jpg","g":"其他鲜花"},{"n":"Blossoms 梵高的杏","i":"img/1df27ba4cf004bac.jpg","g":"其他鲜花"},{"n":"Blossoms 繁花","i":"img/0fa6bd780ee1c1ad.jpg","g":"其他鲜花"},{"n":"Blue Dream 蓝莲","i":"img/de6fb51c9dfcdddd.jpg","g":"其他鲜花"},{"n":"Blue Star 蓝星花","i":"img/16f1c4d495434df1.jpg","g":"其他鲜花"},{"n":"Breeze 芳菲","i":"img/e40c1517951ee483.jpg","g":"其他鲜花"},{"n":"Brilliance 辉煌","i":"img/467c19c97f8d85e6.jpg","g":"其他鲜花"},{"n":"Buttercup Box","i":"img/c8f25e91fb5295cf.jpg","g":"其他鲜花"},{"n":"Capricorn 献给摩","i":"img/6abbde5ca4b0283b.jpg","g":"其他鲜花"},{"n":"Chrysanthemum","i":"img/da22e4dfb9005389.jpg","g":"其他鲜花"},{"n":"Citrus 橙黄橘绿","i":"img/d1039100d8b54255.jpg","g":"其他鲜花"},{"n":"Colorful 彩虹色全","i":"img/38a44e683b799578.jpg","g":"其他鲜花"},{"n":"Creamy Toffee","i":"img/ef800da378721100.jpg","g":"其他鲜花"},{"n":"Curcuma 姜荷花","i":"img/f5c712db744efe8f.jpg","g":"其他鲜花"},{"n":"Dahlia 大丽花 小丽","i":"img/dea8906b346ab86c.jpg","g":"其他鲜花","care":"养护 0‒5°C*","cq":"大丽花"},{"n":"Daily 冬至","i":"img/f8f5598a1ee0c2f6.jpg","g":"其他鲜花"},{"n":"Daily 大寒","i":"img/6b17900f690e19b5.jpg","g":"其他鲜花"},{"n":"Daily 大雪","i":"img/6c44570b36c65351.jpg","g":"其他鲜花"},{"n":"Daily 小寒","i":"img/9313d1037a8e82fc.jpg","g":"其他鲜花"},{"n":"Daily 小雪","i":"img/1f35713687f1bf9b.jpg","g":"其他鲜花"},{"n":"Daily 春分 把春天带","i":"img/fbeeb0a51de760a2.jpg","g":"其他鲜花"},{"n":"Daily 清明 丁香花的","i":"img/ce7160428c3ae065.jpg","g":"其他鲜花"},{"n":"Daily 立冬","i":"img/d9da9b2c1a04360c.jpg","g":"其他鲜花"},{"n":"Daily 立春","i":"img/01d25a76ea43f536.jpg","g":"其他鲜花"},{"n":"Daily 谷雨","i":"img/cf227025fed4d4b6.jpg","g":"其他鲜花"},{"n":"Daily 雨水 春雨轻烟","i":"img/d3628be83d7f2086.jpg","g":"其他鲜花"},{"n":"Date 初见","i":"img/a844e5ca019d9be1.jpg","g":"其他鲜花"},{"n":"Dawn 暄和","i":"img/324926c425402a2b.jpg","g":"其他鲜花"},{"n":"Delightful 美好","i":"img/d9e1c14aa9dd7f1e.png","g":"其他鲜花"},{"n":"Dream Weaving","i":"img/5d708592db1a5a2d.jpg","g":"其他鲜花"},{"n":"Efflorescence","i":"img/2dd14c80f843e190.jpg","g":"其他鲜花"},{"n":"Empress 凤冠","i":"img/a836f0eae3e5de08.jpg","g":"其他鲜花"},{"n":"Espresso 孟冬","i":"img/21f67290d5d8612b.jpg","g":"其他鲜花"},{"n":"Espresso 浓醇 美","i":"img/2dc23c3c32ff8c48.jpg","g":"其他鲜花"},{"n":"Espresso 美拉德只","i":"img/6091b54c5dfcbd3e.jpg","g":"其他鲜花"},{"n":"Evanescent 紫藤","i":"img/6717b6fbd8b5ec03.jpg","g":"其他鲜花"},{"n":"Evermore 同淋雪","i":"img/db5d27deafa2169d.jpg","g":"其他鲜花"},{"n":"Fontainebleau","i":"img/0edf11f95f2bddd6.jpg","g":"其他鲜花"},{"n":"Freesia 小苍兰香雪","i":"img/c883005aee36397b.jpg","g":"其他鲜花","care":"养护 0‒2°C*","cq":"小苍兰"},{"n":"Frostflame 傲寒","i":"img/b15ebc74c272d7dd.jpg","g":"其他鲜花"},{"n":"Fuschia 嫣桃 桃红","i":"img/e68060597a7145e5.jpg","g":"其他鲜花"},{"n":"Gaea 春潮","i":"img/b6ee069e993f4c8c.jpg","g":"其他鲜花"},{"n":"Galactic 星河","i":"img/0ab64f1219089449.jpg","g":"其他鲜花"},{"n":"Garden box 花园","i":"img/d3c3854a7d8e91ba.jpg","g":"其他鲜花"},{"n":"Gemini 献给双子座の","i":"img/5e0eb006d567ab64.jpg","g":"其他鲜花"},{"n":"Gladiolus 唐菖蒲","i":"img/48c29b5c446c16e2.jpg","g":"其他鲜花","care":"养护 2‒5°C","cq":"唐菖蒲"},{"n":"Glamorous 丽姿","i":"img/02dcec9b1bd19336.jpg","g":"其他鲜花"},{"n":"Gleam 春夏","i":"img/ec710cf13985990a.jpg","g":"其他鲜花"},{"n":"Glittering 莹华","i":"img/ea36533017c8e571.jpg","g":"其他鲜花"},{"n":"Golden 金玉","i":"img/b8afc72439c52642.jpg","g":"其他鲜花"},{"n":"Grace 嘉泽","i":"img/42967d69a7478512.jpg","g":"其他鲜花"},{"n":"Graduate 未竟之夏","i":"img/089cfc1b003e0bb5.jpg","g":"其他鲜花"},{"n":"Greenness 欣欣向","i":"img/450f466bfda87898.jpg","g":"其他鲜花"},{"n":"HD小可爱中间品","i":"img/5a890a2fd47e6b81.png","g":"其他鲜花"},{"n":"Hanabi 花火","i":"img/f6b0122b9db1b820.jpg","g":"其他鲜花"},{"n":"Hanami 四月天","i":"img/4c6e178eec61f817.jpg","g":"其他鲜花"},{"n":"Helio 金野","i":"img/a99b7faf6c4650c7.jpg","g":"其他鲜花"},{"n":"Hibiscus 玉蓉","i":"img/334bad19d4d129ee.jpg","g":"其他鲜花"},{"n":"Ilex 红红火火的北美冬","i":"img/06e2be4c4a0fce5c.jpg","g":"其他鲜花"},{"n":"Iridescent 绮斓","i":"img/bbcb00daa6893c7a.jpg","g":"其他鲜花"},{"n":"Iris 鸢尾花 法国国花","i":"img/a77908478cbcd028.jpg","g":"其他鲜花"},{"n":"Jadeite 翡丽","i":"img/06830bc64aa45e8c.jpg","g":"其他鲜花"},{"n":"Jasmine 好一捧茉莉","i":"img/ef4e729f2ff9d147.jpg","g":"其他鲜花"},{"n":"Juvenile 如花美眷","i":"img/85039073ddc29bdb.jpg","g":"其他鲜花"},{"n":"Kirsch 醇浓 醇红色","i":"img/409dba05b8903a01.jpg","g":"其他鲜花"},{"n":"LFTWL 一生所爱","i":"img/2cafd4d7fdf515c5.jpg","g":"其他鲜花"},{"n":"Lady Sara 春妮","i":"img/751a2055a54a98c1.jpg","g":"其他鲜花"},{"n":"Latte 清晨拿铁","i":"img/0f1a41bd0f63a0c2.jpg","g":"其他鲜花"},{"n":"Lavish 百蝶归春","i":"img/6a6b70745e074d8b.jpg","g":"其他鲜花"},{"n":"Leo 狮子座","i":"img/1c118606aac5935c.jpg","g":"其他鲜花"},{"n":"Leucospermum ","i":"img/ad29b8b528bd27ce.jpg","g":"其他鲜花"},{"n":"Lumora 暮誓","i":"img/9c5a8e3e6688ba28.jpg","g":"其他鲜花"},{"n":"Luxternity 星恋","i":"img/43ee2d50f9cd0d5a.jpg","g":"其他鲜花"},{"n":"Lycoris 曼珠沙华 ","i":"img/4a4ed1343b9c82ca.jpg","g":"其他鲜花"},{"n":"Lysimachia 龙头","i":"img/65ba869a6a0d6cb1.jpg","g":"其他鲜花"},{"n":"Majorelle 马若雷","i":"img/fd36ff151d77effe.jpg","g":"其他鲜花"},{"n":"Matisse 马蒂斯の花","i":"img/c8821fbd66e53296.jpg","g":"其他鲜花"},{"n":"Melt 浓情红巧","i":"img/2bd6042ec91217c7.jpg","g":"其他鲜花"},{"n":"Monet 莫奈的花园","i":"img/33b104d227e52eca.jpg","g":"其他鲜花"},{"n":"Moonlight 月色花","i":"img/4239ffe762a2bc46.jpg","g":"其他鲜花"},{"n":"Morning 晨光","i":"img/e9dfc686558dfba3.jpg","g":"其他鲜花"},{"n":"Moussam 牧夏","i":"img/aca6d60c257ba745.jpg","g":"其他鲜花"},{"n":"Nelumbo 荷花 莲蓬","i":"img/a07b7da1625f675c.jpg","g":"其他鲜花"},{"n":"Nimbi 暖云","i":"img/7801750592c14aa5.jpg","g":"其他鲜花"},{"n":"Nocturne 夜曲","i":"img/dece914a762ff8b3.jpg","g":"其他鲜花"},{"n":"Nocturne 紫宴","i":"img/f362b8cf5ae2ffd4.jpg","g":"其他鲜花"},{"n":"Nymph 旖旎","i":"img/2495431ebf0c50c5.jpg","g":"其他鲜花"},{"n":"Overture 复古色全","i":"img/f9265b1fb794ea14.jpg","g":"其他鲜花"},{"n":"Ozothamnus 澳洲","i":"img/a1f49058f0830730.jpg","g":"其他鲜花"},{"n":"Panda Park 熊猫","i":"img/c5c5ef5cede38341.jpg","g":"其他鲜花"},{"n":"Pea Blossom 香","i":"img/4f8c90fecba04e85.jpg","g":"其他鲜花"},{"n":"Peaches and C","i":"img/236d328efc6c18d7.jpg","g":"其他鲜花"},{"n":"Phoenix Dawn ","i":"img/f96a1571b8ee9ef0.jpg","g":"其他鲜花"},{"n":"Pinewind 森泽","i":"img/1ee889e599971e8b.jpg","g":"其他鲜花"},{"n":"Pink Opal 霓裳","i":"img/9648e4cfe89014a0.jpg","g":"其他鲜花"},{"n":"Pisces 献给双鱼座の","i":"img/9a54184c000c4bf1.jpg","g":"其他鲜花"},{"n":"Polianthes 晚香","i":"img/8d138895eda45d16.jpg","g":"其他鲜花"},{"n":"Praise 春颂","i":"img/3aa25a0e7fe27d85.jpg","g":"其他鲜花"},{"n":"Primrose 迎春","i":"img/4752cd57a1122bd9.jpg","g":"其他鲜花"},{"n":"Real me 真挚","i":"img/61c9bbef127d0844.jpg","g":"其他鲜花"},{"n":"Rosiness 悦容","i":"img/8a300f5a7770c809.jpg","g":"其他鲜花"},{"n":"Rouge 灼华","i":"img/bd0ce59653549630.jpg","g":"其他鲜花"},{"n":"Ruby 富红","i":"img/4939d3a1ad0e3ebf.jpg","g":"其他鲜花"},{"n":"Sage 绿丝绒 灰绿色的","i":"img/414b97f7adb86ae0.jpg","g":"其他鲜花"},{"n":"Sagittarius 献","i":"img/8fc442d113e359a0.jpg","g":"其他鲜花"},{"n":"Sanyu 常玉的花","i":"img/beaf9542d01a7f8d.jpg","g":"其他鲜花"},{"n":"Saturated 锦秋","i":"img/ddf4403c85510b5d.jpg","g":"其他鲜花"},{"n":"Scorpio 献给天蝎座","i":"img/c7c232266a616919.jpg","g":"其他鲜花"},{"n":"Serein 森曦只和花","i":"img/d9ee877567815e56.jpg","g":"其他鲜花"},{"n":"Serene 春暖花开","i":"img/91a8531c7944a56a.jpg","g":"其他鲜花"},{"n":"Soirée 金暮江橙","i":"img/febe65447837f382.jpg","g":"其他鲜花"},{"n":"Solara 娇韵","i":"img/f375803e144b9f76.jpg","g":"其他鲜花"},{"n":"Spectrum 虹斓","i":"img/9787eae93b3bba47.jpg","g":"其他鲜花"},{"n":"Spring 花泉","i":"img/8465d1e9efc64777.jpg","g":"其他鲜花"},{"n":"Springtide 暖春","i":"img/71fa992a228e5a98.jpg","g":"其他鲜花"},{"n":"Starry Night ","i":"img/ef1e65d917268277.jpg","g":"其他鲜花"},{"n":"Summer Box 夏日","i":"img/9245992ed36235d1.jpg","g":"其他鲜花"},{"n":"Sunny 夏日清晨","i":"img/806034a0786d5e13.jpg","g":"其他鲜花"},{"n":"Taurus 献给金牛座の","i":"img/5c4626655fe6158c.jpg","g":"其他鲜花"},{"n":"Thriving 欣荣","i":"img/1590baffd9c012db.jpg","g":"其他鲜花"},{"n":"Tranquil 恬静","i":"img/403d9efefb5f7bae.jpg","g":"其他鲜花"},{"n":"Tunhuang 敦煌","i":"img/b3522eb9a1714986.jpg","g":"其他鲜花"},{"n":"Two Of Us 张三的","i":"img/b763b12725eae4ac.jpg","g":"其他鲜花"},{"n":"Unhurried 且慢","i":"img/b796375ac476c2d3.jpg","g":"其他鲜花"},{"n":"Van Gogh 梵高的鸢","i":"img/d10897f223822a3b.jpg","g":"其他鲜花"},{"n":"Verdure 春意盎然","i":"img/bc3e39654c29f7a8.jpg","g":"其他鲜花"},{"n":"Vermeil 万红","i":"img/727b9a6c464291b0.jpg","g":"其他鲜花"},{"n":"Verse 曼诗","i":"img/84c9821c8ceaac66.jpg","g":"其他鲜花"},{"n":"Virgo 澄序星光 献给","i":"img/45edaa62ba4c45ac.jpg","g":"其他鲜花"},{"n":"Warm Glow 暖光","i":"img/f450d01762392745.jpg","g":"其他鲜花"},{"n":"Wax Flower 风蜡","i":"img/c15c63807fb71c90.jpg","g":"其他鲜花"},{"n":"Wild 旷野","i":"img/f479e4ebf2ae1cff.jpg","g":"其他鲜花"},{"n":"Wonder Box 爱意","i":"img/d27f08112f66b1de.jpg","g":"其他鲜花"},{"n":"Yamagami 山语","i":"img/c26a763960d0a1fd.jpg","g":"其他鲜花"},{"n":"Zenith 盛放","i":"img/002bdead74f0c541.jpg","g":"其他鲜花"},{"n":"luv 爱颂","i":"img/23516b0f3b3e4711.jpg","g":"其他鲜花"},{"n":"pumpkin 鬼怪小南瓜","i":"img/f340c7778cf3f33e.jpg","g":"其他鲜花"},{"n":"北京遇见博物馆VIP门票","i":"img/bced869d248dcfed.jpg","g":"其他鲜花"},{"n":"只和花“繁花之月”高端商务","i":"img/9707a40da8d64117.jpg","g":"其他鲜花"},{"n":"只和花“缤纷四季”高端插花","i":"img/5cf596f3f6477a9a.jpg","g":"其他鲜花"},{"n":"吊米 山里红 红小米","i":"img/7d249131ac74d706.jpg","g":"其他鲜花"},{"n":"富贵鸟蕉 蟹钳","i":"img/bfc09495f5efaa58.jpg","g":"其他鲜花"},{"n":"巧克力秋英","i":"img/013f86412ebf38c0.jpg","g":"其他鲜花"},{"n":"微醺","i":"img/fa5b77c56f75ec42.jpg","g":"其他鲜花"},{"n":"悦己生活 包月居家鲜花 自","i":"img/4a0d7344b939a15d.jpg","g":"其他鲜花"},{"n":"曼塔","i":"img/6404d7c62a97b6c9.jpg","g":"其他鲜花"},{"n":"火焰兰","i":"img/7e4ec62ab421e460.jpg","g":"其他鲜花"},{"n":"猪小姐 心火","i":"img/ecca9be6415ddd16.jpg","g":"其他鲜花"},{"n":"珍珠项链 双鱼座","i":"img/fe1d28f1c126581a.jpg","g":"其他鲜花"},{"n":"百子莲","i":"img/86c7b69210c44bb1.jpg","g":"其他鲜花"},{"n":"百年芳心 世纪坛美景宫画展","i":"img/e86143d1ad791cea.jpg","g":"其他鲜花"},{"n":"绣梦","i":"img/ff36f86d60890bbe.jpg","g":"其他鲜花"},{"n":"绯色初凉","i":"img/6b936c6e145756aa.jpg","g":"其他鲜花"},{"n":"耐心 泰勒","i":"img/8f97698e8e037968.jpg","g":"其他鲜花"},{"n":"金鹅绒","i":"img/fae3b57bd0a177fd.jpg","g":"其他鲜花"},{"n":"锦焰","i":"img/4926d26b0a2c77be.jpg","g":"其他鲜花"},{"n":"长夏微澜","i":"img/4e305e0bb9436545.jpg","g":"其他鲜花"},{"n":"风露","i":"img/b85aaa23960e516b.jpg","g":"其他鲜花"},{"n":"魔术先生","i":"img/6b75d2944e305bd4.jpg","g":"其他鲜花"},{"n":"Consolida 小飞燕","i":"img/b0534bd211028107.jpg","g":"叶材"},{"n":"Cymbidium 大花蕙","i":"img/60204abd4562ff42.jpg","g":"叶材"},{"n":"Grandiflora 大","i":"img/5033523e5f4d3875.jpg","g":"叶材"},{"n":"Melaleuca 金叶红","i":"img/287d506675e706f9.jpg","g":"叶材"},{"n":"Saponaria 肥皂草","i":"img/779a8324a2101107.jpg","g":"叶材"},{"n":"Scabiosa 松虫草 ","i":"img/965bfac8f662e923.jpg","g":"叶材"},{"n":"凤尾蕨叶","i":"img/4f746dcc43587402.jpg","g":"叶材"},{"n":"叶材搭配包 花艺师为您的居","i":"img/19e2c7684a731df4.jpg","g":"叶材"},{"n":"尤加利串叶","i":"img/e465740cde280675.jpg","g":"叶材","care":"养护 0‒5°C*","cq":"尤加利"},{"n":"尤加利圆叶 苹果叶","i":"img/b66b2dab902cc59e.jpg","g":"叶材","care":"养护 0‒5°C*","cq":"尤加利"},{"n":"绿铃草","i":"img/299968152b093d45.jpg","g":"叶材"},{"n":"Daily 大暑 盛夏有光","i":"img/50804c5fd5df83dc.jpg","g":"向日葵"},{"n":"Sunwards 向阳而生","i":"img/3e37a0056cf53e92.jpg","g":"向日葵"},{"n":"Vincent 梵高向日葵","i":"img/d63cc1ff0d104868.jpg","g":"向日葵","care":"养护 2‒5°C","cq":"向日葵"},{"n":"Vincent’s Gol","i":"img/1dcf14966af4e260.jpg","g":"向日葵"},{"n":"向日葵 橘黄黑心","i":"img/8bb826913987f687.jpg","g":"向日葵","care":"养护 2‒5°C","cq":"向日葵"},{"n":"向日葵所有花 阿尔勒盛夏","i":"img/5cf328eb7e7ff657.jpg","g":"向日葵","care":"养护 2‒5°C","cq":"向日葵"},{"n":"重瓣向日葵 泰迪","i":"img/4cd6adcfb9114246.jpg","g":"向日葵","care":"养护 2‒5°C","cq":"向日葵"},{"n":"Carnation 多头康","i":"img/f0a40cb99a8ef09d.jpg","g":"康乃馨"},{"n":"Carnation 康乃馨","i":"img/b683782e42cf3720.jpg","g":"康乃馨","care":"养护 0‒2°C","cq":"康乃馨"},{"n":"The Scarlet F","i":"img/4304f5fbc656c9ef.jpg","g":"康乃馨"},{"n":"Choisya 墨西哥桔叶","i":"img/e35e8778900e3e79.jpg","g":"果子"},{"n":"Cone 圣诞果果 超大的","i":"img/849c8799c976ce40.jpg","g":"果子"},{"n":"Hypericum 火龙珠","i":"img/f42f20ac587d5050.jpg","g":"果子"},{"n":"秋酿","i":"img/45732ce43fba8fe3.jpg","g":"果子"},{"n":"蔷薇果 红色果实","i":"img/e53ee2d8f8d6d828.jpg","g":"果子"},{"n":"Eustoma 洋桔梗 龙","i":"img/de488b6f2def1664.jpg","g":"洋桔梗","care":"养护 2‒5°C","cq":"洋桔梗"},{"n":"Blue Lace 翠珠 ","i":"img/e3bbe944b93bbd42.jpg","g":"满天星"},{"n":"蕾丝花白色 白飞香 雪珠","i":"img/41bb9e262daa6254.jpg","g":"满天星"},{"n":"Cappuccino 卡布","i":"img/df7d89e190c098e3.jpg","g":"玫瑰"},{"n":"Charm 娇妍","i":"img/b3468a0a907c6718.jpg","g":"玫瑰"},{"n":"Classic Rose ","i":"img/a7206dcde7ab4554.jpg","g":"玫瑰"},{"n":"Daily 秋晖","i":"img/738ee82aa0473713.jpg","g":"玫瑰"},{"n":"Dear Spring 春","i":"img/d9d2031c7e21137b.jpg","g":"玫瑰"},{"n":"Elysium 绯梦","i":"img/b802c90241e59572.jpg","g":"玫瑰"},{"n":"Grey Rose 莫兰迪","i":"img/61278cce765df409.jpg","g":"玫瑰"},{"n":"HS07-梵高白玫瑰 中间","i":"img/5a890a2fd47e6b81.png","g":"玫瑰","care":"养护 0‒2°C","cq":"玫瑰"},{"n":"Juliet Rose 花","i":"img/72ffdd2f21ed075f.jpg","g":"玫瑰"},{"n":"Lime Breeze 青","i":"img/16997bcd7ed8e526.jpg","g":"玫瑰"},{"n":"Morandi Gray ","i":"img/e36ecc6279ddf772.jpg","g":"玫瑰"},{"n":"My Rosa! 我的玫瑰","i":"img/e47d360d72dbad39.jpg","g":"玫瑰","care":"养护 0‒2°C","cq":"玫瑰"},{"n":"O'Hara 荔枝玫瑰 天","i":"img/2f69c7f42c018122.jpg","g":"玫瑰","care":"养护 0‒2°C","cq":"玫瑰"},{"n":"Rosebound 全世界","i":"img/37de7b698484c3b3.jpg","g":"玫瑰"},{"n":"S.Rose 多头玫瑰 泡","i":"img/150a7dec34e31df8.jpg","g":"玫瑰","care":"养护 0‒2°C","cq":"玫瑰"},{"n":"Sweet Love 甜蜜","i":"img/12179599697e49a0.jpg","g":"玫瑰"},{"n":"Whiskey 日落威士忌","i":"img/4188a36981191de5.jpg","g":"玫瑰"},{"n":"Whisper 梵高的白玫","i":"img/e30315da31cb4631.jpg","g":"玫瑰"},{"n":"只和花玫瑰","i":"img/23ab6bdb48383fc2.jpg","g":"玫瑰","care":"养护 0‒2°C","cq":"玫瑰"},{"n":"夏野橙光","i":"img/878e2dc51a5e58d0.jpg","g":"玫瑰"},{"n":"月桂蓝","i":"img/68c83172950e4e84.jpg","g":"玫瑰"},{"n":"甜蜜欧若拉","i":"img/66777ddd1b52c5eb.jpg","g":"玫瑰"},{"n":"红边绿玫瑰 苹果杰克","i":"img/8968e9a9c91b34e3.jpg","g":"玫瑰","care":"养护 0‒2°C","cq":"玫瑰"},{"n":"芒种晴野","i":"img/a68acf2beba86846.jpg","g":"玫瑰"},{"n":"Alstroemeria ","i":"img/76e8056e135960ff.jpg","g":"百合"},{"n":"Lilium longif","i":"img/2549803a69082c9c.jpg","g":"百合"},{"n":"Lilium 亚洲百合 精","i":"img/12cb65d6bfbcbdea.jpg","g":"百合","care":"养护 2‒4°C","cq":"百合"},{"n":"Lilium 重瓣百合 层","i":"img/fd118c4458a35cba.jpg","g":"百合","care":"养护 2‒4°C","cq":"百合"},{"n":"Lily 百合花 多头香水","i":"img/4d2c12e55da6cc10.jpg","g":"百合","care":"养护 2‒4°C","cq":"百合"},{"n":"Ornithogalum ","i":"img/aa62256f4a09e35f.jpg","g":"百合"},{"n":"宫灯百合","i":"img/2b898cbfad76af92.jpg","g":"百合","care":"养护 2‒4°C","cq":"百合"},{"n":"木百合","i":"img/dfedd86c1d10f230.jpg","g":"百合","care":"养护 2‒4°C","cq":"百合"},{"n":"梦境序章","i":"img/2aac5247ef528d63.jpg","g":"百合"},{"n":"金百合竹 切枝","i":"img/a94553d2700d6ead.jpg","g":"百合","care":"养护 2‒4°C","cq":"百合"},{"n":"Matthiola 紫罗兰","i":"img/f298ab7ccad184a7.jpg","g":"紫罗兰"},{"n":"Hydrangea 全世界","i":"img/f301c0c2a24039c7.jpg","g":"绣球"},{"n":"Hydrangea 绣球花","i":"img/340c4faa08ac812d.jpg","g":"绣球","care":"养护 0‒5°C*","cq":"绣球"},{"n":"锥形绣球 宝塔绣球 浅绿色","i":"img/4f36ad976c37900a.jpg","g":"绣球","care":"养护 0‒5°C*","cq":"绣球"},{"n":"Anthurium 火鹤花","i":"img/e618562d2ffa3d3f.jpg","g":"绿植"},{"n":"Araucaria het","i":"img/b84c4dc1dc5737b7.jpg","g":"绿植"},{"n":"Asplenium 鸟巢蕨","i":"img/aabaab56fa438b07.jpg","g":"绿植"},{"n":"Crassula Goll","i":"img/d6ab0fd32e14f1cb.jpg","g":"绿植"},{"n":"Dieffenbachia","i":"img/aa46ad888968a796.jpg","g":"绿植"},{"n":"Dra. 密叶龙血树 耐阴","i":"img/71c77456915f2e6b.jpg","g":"绿植"},{"n":"Epipremnum 吸甲","i":"img/27d9bfd7fd9cf5eb.jpg","g":"绿植"},{"n":"Epipremnum 麒麟","i":"img/cc474511b17f03a2.jpg","g":"绿植"},{"n":"Fairy Castle ","i":"img/3222cf4b483ef4f6.jpg","g":"绿植"},{"n":"Indian Rubber","i":"img/439c8cbca1fc5af8.jpg","g":"绿植"},{"n":"Maranta 蜻蜓 叶蝉","i":"img/1c3666acfc000126.jpg","g":"绿植"},{"n":"Morgania 翡翠景天","i":"img/7c334e78316f9f6e.jpg","g":"绿植"},{"n":"Orchid 繁花春序 蝴","i":"img/19877404fabb4f59.jpg","g":"绿植"},{"n":"Oxalis 日落之舞 熔","i":"img/4e099b7f1259cb2c.jpg","g":"绿植"},{"n":"Pachira 发财树盆景","i":"img/3869ce9c17957446.jpg","g":"绿植"},{"n":"Phalaenopsis ","i":"img/67577afe65bf9e24.jpg","g":"绿植"},{"n":"Sedum 绿龟卵 多肉植","i":"img/10a327cb0f9a5ac2.jpg","g":"绿植"},{"n":"Snowball 毛绒绒白","i":"img/c4d99b09122445eb.jpg","g":"绿植"},{"n":"Splendor 锦斓 •","i":"img/155479cd90c5a7f5.jpg","g":"绿植"},{"n":"Staghorn 鹿蕨 鹿","i":"img/f827093b61001909.jpg","g":"绿植"},{"n":"十二卷 蛇尾兰多肉","i":"img/2598f193d4d46c35.jpg","g":"绿植"},{"n":"单颗蝴蝶兰 盆栽 【不要盘","i":"img/34fd37f714f5ff1c.jpg","g":"绿植","care":"养护 7‒10°C*","cq":"蝴蝶兰"},{"n":"卷叶垂榕 形态奇特的卷叶榕","i":"img/dd8d2fddfd6a2447.jpg","g":"绿植"},{"n":"圆叶虎尾兰 筒棒叶虎尾兰 ","i":"img/f2023d4d6ead3752.jpg","g":"绿植"},{"n":"大发财树","i":"img/dcf49b3ef55a7bad.jpg","g":"绿植"},{"n":"大绿叶百合竹 盆栽 2M","i":"img/fabfba5f9b8bb079.jpg","g":"绿植","care":"养护 2‒4°C","cq":"百合"},{"n":"大酒瓶兰落地","i":"img/4f66c8b16df6a45f.jpg","g":"绿植"},{"n":"密叶竹蕉 太阳神龙血树 耐","i":"img/d52679b56eed5e61.jpg","g":"绿植"},{"n":"小小思想家","i":"img/494190c536084f23.jpg","g":"绿植"},{"n":"小山地玫瑰 咖啡","i":"img/7d751a138bbbde67.jpg","g":"绿植","care":"养护 0‒2°C","cq":"玫瑰"},{"n":"巨硫桑","i":"img/5b06c48b72405d6b.jpg","g":"绿植"},{"n":"异叶南洋杉","i":"img/0d0e615a03690b52.jpg","g":"绿植"},{"n":"惠比寿大黑系块根多肉","i":"img/302deb7988db498e.jpg","g":"绿植"},{"n":"星兜","i":"img/b7b5dc81d8e008e6.jpg","g":"绿植"},{"n":"映月","i":"img/f7396d36110b2fe4.jpg","g":"绿植"},{"n":"槲寄生掌 倾泻的瀑布开花丝","i":"img/f68f81efa3c7d5ea.jpg","g":"绿植"},{"n":"步行者虎尾兰","i":"img/7ceac5a3a861e677.png","g":"绿植"},{"n":"熊童子锦多肉 小熊握握手","i":"img/261a8347e2350da0.jpg","g":"绿植"},{"n":"狐尾虎皮兰 千岁兰 耐干易","i":"img/9009748fd1a4af08.jpg","g":"绿植"},{"n":"狼尾蕨","i":"img/88bc18c6581fad90.jpg","g":"绿植"},{"n":"猴尾柱 九尾狐 多肉","i":"img/c56284dd3dbc87f3.jpg","g":"绿植"},{"n":"玫瑰武士 多肉","i":"img/24bbcc2aa4b721df.jpg","g":"绿植","care":"养护 0‒2°C","cq":"玫瑰"},{"n":"瓜皮佛手虎尾兰","i":"img/9c48173199a3c7b2.png","g":"绿植"},{"n":"白掌 一帆风顺吉祥花 绿植","i":"img/efb75a45c9e59ab0.jpg","g":"绿植"},{"n":"白鬼大戟","i":"img/054c4b77685f125e.jpg","g":"绿植"},{"n":"福禄桐小","i":"img/feda898154bba210.jpg","g":"绿植"},{"n":"紫玉露 冰玉露 多肉","i":"img/817546664c9a6fce.jpg","g":"绿植"},{"n":"绿巨人","i":"img/4a351c49be482f31.jpg","g":"绿植"},{"n":"绿帝王 蔓绿绒盆栽100","i":"img/96d1000f982bb69d.jpg","g":"绿植"},{"n":"罗汉松咖啡盆","i":"img/795503d310a037d7.jpg","g":"绿植"},{"n":"花叶球兰小","i":"img/b71355ebc23a42bb.jpg","g":"绿植"},{"n":"袖珍椰子 居家办公遇见雨林","i":"img/a01b755112d797db.jpg","g":"绿植"},{"n":"见晴","i":"img/5bf9e0f7a8f9892b.jpg","g":"绿植"},{"n":"豆瓣碧玉 签名树 防辐射吸","i":"img/5ed304b3074b3ad8.jpg","g":"绿植"},{"n":"酒瓶兰 小","i":"img/19d8bbec5ff4af88.jpg","g":"绿植"},{"n":"金刺乳突球属迷你仙人球","i":"img/46f14e3a9a58988b.png","g":"绿植"},{"n":"银手指 耐干开花的多肉","i":"img/4e75867655eee76e.jpg","g":"绿植"},{"n":"锯齿昙花 鱼骨令箭","i":"img/3e675fa95237351d.jpg","g":"绿植"},{"n":"随机多肉组合小盆栽 居家办","i":"img/51f4a54fb5aa72c9.jpg","g":"绿植"},{"n":"雀斑小姐橡皮树","i":"img/361f696f79a04086.jpg","g":"绿植"},{"n":"鸭掌木 净化空气的绿植","i":"img/4c986d26854499bd.jpg","g":"绿植"},{"n":"鸭掌木 绿植","i":"img/c257aad2786ba5c1.jpg","g":"绿植"},{"n":"Anemone 银莲花 秋","i":"img/b6f01a90cc0f9111.jpg","g":"芍药","care":"养护 0‒5°C*","cq":"银莲花"},{"n":"ButterCup 洋牡丹","i":"img/2ac09651b46ae3af.jpg","g":"芍药","care":"养护 0‒5°C","cq":"洋牡丹"},{"n":"Peony Box 芍药只","i":"img/d4e6e69d575d0819.jpg","g":"芍药","care":"养护 0‒2°C","cq":"芍药"},{"n":"Peony Mum 牡丹菊","i":"img/c17c04f5e21e731c.jpg","g":"芍药"},{"n":"Peony 进口品种芍药 ","i":"img/25898c287964e181.jpg","g":"芍药","care":"养护 0‒2°C","cq":"芍药"},{"n":"Salmon 进口芍药三文","i":"img/76a92c4168eafc52.jpg","g":"芍药","care":"养护 0‒2°C","cq":"芍药"},{"n":"大头洋牡丹 樱花粉","i":"img/7bb348af4befa9cd.jpg","g":"芍药","care":"养护 0‒5°C","cq":"洋牡丹"},{"n":"大头洋牡丹 河内粉","i":"img/68d2193ac5bdae5b.jpg","g":"芍药","care":"养护 0‒5°C","cq":"洋牡丹"},{"n":"Airy 洋甘菊伴手礼 梵","i":"img/d5b4781f03905787.jpg","g":"菊花"},{"n":"Daisy 雏菊 小菊","i":"img/48f50654543d6fe2.jpg","g":"菊花"},{"n":"Mums 烟花菊 单头菊花","i":"img/5ea075e4e3f2c51a.jpg","g":"菊花","care":"养护 0‒2°C","cq":"菊花"},{"n":"Pompon 乒乓球菊 多","i":"img/3d66520df1340736.jpg","g":"菊花"},{"n":"Tanacetum 洋甘菊","i":"img/16cf7ccca14d0e5e.jpg","g":"菊花"},{"n":"Amaryllis 进口种","i":"img/f01dd64b250a3443.jpg","g":"进口玫瑰"},{"n":"Calla Lily 进口","i":"img/119936702bac8d0f.jpg","g":"进口玫瑰"},{"n":"进口玫瑰 蓝薰衣草","i":"img/b5e4cd5a11b3a8c9.jpg","g":"进口玫瑰","care":"养护 0‒2°C","cq":"玫瑰"},{"n":"Tulip 郁金香 单枝家","i":"img/b26cca4820112856.jpg","g":"郁金香","care":"养护 1‒2°C","cq":"郁金香"},{"n":"Gerbera 卷边非洲菊","i":"img/c01ad5d4b29f60e1.jpg","g":"非洲菊","care":"养护 4‒6°C","cq":"非洲菊"},{"n":"Gerbera 绒球非洲菊","i":"img/b4e6dbdcdb1ef527.jpg","g":"非洲菊","care":"养护 4‒6°C","cq":"非洲菊"},{"n":"Gerbera 蜘蛛太阳花","i":"img/a746ec56a4ac5da3.jpg","g":"非洲菊"},{"n":"Gerbera 非洲菊 弗","i":"img/b19c5918a71b3bfe.jpg","g":"非洲菊","care":"养护 4‒6°C","cq":"非洲菊"}];
+const HOTW = {"玫瑰":585,"洋桔梗":474,"康乃馨":412,"桔叶":267,"绣球":256,"紫罗兰":214,"向日葵":198,"马蹄莲":100,"郁金香":99,"洋牡丹":93};   /* 本周高频组：组名 → 单数（orders-snap 注入） */
+const KEY = 'onlyflowers.hua.v1';
+
+const el = id => document.getElementById(id);
+const esc = s => String(s == null ? '' : s);
+let state = load();
+let view = 'recall';          /* recall | all */
+let cur = null;               /* 当前点名的 {n,i,dir} */
+let revealed = false;
+let grp = state.__grp || '全部';   /* 分组点名：'全部' 或某个组名（存下来，"这周主攻"重开还在） */
+/* ⭐ ?g=组名 深链：今日一花/其他入口把人带到"这一组"的点名里。
+   组名必须在 HUA 里真实存在，不存在就回退"全部"（别让人落进空分组） */
+try{
+  var _g0 = new URLSearchParams(location.search).get('g');
+  if(_g0 && HUA.some(function(x){ return x.g === _g0; })) grp = _g0;
+}catch(e){}
+
+function load(){ try{ return JSON.parse(localStorage.getItem(KEY) || '{}') || {}; }catch(e){ return {}; } }
+function save(){ try{
+  state.__total = HUA.length;   /* 总数一起存，档案页就不用写死 333 */
+  /* ⭐ 活动日：今天点过名就记一天 —— 档案的「这周练了 X 天」把它算进去 */
+  const d = new Date();
+  const k = d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2);
+  if(!Array.isArray(state.__days)) state.__days = [];
+  if(state.__days.indexOf(k) < 0) state.__days.push(k);
+  localStorage.setItem(KEY, JSON.stringify(state));
+}catch(e){} }
+const okCount = () => HUA.filter(x => state[x.n]).length;
+
+function paintProgress(){
+  const n = okCount();
+  el('pbar').style.width = (n / HUA.length * 100).toFixed(1) + '%';
+  let txt = '记住 ' + n + ' / ' + HUA.length + ' 种' + (n === HUA.length ? '　·　全部记住了 ✓' : '');
+  /* 组模式下把该组的账单独算给人看（总数还在进度条里，别丢全局视角） */
+  if(grp !== '全部'){
+    const g = HUA.filter(inGrp);
+    const gok = g.filter(x => state[x.n]).length;
+    txt = '【' + grp + '】记住 ' + gok + ' / ' + g.length + ' 种　·　全部 ' + n + '/' + HUA.length;
+  }
+  el('ptxt').textContent = txt;
+}
+
+/* ── 组 chips（横滑）── */
+function paintChips(){
+  const m = new Map();
+  HUA.forEach(x => m.set(x.g, (m.get(x.g) || 0) + 1));
+  const arr = [['全部', HUA.length], ...[...m.entries()].sort((a, b) => b[1] - a[1])];
+  return '<div class="chips" id="chips">' + arr.map(([g, n]) =>
+    '<button data-g="' + esc(g) + '" class="' + (grp === g ? 'on' : '') + '">'
+    + esc(g) + (HOTW[g] ? ' <u class="hotg" title="本周上桌 ' + HOTW[g] + ' 单">🔥' + HOTW[g] + '</u>' : '')
+    + ' <i>' + n + '</i></button>').join('') + '</div>';
+}
+function bindChips(){
+  [...document.querySelectorAll('#chips button')].forEach(btn => {
+    btn.onclick = () => {
+      grp = btn.dataset.g;
+      state.__grp = grp; save();
+      cur = null; revealed = false;
+      paintRecall(); paintProgress();
+    };
+  });
+}
+
+/* ── 点名：挑一个还没记住的；都记住了就从"记住了"里随机抽来巩固 ──
+   ⚠️ 选了组就只在组里抽（grp !== '全部'）—— 别在"主攻玫瑰"时冒出绿植 */
+function inGrp(x){ return grp === '全部' || x.g === grp; }
+function pick(){
+  const scoped = HUA.filter(inGrp);
+  const left = scoped.filter(x => !state[x.n]);
+  const pool = left.length ? left : scoped;
+  const x = pool[(Math.random() * pool.length) | 0];
+  /* 方向随机：一半"给名字想图"，一半"给图想名" */
+  const dir = Math.random() < .5 ? 'n2i' : 'i2n';
+  return { n: x.n, i: x.i, g: x.g, dir };
+}
+
+function paintRecall(){
+  const st = el('stage');
+  if(!cur){ cur = pick(); revealed = false; }
+  const scoped = HUA.filter(inGrp);
+  if(scoped.length && scoped.every(x => state[x.n])){
+    /* 该组全记住（全局不一定）：给组庆祝，别等 333 全记住 */
+    st.innerHTML = paintChips()
+      + '<div class="card done-card"><div class="big2">🎉</div>'
+      + '<div class="big" style="padding:6px">「' + esc(grp) + '」' + scoped.length + ' 种全记住了</div>'
+      + '<p>换一组继续，或者切回"全部"巩固。</p></div>';
+    bindChips();
+    return;
+  }
+  if(okCount() === HUA.length && !leftAny()){
+    st.innerHTML = paintChips() + '<div class="card done-card"><div class="big2">🎉</div>'
+      + '<div class="big" style="padding:6px">' + HUA.length + ' 种全记住了</div>'
+      + '<p>隔几天再回来点一遍名 —— 记忆要靠重复才能留下。</p>'
+      + '<button class="reset" id="relearn">重新开始点名</button></div>';
+    bindChips();
+    el('relearn').onclick = () => { state = {}; save(); cur = null; paintRecall(); paintProgress(); };
+    return;
+  }
+  const front = cur.dir === 'n2i'
+    ? '<div class="wtag">这一种叫什么？（' + esc(cur.g) + '）</div>'
+      + '<div class="big">' + esc(cur.n) + '</div>'
+      + '<div class="hint"><i>↻</i> 心里想它的样子，点卡片翻面</div>'
+    : '<div class="wtag">看图，它叫什么名字？（' + esc(cur.g) + '）</div>'
+      + '<img class="img" src="' + esc(cur.i) + '" alt="" referrerpolicy="no-referrer">'
+      + '<div class="hint"><i>↻</i> 心里念出名字，点卡片翻面</div>';
+  /* 养护行是**链接**：点开直接落到养护速查里这种花材的搜索结果 */
+  const care = cur.care
+    ? '<a class="care" href="养护速查.html?q=' + encodeURIComponent(cur.cq || '') + '">'
+      + esc(cur.care) + ' ›</a>'
+    : '';
+  const back = cur.dir === 'n2i'
+    ? '<img class="img" src="' + esc(cur.i) + '" alt="" referrerpolicy="no-referrer">'
+      + '<div class="res"><b>' + esc(cur.n) + '</b></div>' + care
+    : '<div class="wtag" style="margin-top:14px">' + esc(cur.g) + '</div>'
+      + '<div class="big" style="padding:14px 6px">' + esc(cur.n) + '</div>'
+      + '<img class="img" src="' + esc(cur.i) + '" alt="" referrerpolicy="no-referrer">' + care;
+  st.innerHTML = paintChips() + '<div class="card" id="fcard">'
+    + (revealed ? back : front)
+    + '</div>'
+    + (revealed
+      ? '<div class="acts"><button id="no">没记住</button><button id="yes" class="ok">记住了</button></div>'
+      : '');
+  if(revealed){
+    el('yes').onclick = () => { state[cur.n] = 1; save(); cur = null; paintRecall(); paintProgress(); };
+    el('no').onclick  = () => { delete state[cur.n]; save(); cur = null; paintRecall(); paintProgress(); };
+  } else {
+    el('fcard').onclick = () => { revealed = true; paintRecall(); };
+  }
+  bindChips();
+}
+const leftAny = () => HUA.some(x => !state[x.n]);
+
+/* ── 全录：按组列全 ── */
+function paintAll(){
+  const kw = (el('q').value || '').trim().toLowerCase();
+  const groups = [];
+  HUA.filter(x => !kw || x.n.toLowerCase().indexOf(kw) >= 0).forEach(x => {
+    let g = groups.find(v => v.g === x.g);
+    if(!g){ g = { g: x.g, list: [] }; groups.push(g); }
+    g.list.push(x);
+  });
+  el('stage').innerHTML = groups.map(g =>
+    '<div class="grp"><h3>' + esc(g.g) + ' · ' + g.list.length
+    + (HOTW[g.g] ? ' <u class="hotg">本周常用 🔥 ' + HOTW[g.g] + ' 单</u>' : '') + '</h3><div class="glist">'
+    + g.list.map(x =>
+      '<div class="gitem">'
+      + '<img src="' + esc(x.i) + '" alt="" referrerpolicy="no-referrer" loading="lazy">'
+      + (state[x.n]
+        ? '<button class="tick" data-n="' + esc(x.n) + '" title="取消记住">✓</button>'
+        : '')
+      + '<b>' + esc(x.n) + '</b></div>').join('')
+    + '</div></div>').join('')
+    + '<button class="reset" id="resetAll">清空"记住了"记录，重新点名</button>';
+  el('resetAll').onclick = () => {
+    if(!confirm('把 ' + okCount() + ' 条"记住了"清掉，重新开始点名？')) return;
+    state = {}; save(); cur = null; paintAll(); paintProgress();
+  };
+  /* ⭐ 点 ✓ = 撤销单条（误点"记住了"不用全部清空重记）
+     撤销的成本极低（那条回到未学，点名里会再出现），所以不需要确认弹窗 */
+  [...document.querySelectorAll('.gitem .tick')].forEach(tk => {
+    tk.onclick = e => {
+      e.stopPropagation();
+      delete state[tk.dataset.n]; save();
+      paintAll(); paintProgress();
+    };
+  });
+}
+
+function switchView(v){
+  view = v; cur = null; revealed = false;
+  el('tRecall').className = v === 'recall' ? 'on' : '';
+  el('tAll').className = v === 'all' ? 'on' : '';
+  el('q').style.display = v === 'all' ? 'block' : 'none';
+  if(v === 'all'){ el('q').value = ''; paintAll(); } else paintRecall();
+}
+/* ⚠️ 搜索只是"全录里找"，不参与点名进度 */
+el('q').addEventListener('input', () => { if(view === 'all') paintAll(); });
+el('tRecall').onclick = () => switchView('recall');
+el('tAll').onclick = () => switchView('all');
+
+paintProgress();
+paintRecall();
+</script>
+
+<style>
+/* ⭐ 统一底部导航（_nav-build.py 注入） */
+.bnav{position:fixed; left:0; right:0; bottom:0; z-index:70; display:flex;
+  max-width:720px; margin:0 auto;
+  background:rgba(255,255,255,.96); backdrop-filter:blur(6px);
+  border-top:1px solid var(--line,#eee); padding-bottom:env(safe-area-inset-bottom)}
+.bnav a{flex:1; display:flex; flex-direction:column; align-items:center; gap:1px;
+  padding:7px 0 5px; text-decoration:none; color:var(--ink3,#999); font-size:10.5px; min-height:44px}
+.bnav a .bi{font-size:17px; line-height:1}
+.bnav a.on{color:var(--rose,#d66073); font-weight:600}
+body.hasbnav{padding-bottom:calc(62px + env(safe-area-inset-bottom))}
+</style><nav class="bnav"><a class="bn" href="index.html"><span class="bi">🏠</span>首页</a><a class="bn" href="识花训练.html"><span class="bi">🌷</span>认花</a><a class="bn" href="index.html#qk"><span class="bi">🔎</span>查价</a><a class="bn" href="在售图鉴.html"><span class="bi">🛒</span>图鉴</a><a class="bn" href="小游戏.html"><span class="bi">🎮</span>游戏</a></nav>
+<script>(function(){document.body.classList.add("hasbnav");var gh=document.getElementById("goHome");if(gh)gh.remove();var b=document.querySelector(".bnav a[href='花材点名.html']");if(b)b.classList.add("on");})();</script></body>
+</html>

@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#fff8fb">
+<title>新人指南 · 只和花</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ctext y='26' font-size='26'%3E%F0%9F%8C%B1%3C/text%3E%3C/svg%3E">
+<style>
+:root{
+  --bg:#fff8fb; --card:#fff; --ink:#43343f; --ink2:#7a6874; --ink3:#8f7986;
+  --line:#ffe3ef; --rose:#d93f7c; --leaf:#2f8f72; --gold:#b8791b;
+  --grad:linear-gradient(135deg,#f04e85 0%,#d93f7c 100%);
+}
+*{box-sizing:border-box; -webkit-tap-highlight-color:transparent}
+body{margin:0; background:var(--bg); color:var(--ink);
+  font:400 14px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+  -webkit-font-smoothing:antialiased; padding:0 0 calc(30px + env(safe-area-inset-bottom))}
+header{padding:calc(12px + env(safe-area-inset-top)) 16px 0; display:flex; align-items:baseline; gap:10px}
+header h1{margin:0; font-size:20px; font-weight:600}
+header h1 em{font-style:normal; color:var(--rose)}
+header a{margin-left:auto; font-size:12.5px; color:var(--ink3); text-decoration:none;
+  padding:11px; margin-right:-11px}
+main{padding:8px 16px 0; max-width:660px; margin:0 auto}
+
+.lead{background:linear-gradient(135deg,#fff6ef,#ffece2); border:1px solid #f6ddc9; border-radius:18px;
+  padding:16px; margin-top:12px}
+.lead b{font-size:15px}
+.lead p{margin:6px 0 0; font-size:12.5px; color:#8a6a4a; line-height:1.75}
+
+.step{background:var(--card); border:1px solid var(--line); border-radius:16px; padding:14px 15px;
+  margin-top:11px; box-shadow:0 2px 10px rgba(60,50,40,.05)}
+.step .hd{display:flex; align-items:center; gap:9px}
+.step .no{flex:none; width:24px; height:24px; border-radius:50%; background:var(--grad); color:#fff;
+  font-size:12px; font-weight:700; display:grid; place-items:center}
+.step h2{margin:0; font-size:14.5px; font-weight:600}
+.step .tag{margin-left:auto; font-size:11px; color:var(--ink3); flex:none}
+/* 勾选：44px 触控区，视觉上是个小圈 */
+.step .ck{flex:none; width:44px; height:44px; margin:-10px -10px -10px 0; padding:0; border:0;
+  background:none; cursor:pointer; position:relative}
+.step .ck::after{content:''; position:absolute; left:10px; top:10px; width:22px; height:22px;
+  border-radius:50%; border:1.5px solid #d8ccbb; background:#fff; box-sizing:border-box}
+.step.done .ck::after{border-color:var(--leaf); background:var(--leaf)}
+.step.done .ck::before{content:''; position:absolute; left:16px; top:18px; width:6px; height:11px;
+  border-right:2.2px solid #fff; border-bottom:2.2px solid #fff; transform:rotate(42deg); z-index:1}
+.step.done{border-color:rgba(47,107,79,.28); background:#fcfdfb}
+.step.done h2{color:var(--ink3)}
+.step.done .why{opacity:.6}
+.cnt{margin-top:9px; font-size:12px; color:#8a6a4a}
+.cnt.ok{color:var(--leaf); font-weight:600}
+.step p{margin:8px 0 0; font-size:12.5px; color:var(--ink2); line-height:1.75}
+.step .why{color:var(--ink3); font-size:11.5px; margin-top:5px}
+/* ⚠️ 手机上 <42px 的按钮 = "点三次中一次" —— 主操作一律 ≥42 */
+.step a.go{display:inline-block; margin-top:10px; padding:13px 16px; border-radius:11px;
+  background:var(--grad); color:#fff; font-size:12.5px; font-weight:600; text-decoration:none}
+.step a.alt{background:#f7f2ea; color:var(--ink2); margin-left:7px}
+
+h2.sec{font-size:12.5px; color:var(--ink3); font-weight:400; margin:22px 2px 2px; letter-spacing:.4px}
+
+.qa{background:var(--card); border:1px solid var(--line); border-radius:14px; padding:4px 14px; margin-top:10px}
+.qa details{border-top:1px solid #f4ece1; padding:10px 0}
+.qa details:first-child{border-top:0}
+.qa summary{font-size:13px; font-weight:500; cursor:pointer; list-style:none; padding:11px 0}
+.qa summary::-webkit-details-marker{display:none}
+.qa summary::after{content:'＋'; float:right; color:var(--ink3); font-weight:400}
+.qa details[open] summary::after{content:'－'}
+.qa p{margin:8px 0 2px; font-size:12.5px; color:var(--ink2); line-height:1.75}
+.qa a{color:var(--rose); text-decoration:none}
+
+.foot{margin-top:18px; font-size:11.5px; color:var(--ink3); line-height:1.8; padding:0 2px}
+/*__iostap__*/
+/* iOS 手感：点按不闪灰块；按钮上的连点不触发双击缩放（双指缩放仍然可用） */
+*{-webkit-tap-highlight-color:transparent}
+button,a,input,select,textarea,label,[role="button"]{touch-action:manipulation}
+</style>
+</head>
+<body>
+<header>
+  <h1>新人<em>指南</em></h1>
+  <a href="index.html">首页</a>
+</header>
+<main>
+  <div class="lead">
+    <b>第一天不用全会，按顺序做三步就够。</b>
+    <p>这个工具里东西不少（认花、养护、打包、查价、配花、小游戏），但<b>先做这三件</b>，剩下的遇到再学。
+      每一步都标了“为什么值得先做”。</p>
+    <div class="cnt" id="cnt">第一天 0 / 3 做完</div>
+  </div>
+
+  <div class="step">
+    <div class="hd"><span class="no">1</span><h2>认 10 种店里最常卖的花</h2><span class="tag">约 10 分钟</span><button class="ck" data-k="s1" aria-label="标记完成"></button></div>
+    <p>用「识花训练」：看图 → 记住 → 考你。认对一次就会记下来，过几天它自己会回来考你。</p>
+    <p class="why">为什么先做：客人举着花问“这是什么”，认不出来后面就全断了；报错价更麻烦。</p>
+    <a class="go" href="识花训练.html">去认花</a>
+    <a class="go alt" href="小游戏.html">换游戏方式</a>
+    <a class="go alt" href="花材点名.html">把所有花材记全（点名）</a>
+  </div>
+
+  <div class="step">
+    <div class="hd"><span class="no">2</span><h2>记住 3 条不能错的规矩</h2><span class="tag">约 10 分钟</span><button class="ck" data-k="s2" aria-label="标记完成"></button></div>
+    <p>
+      ① <b>热带花不能进 0–2℃</b>（红掌、蝴蝶兰、鹤望兰）；<br>
+      ② <b>怕乙烯的要单独放</b>（康乃馨、蝴蝶兰，别和水果挤一起）；<br>
+      ③ <b>软茎宜浅水</b>（非洲菊、马蹄莲、洋牡丹），别一律深水。
+    </p>
+    <p class="why">为什么先做：这三条是“会坏花”的错，不是“不好看”的错，代价最直接。</p>
+    <a class="go" href="养护速查.html">看养护速查</a>
+  </div>
+
+  <div class="step">
+    <div class="hd"><span class="no">3</span><h2>看一遍 8 个打包场景</h2><span class="tag">约 15 分钟</span><button class="ck" data-k="s3" aria-label="标记完成"></button></div>
+    <p>花束、花盒、瓶插、手提袋……每种场景的先后顺序不一样，先看一遍心里有数。</p>
+    <p class="why">为什么先做：包花是每天都要做的动作，先有整体印象，上手时少拆两次。</p>
+    <a class="go" href="打包方法.html">看打包方法</a>
+  </div>
+
+  <h2 class="sec">第一周 · 边干边学</h2>
+
+  <div class="step">
+    <div class="hd"><span class="no">4</span><h2>客人问价：首页直接查</h2><span class="tag">每天</span><button class="ck" data-k="s4" aria-label="标记完成"></button></div>
+    <p>首页有个查价框，输<b>花名、款号或系列</b>就出价；最近查过的会留在下面，点一下就能重查。</p>
+    <p class="why">为什么：站在客人旁边翻图鉴太慢，报错价最尴尬。</p>
+    <a class="go" href="index.html">回首页查价</a>
+    <a class="go alt" href="在售图鉴.html">按预算挑</a>
+  </div>
+
+  <div class="step">
+    <div class="hd"><span class="no">5</span><h2>套餐要配哪几枝</h2><span class="tag">接单时</span><button class="ck" data-k="s5" aria-label="标记完成"></button></div>
+    <p>「套餐配花」里每款的成分都能查，做之前先看一眼，别凭印象抓。</p>
+    <a class="go" href="套餐配花.html">查套餐配方</a>
+  </div>
+
+  <div class="step">
+    <div class="hd"><span class="no">6</span><h2>每天 3 分钟</h2><span class="tag">顺手</span><button class="ck" data-k="s6" aria-label="标记完成"></button></div>
+    <p>首页「今日一题」+ 小游戏页的「今日挑战」，一天一两道，比一次背一堆管用。</p>
+    <a class="go" href="index.html">今日一题</a>
+    <a class="go alt" href="小游戏.html">今日挑战</a>
+  </div>
+
+  <h2 class="sec">做错了怎么办</h2>
+  <div class="qa">
+    <details>
+      <summary>花蔫了、弯头了，先做什么？</summary>
+      <p>先分症状：绣球是<b>深水重剪 + 湿纸巾包花头</b>；非洲菊弯头是<b>剪掉软段、浅水、窄口瓶支撑</b>；
+        荷花是<b>茎内注水 + 高身瓶</b>。别一律“深水泡着”。<a href="养护速查.html">养护速查 →</a></p>
+    </details>
+    <details>
+      <summary>客人说“能放几天”？</summary>
+      <p>别报天数为准，给他「打包方法」页里的顾客养护卡：<b>剪一刀、换水、避开风口和水果</b>，比承诺天数靠谱。</p>
+    </details>
+    <details>
+      <summary>“人家都说砸茎更吸水”“放个铜钱能杀菌”</summary>
+      <p>这两条都是误区：砸茎会压碎导管；现代硬币释放不出有效铜离子。
+        14 条常见误区都在<a href="养护速查.html">养护速查</a>里。</p>
+    </details>
+    <details>
+      <summary>学的东西记不住</summary>
+      <p>去「小游戏 → 急救判断」：答错会自动进错题本，按错的次数排序；
+        本子里能直接<b>重练</b>，答对就移出。<a href="小游戏.html">去急救判断 →</a></p>
+    </details>
+    <details>
+      <summary>不知道自己练到哪了</summary>
+      <p><a href="学习档案.html">学习档案</a>里一屏看完：认了多少花、玩过几款、错在哪、这周练了几天，
+        还会给一条“下一步”。</p>
+    </details>
+  </div>
+
+  <div class="foot">
+    · 所有进度都存在<b>这台设备</b>上（换个手机就看不到），所以别用别人的手机练。<br>
+    · 上面的勾是<b>你自己勾的</b>：学习档案里会显示，发给店长也能看到（标了“自己勾”），<b>不作为考核</b>。<br>
+    · 想让店长看你练得怎样：学习档案 →「发给店长」→ 生成进度码或分享图。
+  </div>
+</main>
+
+<script>
+/* ⚠️ 勾选只是**给自己看的上手清单**（存本机），不参与任何统计或校验。 */
+(function(){
+  var K = 'onlyflowers.guide.v1';
+  var st = {};
+  try{ var o = JSON.parse(localStorage.getItem(K) || 'null'); if(o && o.done) st = o.done; }catch(e){}
+  var FIRST = ['s1', 's2', 's3'];
+
+  function save(){ try{ localStorage.setItem(K, JSON.stringify({ v: 1, done: st, at: Date.now() })); }catch(e){} }
+  function paint(){
+    var n = 0;
+    document.querySelectorAll('.step').forEach(function(el){
+      var b = el.querySelector('.ck'); if(!b) return;
+      var k = b.getAttribute('data-k'), on = !!st[k];
+      el.classList.toggle('done', on);
+      if(on) n++;
+    });
+    var doneFirst = FIRST.filter(function(k){ return st[k]; }).length;
+    var c = document.getElementById('cnt');
+    if(doneFirst >= 3){
+      c.textContent = '✓ 第一天三步做完了 —— 可以上手干活，剩下的遇到再学';
+      c.classList.add('ok');
+    } else {
+      c.textContent = '第一天 ' + doneFirst + ' / 3 做完';
+      c.classList.remove('ok');
+    }
+  }
+  document.querySelectorAll('.ck').forEach(function(b){
+    b.addEventListener('click', function(e){
+      e.preventDefault(); e.stopPropagation();
+      var k = b.getAttribute('data-k');
+      if(st[k]) delete st[k]; else st[k] = 1;
+      save(); paint();
+    });
+  });
+  paint();
+})();
+</script>
+<style>
+/* ⭐ 统一底部导航（_nav-build.py 注入） */
+.bnav{position:fixed; left:0; right:0; bottom:0; z-index:70; display:flex;
+  background:rgba(255,255,255,.96); backdrop-filter:blur(6px);
+  border-top:1px solid var(--line,#eee); padding-bottom:env(safe-area-inset-bottom)}
+.bnav a{flex:1; display:flex; flex-direction:column; align-items:center; gap:1px;
+  padding:7px 0 5px; text-decoration:none; color:var(--ink3,#999); font-size:10.5px; min-height:44px}
+.bnav a .bi{font-size:17px; line-height:1}
+.bnav a.on{color:var(--rose,#d66073); font-weight:600}
+body.hasbnav{padding-bottom:calc(62px + env(safe-area-inset-bottom))}
+</style><nav class="bnav"><a class="bn" href="index.html"><span class="bi">🏠</span>首页</a><a class="bn" href="识花训练.html"><span class="bi">🌷</span>认花</a><a class="bn" href="index.html#qk"><span class="bi">🔎</span>查价</a><a class="bn" href="在售图鉴.html"><span class="bi">🛒</span>图鉴</a><a class="bn" href="小游戏.html"><span class="bi">🎮</span>游戏</a></nav>
+<script>(function(){document.body.classList.add("hasbnav");var gh=document.getElementById("goHome");if(gh)gh.remove();var b=document.querySelector(".bnav a[href='新人指南.html']");if(b)b.classList.add("on");})();</script></body>
+</html>

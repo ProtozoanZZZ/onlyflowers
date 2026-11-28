@@ -1,0 +1,475 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#fff8fb">
+<title>柜台问答 · 只和花</title>
+<style>
+:root{
+  --bg:#fff8fb; --card:#fff; --ink:#43343f; --ink2:#7a6874; --ink3:#8f7986;
+  --line:#ffe3ef; --rose:#d93f7c; --rose-l:#f04e85; --leaf:#2f8f72;
+  --gold:#b8791b; --purple:#8a6bd0; --r:22px;
+  --grad:linear-gradient(135deg,#f04e85 0%,#d93f7c 100%);
+  --sh:0 2px 10px rgba(199,120,160,.08), 0 12px 28px rgba(199,120,160,.10);
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{
+  background:
+    radial-gradient(900px 420px at 18% -120px, #ffe3ef 0%, rgba(255,227,239,0) 60%),
+    radial-gradient(760px 380px at 88% -60px, #e6f8f0 0%, rgba(230,248,240,0) 62%),
+    linear-gradient(180deg,#fff8fb 0%,#fdf3f8 55%,#f7f1fb 100%);
+  background-attachment:fixed; color:var(--ink); min-height:100vh;
+  font:15px/1.6 -apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+  -webkit-tap-highlight-color:transparent;
+}
+.wrap{max-width:520px; margin:0 auto; padding:14px 14px calc(28px + env(safe-area-inset-bottom))}
+h1{margin:2px 0 3px; font-size:20px; letter-spacing:.5px}
+h1 em{font-style:normal; color:var(--rose)}
+.sub{margin:0 0 12px; font-size:12.5px; color:var(--ink3)}
+
+.tabs{display:flex; gap:7px; overflow-x:auto; padding-bottom:8px; margin-bottom:2px}
+.tabs button{flex:none; border:1px solid var(--line); background:#fff; color:var(--ink2);
+  border-radius:99px; padding:8px 14px; font-size:13px; min-height:42px}
+.tabs button.on{background:var(--grad); border-color:transparent; color:#fff; font-weight:600}
+
+/* 卡：点一下翻面 */
+.stage{perspective:1200px; margin-top:8px}
+.card{position:relative; width:100%; min-height:292px; transform-style:preserve-3d;
+  transition:transform .5s cubic-bezier(.2,.8,.3,1); cursor:pointer}
+.card.flip{transform:rotateY(180deg)}
+.face{position:absolute; inset:0; backface-visibility:hidden; -webkit-backface-visibility:hidden;
+  background:#fff; border-radius:24px; box-shadow:var(--sh); padding:20px 18px; display:flex; flex-direction:column}
+.face.back{transform:rotateY(180deg); background:linear-gradient(160deg,#fff 0%,#fff6fa 100%)}
+/* 正面右下角的大水印：空着太像没做完 */
+.qdeco{position:absolute; right:14px; bottom:44px; font-size:74px; line-height:1; opacity:.14;
+  filter:saturate(.9); pointer-events:none}
+.qtag{font-size:11.5px; color:var(--rose); background:#fff4f9; border:1px solid var(--line);
+  border-radius:99px; padding:3px 10px; align-self:flex-start; margin-bottom:12px}
+.qt{font-size:21px; font-weight:600; line-height:1.45; letter-spacing:.3px}
+.qhint{margin-top:auto; font-size:12px; color:var(--ink3); display:flex; align-items:center; gap:6px}
+.qhint i{font-style:normal; width:18px; height:18px; border:1px solid var(--line); border-radius:50%;
+  display:grid; place-items:center; font-size:10px; color:var(--ink3)}
+.at{font-size:15px; line-height:1.75}
+.at b{color:var(--rose)}
+.why{margin-top:10px; font-size:12.5px; color:var(--ink2); background:#fffaf2; border:1px solid #ffe8c9;
+  border-radius:12px; padding:9px 12px; line-height:1.65}
+.links{margin-top:auto; display:flex; flex-wrap:wrap; gap:8px}
+.links a{font-size:12px; color:var(--leaf); text-decoration:none; min-height:40px;
+  display:inline-flex; align-items:center; padding:0 12px; border:1px solid #cdeee1; border-radius:99px; background:#f4fbf8}
+
+.nav{display:flex; align-items:center; gap:10px; margin-top:14px}
+.nav button{flex:1; min-height:46px; border-radius:14px; border:1px solid var(--line); background:#fff;
+  color:var(--ink2); font-size:14.5px}
+.nav button.pri{background:var(--grad); border:0; color:#fff; font-weight:600}
+.nav .cnt{flex:none; font-size:12.5px; color:var(--ink3); min-width:52px; text-align:center}
+.tip{margin-top:12px; font-size:12px; color:var(--ink3); text-align:center}
+
+/* ⭐ 实战练习（11-22）：回忆式自评，不做四选一（用户明令"不要先看后选"） */
+.modes{display:flex;gap:8px;margin:0 0 10px}
+.modes button{flex:1;min-height:44px;border-radius:13px;border:1px solid var(--line);background:#fff;
+  color:var(--ink2);font:inherit;font-size:13.5px;font-weight:600;cursor:pointer}
+.modes button.on{background:var(--grad);border-color:transparent;color:#fff;box-shadow:var(--sh)}
+.hud{display:none;align-items:center;justify-content:space-between;gap:8px;margin:2px 0 8px;
+  background:#fff;border:1px solid var(--line);border-radius:13px;padding:9px 13px;font-size:12.5px;color:var(--ink2)}
+.hud b{color:var(--rose);font-size:14px}
+.hud .fire{color:#d97742;font-weight:700}
+.hud .fb{font-weight:700}
+.hud .fb.ok{color:var(--leaf)} .hud .fb.no{color:#c0453e}
+.pnav{display:none;gap:8px;margin-top:14px}
+.pnav button{flex:1;min-height:46px;border-radius:14px;border:1px solid var(--line);background:#fff;
+  color:var(--ink2);font:inherit;font-size:14.5px;font-weight:600;cursor:pointer}
+.pnav button.pri{background:var(--grad);border:0;color:#fff}
+.pnav button.good{background:#eaf7f0;border-color:#bfe5d0;color:var(--leaf)}
+.pnav button.bad{background:#fdeeee;border-color:#f2cccc;color:#a33b34}
+.result{display:none;background:#fff;border-radius:22px;box-shadow:var(--sh);padding:20px 18px;margin-top:12px}
+.result h3{margin:0 0 6px;font-size:18px;color:var(--rose)}
+.result .sc{font-size:13.5px;color:var(--ink2);line-height:1.9}
+.result .sc b{color:var(--ink);font-size:16px}
+.result .wl{margin:12px 0 4px;font-size:12.5px;color:var(--ink2);line-height:1.8}
+.result .wl em{font-style:normal;display:block;background:#fff6f8;border-radius:9px;padding:7px 10px;margin-top:6px}
+.result .btns{display:flex;gap:8px;margin-top:14px}
+.result .btns button{flex:1;min-height:46px;border-radius:13px;border:1px solid var(--line);
+  background:#fff;color:var(--ink2);font:inherit;font-size:13.5px;font-weight:600;cursor:pointer}
+.result .btns button.pri{background:var(--grad);border:0;color:#fff}
+[data-mode="play"] .hud,[data-mode="play"] .pnav{display:flex}
+[data-mode="play"] .nav,[data-mode="play"] .tip{display:none}
+[data-mode="play"] .qhint{color:var(--rose)}
+.card.glowok{box-shadow:0 0 0 3px #bfe5d0,var(--sh)}
+.card.glowno{box-shadow:0 0 0 3px #f2cccc,var(--sh)}
+@keyframes bump{0%{transform:scale(.82)}60%{transform:scale(1.18)}100%{transform:scale(1)}}
+.hud .fire.pop{display:inline-block;animation:bump .28s}
+
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>柜台<em>问答</em></h1>
+  <p class="sub" id="sub">顾客真的会这么问 —— 点卡片翻面，看能怎么答</p>
+
+  <div class="modes" id="modes">
+    <button class="on" data-m="browse">📖 翻卡学习</button>
+    <button data-m="play">🎮 实战练习</button>
+  </div>
+  <div class="hud" id="hud"><span id="hudL">第 1 / 5 题</span><span id="hudR">🔥 连击 0</span></div>
+  <div class="tabs" id="tabs"></div>
+
+  <div class="stage">
+    <div class="card" id="card">
+      <div class="face front">
+        <span class="qtag" id="tag">价格</span>
+        <div class="qt" id="q">—</div>
+        <div class="qdeco" id="deco">🏷️</div>
+        <div class="qhint"><i>↻</i> 点一下翻面</div>
+      </div>
+      <div class="face back">
+        <div class="at" id="a">—</div>
+        <div class="why" id="why"></div>
+        <div class="links" id="links"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="nav">
+    <button id="prev">上一张</button>
+    <span class="cnt" id="cnt">1 / 20</span>
+    <button class="pri" id="next">下一张</button>
+  </div>
+  <p class="tip">答法只是参考 —— 说不准的别硬答，直接去查</p>
+  <div class="pnav" id="pnav"></div>
+  <div class="result" id="result"></div>
+</div>
+
+<script>
+/* ══════════════════════════════════════════════════════════
+   💬 柜台问答
+   ------------------------------------------------------------
+   ⭐ 为什么做它：现有的 23 个页面全是"店员怎么做事"（养护/打包/报价），
+      没有一处教**顾客开口时怎么接**。新人最怕的恰恰是这个。
+   ⚠️ 内容原则：不给**编造的数字**。涉及"能放几天""能不能便宜"这类，
+      答法指向**判断依据 + 店里的做法 + 去哪儿查**，不写死结论。
+   ⚠️ 每条都要挂"去哪查"，因为它只是话术，事实仍以页面/数据为准。
+   ══════════════════════════════════════════════════════════ */
+const CARDS = [
+  /* ── 价格 ── */
+  { g:'价格', q:'“这一束怎么这么贵？”',
+    a:'“这束用的是<b>当天的花</b>，加手工和配材。您说个预算，我按预算给您搭，形状不变、花材换。”',
+    why:'先把"贵在哪"说清楚（新鲜 + 手工 + 当天），再把选择权交回去 —— 顾客要的往往不是便宜，是"值"。',
+    links:[['在售图鉴.html','按价格看款'],['鲜花图鉴.html','看花材']] },
+
+  { g:'价格', q:'“网上才 99，你这 199？”',
+    a:'“网上的 99 通常是花材价，到店还要加配送；我们这 199 是<b>当天现做、送到手</b>的价。您要是自己来取，可以按花材给您算。”',
+    why:'不要争"网上不好"，只讲**包含什么**。价格比不过时，比"包含的东西"。',
+    links:[['在售图鉴.html','对照同款价格']] },
+
+  { g:'价格', q:'“能便宜点吗？”',
+    a:'“可以调配置：<b>换小一号的主花</b>，或者去掉配叶，价格就下来了，整体形状不动。”',
+    why:'直接降价会伤价格体系；**改配置**既让顾客觉得占到便宜，又不亏。',
+    links:[['套餐配花.html','改配花看成本'],['鲜花图鉴.html','看替代花材']] },
+
+  { g:'价格', q:'“加两枝花要加多少钱？”',
+    a:'“我按花材单支价给您加，加完总价重算一遍给您看。”',
+    why:'**先报价再动手**。加花是最容易扯皮的地方，说清单价就没事。',
+    links:[['在售图鉴.html','查单支价']] },
+
+  /* ── 养护 ── */
+  { g:'养护', q:'“这花能放几天？”',
+    a:'“看花材和您家温度：<b>凉一点、别晒</b>能多放几天。回去<b>剪根、换水、别放水果旁边</b>，能明显久一些。”',
+    why:'不要给死数字（室温、花材差别太大）。给**三个能做的动作**，比承诺天数更可信。',
+    links:[['养护速查.html','看这一款的温区/水位'],['打包方法.html','顾客养护卡']] },
+
+  { g:'养护', q:'“为什么两天就蔫了？”',
+    a:'“多半是<b>没剪根</b>或者水没换。您回去斜剪一下根、换干净水，还能救回来 —— 蔫得厉害我教您深水复水。”',
+    why:'先给**可执行的原因**，别急着解释"我们的花没问题"。顾客要的是救回来。',
+    links:[['养护速查.html','脱水急救'],['养护百科.html','查原理']] },
+
+  { g:'养护', q:'“要不要放冰箱？”',
+    a:'“<b>别和水果放一起</b>，水果的乙烯会让花开得快、谢得也快。家里阴凉处就行。”',
+    why:'这是最常被问、也最容易答错的一条。教材里"乙烯"讲得很清楚，照说就对了。',
+    links:[['养护速查.html','看乙烯敏感度']] },
+
+  { g:'养护', q:'“水要放多少？”',
+    a:'“<b>看花材</b>：玫瑰这类可以中深水；非洲菊、马蹄莲这类软茎要<b>浅水</b>，水多了反而烂茎。”',
+    why:'"水越多越好"是常见误区。按花材给水位，显得专业，也是真的对。',
+    links:[['养护速查.html','每种花的水位']] },
+
+  { g:'养护', q:'“叶子要摘掉吗？”',
+    a:'“<b>泡在水里的叶子一定要摘</b>，不然会烂、水会臭。上面的叶子留着好看。”',
+    why:'一句话讲清"为什么"—— 水下叶 = 细菌源。',
+    links:[['养护速查.html','手法一栏']] },
+
+  { g:'养护', q:'“你家这花怎么有点香/没香味？”',
+    a:'“不同品种香味差别大，同一批花开放程度不同味道也不一样。您喜欢香一点的，我给您挑开得正好的。”',
+    why:'不要否认顾客的感受。承认差异，再给**选择**。',
+    links:[['鲜花图鉴.html','看品种']] },
+
+  /* ── 搭配 ── */
+  { g:'搭配', q:'“送女朋友，选哪个好？”',
+    a:'“先问一句 <b>她喜欢什么颜色</b>？喜欢淡的选粉白，喜欢浓的选红橙。不确定就选<b>粉白</b>，最不容易出错。”',
+    why:'别直接推最贵的。**先问一句**，再给一个"不会错"的默认选项。',
+    links:[['在售图鉴.html','按色系挑'],['套餐图鉴.html','看整束效果']] },
+
+  { g:'搭配', q:'“送妈妈/送长辈呢？”',
+    a:'“长辈一般喜欢<b>暖色、开得饱满</b>的，康乃馨、百合都稳妥；太淡的粉白有时会被说\'不够喜气\'。”',
+    why:'这是**场合常识**，说出来显得懂行，也真的少踩雷。',
+    links:[['鲜花图鉴.html','康乃馨/百合'],['套餐图鉴.html','看长辈款']] },
+
+  { g:'搭配', q:'“开业送什么？”',
+    a:'“开业要<b>立得住、显眼</b>的，一般选高一点的落地款或者大花束；颜色选红黄，别选全白。”',
+    why:'颜色禁忌是真实存在的，提醒一句比事后解释强。',
+    links:[['套餐图鉴.html','开业款']] },
+
+  { g:'搭配', q:'“能不能不要这个配叶？”',
+    a:'“可以，去掉之后会<b>素一点</b>，我给您看一下效果再定。”',
+    why:'先讲**去掉会变成什么样**，顾客自己就能判断。',
+    links:[['套餐配花.html','看成分']] },
+
+  { g:'搭配', q:'“这颜色会不会太俗？”',
+    a:'“这个色系饱和度是高一点，显喜庆；想淡一点我有<b>同款浅色</b>的，您对比一下。”',
+    why:'不要辩解"不俗"。给**对照**，让顾客自己选。',
+    links:[['在售图鉴.html','同款不同色']] },
+
+  /* ── 售后 / 其他 ── */
+  { g:'售后', q:'“送到的时候坏了怎么办？”',
+    a:'“您拍张照发我，<b>当天</b>给您处理：能补的补，不能补的退。”',
+    why:'先给**时限和动作**，别先问责任。顾客要的是"有人管"。',
+    links:[['经验.html','看同事怎么处理过']] },
+
+  { g:'售后', q:'“能指定时间送到吗？”',
+    a:'“可以约时间段，<b>节假日前要早订</b>，当天现做的单排得满。”',
+    why:'把"能做"和"什么时候做不了"一起说，避免后面失约。',
+    links:[['打包方法.html','配送前检查']] },
+
+  { g:'售后', q:'“我自己拿回去，怎么带走？”',
+    a:'“我给您<b>套袋 + 加点水</b>，路上别横放；超过一小时我建议用花盒。”',
+    why:'给具体动作，顾客照做就不会回来投诉"路上坏了"。',
+    links:[['打包方法.html','外带/配送']] },
+
+  { g:'其他', q:'“你们家有会员/积分吗？”',
+    a:'“有，学东西、玩游戏都能攒积分，能换东西 —— 我给您看一下。”',
+    why:'把"积分"和"学东西"绑在一起说，比单纯说打折有意思。',
+    links:[['积分商城.html','看能换什么'],['大厅.html','今天做什么']] },
+
+  { g:'其他', q:'“你们这个能不能教我做？”',
+    a:'“可以，我们有<b>包花和养护的教程</b>，还有小游戏练手；想学哪一块我给您指路。”',
+    why:'店里最值钱的不是花，是**会做的人**。把学习入口当服务推出去。',
+    links:[['教学关卡.html','从零开始'],['养护速查.html','养护'],['小游戏.html','练手']] }
+];
+
+const GROUPS = ['全部', '价格', '养护', '搭配', '售后', '其他'];
+let TAB = '全部', i = 0, flips = 0;
+
+const el = id => document.getElementById(id);
+const esc = s => String(s == null ? '' : s);
+/* ⭐ why 字段用的是 markdown **加粗**，直接 innerHTML 会把星号原样显示（11-22 目检抓到） */
+const md = s => String(s == null ? '' : s)
+  .replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')
+  .replace(/\*\*(.+?)\*\*/g, '<b>$1</b>');
+
+function list(){ return TAB === '全部' ? CARDS : CARDS.filter(c => c.g === TAB); }
+
+function paintTabs(){
+  const cnt = {};
+  CARDS.forEach(c => cnt[c.g] = (cnt[c.g] || 0) + 1);
+  el('tabs').innerHTML = GROUPS.map(g => {
+    const n = g === '全部' ? CARDS.length : (cnt[g] || 0);
+    return '<button class="' + (TAB === g ? 'on' : '') + '" data-g="' + g + '">' + g + ' ' + n + '</button>';
+  }).join('');
+}
+function paintCard(){
+  const L = list();
+  if(i >= L.length) i = 0;
+  const c = L[i];
+  const card = el('card');
+  card.classList.remove('flip');
+  const EM = { '价格':'🏷️', '养护':'💧', '搭配':'🎨', '售后':'🛠️', '其他':'💬' };
+  el('tag').textContent = c.g;
+  const deco = el('deco'); if(deco) deco.textContent = EM[c.g] || '💬';
+  el('q').textContent = c.q;
+  el('a').innerHTML = c.a;
+  el('why').innerHTML = '<b>为什么这么说：</b>' + md(c.why);
+  el('links').innerHTML = (c.links || []).map(l =>
+    '<a href="' + l[0] + '">' + l[1] + ' →</a>').join('');
+  el('cnt').textContent = (i + 1) + ' / ' + L.length;
+}
+function go(d){
+  const L = list();
+  i = (i + d + L.length) % L.length;
+  paintCard();
+}
+
+el('tabs').onclick = e => {
+  const b = e.target.closest('button[data-g]');
+  if(!b) return;
+  TAB = b.dataset.g; i = 0;
+  paintTabs(); paintCard();
+};
+el('card').onclick = e => {
+  /* 卡片背面的链接要能正常点 */
+  if(e.target.closest('a')) return;
+  if(MODE === 'play') return;      /* ⭐ 实战由按钮控制，点卡片不误翻 */
+  el('card').classList.toggle('flip');
+  flips++;
+};
+el('prev').onclick = () => go(-1);
+el('next').onclick = () => go(1);
+
+/* 左右滑也能翻 */
+let sx = 0, sy = 0;
+el('card').addEventListener('touchstart', e => { sx = e.touches[0].clientX; sy = e.touches[0].clientY; }, { passive: true });
+el('card').addEventListener('touchend', e => {
+  const dx = e.changedTouches[0].clientX - sx, dy = e.changedTouches[0].clientY - sy;
+  if(Math.abs(dx) > 46 && Math.abs(dx) > Math.abs(dy)) go(dx > 0 ? -1 : 1);
+}, { passive: true });
+
+/* ══════════════════════════════════════════════════════════
+   🎮 实战练习（11-22）：顾客开口 → 自己想怎么答 → 翻面对照 → 自评
+   ⚠️ 硬约束：不做四选一/先看后选（用户 2026-11-04 明令），和花材点名同款回忆式。
+   ⚠️ 题目全部来自上面那份真实 Q/A 卡片，不编一句新话术。
+   ══════════════════════════════════════════════════════════ */
+let MODE = 'browse';
+let P = { deck:[], idx:0, combo:0, best:0, got:0, wrong:[], flipped:false };
+const PKEY = 'onlyflowers.counterplay.v1';
+function pData(){ try{ return JSON.parse(localStorage.getItem(PKEY) || '{}') || {}; }catch(e){ return {}; } }
+function pBest(){ return +(pData().best || 0) || 0; }
+function pSave(n){
+  try{ const d = pData(); d.best = Math.max(d.best || 0, n); d.rounds = (d.rounds || 0) + 1;
+       localStorage.setItem(PKEY, JSON.stringify(d)); }catch(e){}
+}
+/* 精简合成音（与站内 __sfx 同源：答对、答错低频、翻面轻点） */
+function pSfx(k){
+  try{
+    const AC = window.AudioContext || window.webkitAudioContext; if(!AC) return;
+    pSfx.c = pSfx.c || new AC();
+    const c = pSfx.c, o = c.createOscillator(), g = c.createGain();
+    const F = { flip:[420,.06,'sine'], ok:[660,.10,'sine'], bad:[170,.16,'square'] }[k];
+    if(!F) return;
+    o.type = F[2]; o.frequency.value = F[0];
+    g.gain.setValueAtTime(.07, c.currentTime);
+    g.gain.exponentialRampToValueAtTime(.001, c.currentTime + F[1]);
+    o.connect(g); g.connect(c.destination); o.start(); o.stop(c.currentTime + F[1]);
+  }catch(e){}
+}
+function shuffle(a){
+  a = a.slice();
+  for(let k = a.length - 1; k > 0; k--){ const j = Math.floor(Math.random() * (k + 1));
+    const t = a[k]; a[k] = a[j]; a[j] = t; }
+  return a;
+}
+function startPlay(deck){
+  const src = deck && deck.length ? deck.slice() : shuffle(list());
+  P = { deck:src.slice(0, 5), idx:0, combo:0, best:0, got:0, wrong:[], flipped:false };
+  el('result').style.display = 'none';
+  el('pnav').style.display = '';
+  paintPlay();
+}
+function paintPlay(){
+  const c = P.deck[P.idx]; if(!c) return;
+  const card = el('card');
+  card.classList.remove('flip','glowok','glowno');
+  const EM = { '价格':'🏷️','养护':'💧','搭配':'🎨','售后':'🛠️','其他':'💬' };
+  el('tag').textContent = c.g;
+  const deco = el('deco'); if(deco) deco.textContent = EM[c.g] || '💬';
+  el('q').textContent = c.q;
+  el('a').innerHTML = c.a;
+  el('why').innerHTML = '<b>为什么这么说：</b>' + md(c.why);
+  el('links').innerHTML = (c.links || []).map(l =>
+    '<a href="' + l[0] + '">' + l[1] + ' →</a>').join('');
+  el('cnt').textContent = (P.idx + 1) + ' / ' + P.deck.length;
+  el('hudL').innerHTML = '第 <b>' + (P.idx + 1) + ' / ' + P.deck.length + '</b> 题';
+  el('hudR').innerHTML = '<span class="fire">🔥 连击 ' + P.combo + '</span>';
+  const qh = document.querySelector('.qhint');
+  if(qh) qh.innerHTML = '<i>↻</i> 先自己想怎么答，再翻面对照';
+  paintPnav();
+}
+function paintPnav(){
+  const n = el('pnav');
+  if(!P.flipped){
+    n.innerHTML = '<button class="pri" id="pFlip">我想好了 · 翻面对答案</button>';
+    n.querySelector('#pFlip').onclick = () => {
+      P.flipped = true; el('card').classList.add('flip'); pSfx('flip'); paintPnav();
+    };
+  } else {
+    n.innerHTML = '<button class="good" id="pOk">✓ 答上了</button><button class="bad" id="pNo">✗ 没答上</button>';
+    n.querySelector('#pOk').onclick = () => judge(true);
+    n.querySelector('#pNo').onclick = () => judge(false);
+  }
+}
+function judge(gotIt){
+  const c = P.deck[P.idx];
+  if(gotIt){ P.got++; P.combo++; P.best = Math.max(P.best, P.combo); pSfx('ok'); el('card').classList.add('glowok'); }
+  else { P.combo = 0; P.wrong.push(c); pSfx('bad'); el('card').classList.add('glowno'); }
+  el('hudR').innerHTML = '<span class="fire pop">🔥 连击 ' + P.combo + '</span>　<span class="fb '
+    + (gotIt ? 'ok">✓ 答上了 +1' : 'no">✗ 记住这条') + '</span>';
+  setTimeout(() => {
+    P.idx++; P.flipped = false;
+    if(P.idx >= P.deck.length) finish(); else paintPlay();
+  }, 260);
+}
+function finish(){
+  pSave(P.best);
+  /* ⭐ 结算后 HUD 别停在上一题的瞬时反馈（"✓ 答上了 +1"与结算卡语义重复） */
+  el('hudL').innerHTML = '本轮 <b>已练完</b>';
+  el('hudR').innerHTML = '<span class="fire">🔥 最高连击 ' + P.best + '</span>';
+  const r = el('result');
+  r.innerHTML = '<h3>🎉 这一轮练完了</h3>'
+    + '<div class="sc">答上 <b>' + P.got + ' / ' + P.deck.length + '</b> 题 · 最高连击 <b>' + P.best
+    + '</b> · 历史最佳 <b>' + pBest() + '</b></div>'
+    + (P.wrong.length
+        ? '<div class="wl">没答上的，下次单独练：' + P.wrong.map(c => '<em>' + esc(c.q) + '</em>').join('') + '</div>'
+        : '<div class="wl">全对！换一批再练 →</div>')
+    + '<div class="btns">'
+    + (P.wrong.length ? '<button id="rWrong">只练没答上的</button>' : '')
+    + '<button class="pri" id="rNew">换一批</button><button id="rBack">回翻卡</button></div>';
+  r.style.display = 'block';
+  el('pnav').style.display = 'none';
+  const w = r.querySelector('#rWrong'); if(w) w.onclick = () => startPlay(P.wrong.slice());
+  r.querySelector('#rNew').onclick = () => startPlay();
+  r.querySelector('#rBack').onclick = () => switchMode('browse');
+}
+function switchMode(m){
+  MODE = m; document.body.dataset.mode = m;
+  const sb = document.getElementById('sub');
+  if(sb) sb.textContent = m === 'play'
+    ? '顾客开口 —— 先自己想怎么答，再翻面对照'
+    : '顾客真的会这么问 —— 点卡片翻面，看能怎么答';
+  el('modes').querySelectorAll('button').forEach(x => x.classList.toggle('on', x.dataset.m === m));
+  el('result').style.display = 'none';
+  el('card').classList.remove('flip','glowok','glowno');
+  if(m === 'play') startPlay();
+  else {
+    el('pnav').style.display = 'none';
+    const qh = document.querySelector('.qhint'); if(qh) qh.innerHTML = '<i>↻</i> 点一下翻面';
+    el('tabs').style.display = '';
+    i = 0; paintTabs(); paintCard();
+  }
+}
+el('modes').onclick = e => {
+  const b = e.target.closest('button[data-m]'); if(!b) return;
+  switchMode(b.dataset.m);
+};
+/* 切换分组：实战模式下直接开一批该组的题 */
+const _tabsOnclick = el('tabs').onclick;
+el('tabs').onclick = e => {
+  if(_tabsOnclick) _tabsOnclick(e);
+  if(MODE === 'play') startPlay();
+};
+
+paintTabs(); paintCard();
+/* ⭐ 深链：从首页「柜台实战」卡直达实战模式（不带参数仍是翻卡） */
+try{ if(new URLSearchParams(location.search).get('mode') === 'play') switchMode('play'); }catch(e){}
+</script>
+<style>
+/* ⭐ 统一底部导航（_nav-build.py 注入） */
+.bnav{position:fixed; left:0; right:0; bottom:0; z-index:70; display:flex;
+  background:rgba(255,255,255,.96); backdrop-filter:blur(6px);
+  border-top:1px solid var(--line,#eee); padding-bottom:env(safe-area-inset-bottom)}
+.bnav a{flex:1; display:flex; flex-direction:column; align-items:center; gap:1px;
+  padding:7px 0 5px; text-decoration:none; color:var(--ink3,#999); font-size:10.5px; min-height:44px}
+.bnav a .bi{font-size:17px; line-height:1}
+.bnav a.on{color:var(--rose,#d66073); font-weight:600}
+body.hasbnav{padding-bottom:calc(62px + env(safe-area-inset-bottom))}
+</style><nav class="bnav"><a class="bn" href="index.html"><span class="bi">🏠</span>首页</a><a class="bn" href="识花训练.html"><span class="bi">🌷</span>认花</a><a class="bn" href="index.html#qk"><span class="bi">🔎</span>查价</a><a class="bn" href="在售图鉴.html"><span class="bi">🛒</span>图鉴</a><a class="bn" href="小游戏.html"><span class="bi">🎮</span>游戏</a></nav>
+<script>(function(){document.body.classList.add("hasbnav");var gh=document.getElementById("goHome");if(gh)gh.remove();var b=document.querySelector(".bnav a[href='柜台问答.html']");if(b)b.classList.add("on");})();</script></body>
+</html>

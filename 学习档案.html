@@ -1,0 +1,681 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#fff8fb">
+<title>学习档案 · 只和花</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ctext y='26' font-size='26'%3E%F0%9F%93%8A%3C/text%3E%3C/svg%3E">
+<style>
+:root{
+  --bg:#fff8fb; --card:#fff; --ink:#43343f; --ink2:#7a6874; --ink3:#8f7986;
+  --line:#ffe3ef; --rose:#d93f7c; --leaf:#2f8f72; --gold:#b8791b;
+  --r:18px; --grad:linear-gradient(135deg,#f04e85 0%,#d93f7c 100%);
+}
+*{box-sizing:border-box; -webkit-tap-highlight-color:transparent}
+body{margin:0; background:var(--bg); color:var(--ink);
+  font:400 14px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+  -webkit-font-smoothing:antialiased; padding:0 0 calc(28px + env(safe-area-inset-bottom))}
+header{padding:calc(14px + env(safe-area-inset-top)) 16px 0; display:flex; align-items:baseline; gap:9px}
+header h1{margin:0; font-size:20px; font-weight:600}
+header h1 em{font-style:normal; color:var(--rose)}
+header a{margin-left:auto; font-size:12.5px; color:var(--ink3); text-decoration:none;
+  padding:11px; margin-right:-11px}
+.sub{font-size:12px; color:var(--ink3); padding:3px 16px 0}
+main{padding:14px 16px 0; max-width:640px; margin:0 auto}
+
+/* 三个总览格 */
+.kpis{display:grid; grid-template-columns:repeat(3,1fr); gap:9px; margin:12px 0 4px}
+.kpi{background:var(--card); border:1px solid var(--line); border-radius:14px; padding:11px 8px; text-align:center}
+.kpi b{display:block; font-size:20px; font-weight:700; line-height:1.2}
+.kpi span{font-size:11px; color:var(--ink3)}
+.kpi.hot b{color:var(--rose)}
+
+section{background:var(--card); border:1px solid var(--line); border-radius:var(--r);
+  padding:14px 15px; margin-top:12px; box-shadow:0 2px 10px rgba(60,50,40,.05)}
+.shd{display:flex; align-items:center; gap:8px; font-size:13.5px; font-weight:600; margin-bottom:9px}
+.shd .n{margin-left:auto; font-size:11.5px; font-weight:400; color:var(--ink3)}
+.row{display:flex; align-items:center; gap:9px; font-size:12.5px; color:var(--ink2);
+  padding:7px 0; border-top:1px dashed #f2e9dd}
+.row:first-of-type{border-top:0; padding-top:0}
+.row b{font-weight:600; color:var(--ink)}
+.row .r{margin-left:auto; color:var(--ink3); font-size:11.5px; text-align:right}
+/* 整行小字提示（不要在 .r 里塞长句 —— 窄屏会折成两截） */
+.hint{font-size:11.5px; color:var(--ink3); padding:8px 0 0; line-height:1.7}
+/* 这周的小格 */
+/* ⚠️ 原来文字和格子挤一行：320/390 下格子被 flex 压缩，字挤成一团。
+   ⇒ 文字一行、格子一行，格子均匀铺满。 */
+.wkrow{display:block}
+.wklab{display:block; font-size:12.5px; color:var(--ink2); margin-bottom:9px}
+.wklab b{color:var(--ink); font-size:15px; margin:0 1px}
+.wklab .cmp{font-style:normal; font-size:11px; color:var(--ink3); margin-left:7px}
+.wk{display:flex; gap:6px}
+.wk i{font-style:normal; flex:1; height:30px; border-radius:9px; background:#f3ece2; color:#b7ac9e;
+  font-size:11px; display:grid; place-items:center}
+.wk i.on{background:var(--leaf); color:#fff}
+.wk i.td{box-shadow:0 0 0 2px rgba(194,24,91,.28)}
+.bar{height:8px; background:#efe8de; border-radius:99px; overflow:hidden; margin:8px 0 4px; display:flex}
+.bar i{display:block; height:100%}
+.empty{font-size:12.5px; color:var(--ink3); padding:6px 0 2px}
+.acts{display:flex; gap:8px; margin-top:11px}
+.acts a{flex:1; text-align:center; text-decoration:none; padding:11px; border-radius:11px;
+  border:1px solid var(--line); color:var(--ink); font-size:13px; font-weight:600; background:var(--card)}
+.acts a.pri{background:var(--grad); border-color:transparent; color:#fff}
+/* 成就小标（一行排不下就换行） */
+.chips{display:flex; flex-wrap:wrap; gap:6px; margin:8px 0 2px}
+.chip{font-size:11.5px; padding:4px 10px; border-radius:99px;
+  background:#fdf6e3; border:1px solid #ecdcb8; color:#8a6a2a}
+.tag{display:inline-block; font-size:10.5px; padding:2px 7px; border-radius:99px;
+  background:#f7f2ea; color:var(--ink3); margin-left:6px}
+.tag.hot{background:rgba(194,24,91,.1); color:var(--rose)}
+.tag.good{background:rgba(47,107,79,.12); color:var(--leaf)}
+/* 分享码 */
+.codebox{width:100%; min-height:70px; resize:vertical; font:12px/1.5 ui-monospace,Menlo,Consolas,monospace;
+  color:var(--ink2); background:#faf6ef; border:1px solid var(--line); border-radius:11px; padding:10px;
+  word-break:break-all}
+.bigbtn{display:block; width:100%; padding:12px; border-radius:12px; border:0;
+  background:var(--grad); color:#fff; font:inherit; font-size:13.5px; font-weight:600; cursor:pointer}
+.coderow{display:flex; gap:8px; margin-top:9px}
+.coderow button{flex:1; padding:11px; border-radius:11px; font:inherit; font-size:13px; font-weight:600;
+  border:1px solid var(--line); background:var(--card); color:var(--ink); cursor:pointer}
+.coderow button.pri{background:var(--grad); border-color:transparent; color:#fff}
+.coderow input{flex:1; min-width:0; padding:10px 12px; border-radius:11px; border:1px solid var(--line);
+  font:12px ui-monospace,Menlo,Consolas,monospace; color:var(--ink2); background:var(--card); outline:none}
+.card{border:1px solid var(--line); border-radius:13px; padding:12px 13px; margin-top:10px; background:#fdf8f2}
+.card .cn{font-size:13px; font-weight:600; margin-bottom:6px}
+.card .cg{display:grid; grid-template-columns:1fr 1fr; gap:6px 10px; font-size:12px; color:var(--ink2)}
+.card .cg b{color:var(--ink)}
+.card .cw{font-size:11px; color:var(--ink3); margin-top:8px}
+/* 建议卡 */
+.adv{background:linear-gradient(135deg,#fff6ef,#ffece2); border-color:#f6ddc9}
+.adv .shd{color:#a34a00}
+.adv p{margin:0; font-size:13px; line-height:1.7}
+.adv .why{font-size:11.5px; color:var(--ink3); margin-top:4px}
+/*__iostap__*/
+/* iOS 手感：点按不闪灰块；按钮上的连点不触发双击缩放（双指缩放仍然可用） */
+*{-webkit-tap-highlight-color:transparent}
+button,a,input,select,textarea,label,[role="button"]{touch-action:manipulation}
+</style>
+</head>
+<body>
+<header>
+  <h1>学习<em>档案</em></h1>
+  <a href="index.html">首页</a>
+</header>
+<div class="sub" id="sub">这台设备上的记录 · 只存在本地</div>
+<main id="main"></main>
+
+<script>
+/* ══════════════════════════════════════════════════════════
+   📊 学习档案
+   ------------------------------------------------------------
+   ⭐ 为什么做：进度散在 5 个页面（识花训练 / 小游戏 / 地图 / 今日一题 / 错题本），
+      每处各看一点，没人知道"我这周到底学了什么、下一步该练哪"。
+      ⇒ 这里只做**读**：把已有的 localStorage 汇总，再给一条建议。
+   ⚠️ **不新造数据、不写任何键** —— 档案页自己不产生进度，只搬运。
+   ⚠️ 数据都是"这台设备"的（localStorage 不跨设备），所以文案里说清楚，别让人以为是店长的。
+   ══════════════════════════════════════════════════════════ */
+const K = {
+  /* ⚠️ 只用**已发布页面**会写的数据。`onlyflowers.learn.v1` 是 `识花训练.html` 写的，
+     而那一页**从来没发布到线上**（_pub 里没有）⇒ 读了永远是空、链过去还会 404。
+     ⇒ 认花进度改用小游戏的 `mastery`（认名字/闪记/配对/拼图 都会 +1）。 */
+  mastery:'onlyflowers.mastery.v1',     /* 小游戏认花熟练度：{nm:[ok,bad]} */
+  learn:  'onlyflowers.learn.v1',       /* 识花训练（已发布）：{items:{nm:{st,due,ok,bad}}, days:[], today:{d,n}} */
+  game:   'onlyflowers.minigame.v1',    /* 各游戏最好成绩 */
+  wrong:  'onlyflowers.wrongbook.v1',   /* 错题本：{题面:{f:正解,n:次数}} */
+  hua:    'onlyflowers.hua.v1',          /* 花材点名：{名字:1, __total:总数} */
+  quiz:   'onlyflowers.dailyquiz.v1',   /* 首页今日一题：{date,pick,ok,streak} */
+  daily:  'onlyflowers.daily.v1',       /* 小游戏今日挑战：{days:[],best,streak} */
+  map:    'onlyflowers.map.v1',         /* 地图：{best,plays,visit} */
+  credits:'onlyflowers.credits.v1',     /* 积分：{n,log} */
+  shop:   'onlyflowers.shop.v1',        /* 识花训练的"开门营业"：{money, ok} */
+  guide:  'onlyflowers.guide.v1',       /* 新人指南的勾选：{v,done:{s1..s6}} */
+};
+/* ⚠️ 每项 = [id, 名字, 单位] —— 单位和 `小游戏.html` 里的 BESTMETA 必须一一对应。
+   以前这里只有一句 `['mem','puz'].indexOf(id) ? '步' : '分'`，**新游戏一加就显示错**：
+   「一笔连线」记的是秒，会被写成"最好 32 分"。 */
+const GAMES = [
+  /* ⚠️ 这份清单必须和小游戏的 TABS 一一对应（少一个，"玩过 x/19"就永远差 2）。
+     2026-11-04 去掉「认新款」「限时闪记」（先看再选的记不住），现在是 19 款。 */
+  ['name','📛 认名字','分'],['combo','💐 套餐三问','分'],
+  ['detail','🔍 细节找花','分'],['kind','🏷️ 分门别类','分'],
+  ['price','💰 猜售价','分'],['slide','🎯 精准估价','分'],['margin','💰 毛利计算','分'],['stock','📏 备货计算','分'],
+  ['skeet','🎪 打飞碟','分'],['cash','🧾 收银算账','分'],
+  ['aid','🩺 急救判断','分'],['party','🎉 花店派对','分'],['care','🌱 养花值班','分'],['temp','🌡️ 温区速判','分'],['mem','🃏 翻牌配对','步'],['spy','🕵️ 找卧底','分'],['copy','📖 读文案猜花','分'],
+  ['line','✏️ 一笔连线','秒'],['puz','🧩 拼图','步'],
+];
+const SPOTS_TOTAL = 9;
+
+function rd(key, dflt){
+  try{ const v = JSON.parse(localStorage.getItem(key) || 'null'); return v == null ? dflt : v; }
+  catch(e){ return dflt; }
+}
+function ymd(d){ const p = n => (n < 10 ? '0' : '') + n;
+  return d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate()); }
+const TODAY = ymd(new Date());
+const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+
+/* ── 读数据 ───────────────────────────────────────────── */
+const mastery = rd(K.mastery, {}) || {};
+const mKeys = Object.keys(mastery);
+const learned = mKeys.length;
+/* 等级口径和小游戏里的 mLevel 一致：认对 1/3/6/10 次 = 生疏/熟悉/熟练/精通 */
+const lvOf = e => { const ok = (e && e[0]) || 0;
+  return ok >= 10 ? 4 : ok >= 6 ? 3 : ok >= 3 ? 2 : ok >= 1 ? 1 : 0; };
+const lvCount = [0, 0, 0, 0, 0];
+mKeys.forEach(k => lvCount[lvOf(mastery[k])]++);
+const solid = lvCount[3] + lvCount[4];
+/* 识花训练（间隔复习）：记了几种 / 今天该复习几个 */
+const learn = rd(K.learn, null);
+const lItems = (learn && learn.items) || {};
+const lCount = Object.keys(lItems).length;
+const lDue = Object.keys(lItems).filter(k => {
+  const it = lItems[k] || {};
+  return (it.st || 0) > 0 && (it.due || 0) <= Date.now();
+}).length;
+
+const gameBest = rd(K.game, {}) || {};
+/* ⚠️「一笔连线」的成绩**按难度档分开存**（line4 / line5 / line6）——
+   4×4 的 8 秒和 6×6 的 30 秒没法比，混成一条记录会让高档永远破不了。
+   ⇒ 这里要认三个键，并把档位一起显示出来，否则"最好 8 秒"看不出是哪个盘面。 */
+const LINE_KEYS = [4, 5, 6];
+function lineBest(b){
+  const c = LINE_KEYS.map(n => ({ n, v: b['line' + n] })).filter(x => x.v != null);
+  if(!c.length) return null;
+  c.sort((a, b2) => a.v - b2.v);
+  return c[0];
+}
+const hasGame = (b, id) => id === 'line' ? !!lineBest(b) : b[id] != null;
+const played = GAMES.filter(g => hasGame(gameBest, g[0]));
+
+const wrong = rd(K.wrong, {}) || {};
+/* ⚠️ 本子现在收三类题（养护 / 猜价 / 认名），行里要标出**来源**，
+   否则「B1450 旖旎」和「绣球脱水」混在一起，看不出是哪一局错的。 */
+const wrongList = Object.keys(wrong).map(t => ({ t: t, f: wrong[t].f || '', n: wrong[t].n || 0, s: wrong[t].s || 'aid' }))
+  .sort((a, b) => b.n - a.n);
+
+const quiz = rd(K.quiz, null);
+const quizToday = !!(quiz && quiz.date === TODAY);
+const quizStreak = (quiz && quiz.streak) || 0;
+
+const daily = rd(K.daily, null);
+const dailyDays = (daily && Array.isArray(daily.days)) ? daily.days.length : 0;
+const dailyDone = !!(daily && Array.isArray(daily.days) && daily.days.indexOf(TODAY) >= 0);
+const dailyStreak = (daily && daily.streak) || 0;
+
+const mapRec = rd(K.map, null);
+const visited = (mapRec && mapRec.visit) ? Object.keys(mapRec.visit).length : 0;
+const mapPlays = (mapRec && mapRec.plays) || 0;
+const mapBest = (mapRec && mapRec.best) ? Object.keys(mapRec.best).length : 0;
+
+const credits = rd(K.credits, null);
+const points = (credits && credits.n) || 0;
+
+const guide = rd(K.guide, null) || {};
+const gDone = (guide.done && typeof guide.done === 'object') ? guide.done : {};
+const gFirst = ['s1', 's2', 's3'].filter(k => gDone[k]).length;
+const gAll = Object.keys(gDone).filter(k => gDone[k]).length;
+
+const shop = rd(K.shop, null) || {};
+const shopMoney = shop.money || 0, shopOk = shop.ok || 0;
+
+/* 这周练了几天：把两个"练过日期"数组合起来（识花训练的 days + 今日挑战的 days） */
+/* ⭐ 花材点名（hua.v1）：进度 + 活动日（__days）—— 声明要在这里，daySet 就要用 */
+const huaRaw = rd(K.hua, {});
+const daySet = new Set([].concat(
+  (learn && Array.isArray(learn.days)) ? learn.days : [],
+  (daily && Array.isArray(daily.days)) ? daily.days : [],
+  (huaRaw && Array.isArray(huaRaw.__days)) ? huaRaw.__days : []   /* 花材点名也算"练" */
+));
+const dow = (new Date().getDay() + 6) % 7;   /* 周一 = 0 */
+const week = [];
+for(let i = 0; i < 7; i++){
+  const d = new Date(); d.setDate(d.getDate() - dow + i);
+  const k = ymd(d);
+  week.push({ k: k, on: daySet.has(k), today: k === TODAY, future: d > new Date() });
+}
+const weekN = week.filter(w => w.on).length;
+/* 上周同期（上周一 ~ 上周日）练了几天，用来对比 */
+let lastWeekN = 0;
+for(let i = 1; i <= 7; i++){
+  const d = new Date(); d.setDate(d.getDate() - dow - i);
+  if(daySet.has(ymd(d))) lastWeekN++;
+}
+
+/* ── 渲染 ─────────────────────────────────────────────── */
+const out = [];
+
+/* 总览：认过 / 玩过 / 积分 */
+out.push('<div class="kpis">'
+  + '<div class="kpi"><b>' + learned + '</b><span>认过的花</span></div>'
+  + '<div class="kpi' + (played.length ? ' hot' : '') + '"><b>' + played.length + '<i style="font-size:12px;color:var(--ink3)">/' + GAMES.length + '</i></b><span>玩过的游戏</span></div>'
+  + '<div class="kpi"><b>' + points + '</b><span>积分</span></div>'
+  + '</div>');
+
+/* ⭐ 这周练了几天 —— 7 个小格，有记录的亮 */
+out.push('<section style="padding:12px 15px"><div class="wkrow">'
+  + '<span class="wklab">这周练了 <b>' + weekN + '</b> 天'
+  + (lastWeekN ? '<i class="cmp">上周 ' + lastWeekN + ' 天</i>' : '') + '</span>'
+  + '<span class="wk">'
+  + ['一','二','三','四','五','六','日'].map((n, i) =>
+      '<i class="' + (week[i].on ? 'on' : '') + (week[i].today ? ' td' : '') + '" title="' + week[i].k + '">' + n + '</i>').join('')
+  + '</span></div></section>');
+
+/* ① 认花：两个来源（小游戏的熟练度 + 识花训练的间隔复习），各自缺了也能显示 */
+{
+  out.push('<section><div class="shd">📛 认花'
+    + '<span class="n">' + (learned ? '熟练以上 ' + solid + ' / ' + learned : (lCount ? '识花训练 ' + lCount + ' 种' : '')) + '</span></div>');
+  if(!learned && !lCount){
+    out.push('<div class="empty">还没有记录 —— 玩「认名字 / 翻牌配对 / 拼图」或去做识花训练都会记。</div>');
+  } else {
+    if(learned){
+      const total = learned || 1;
+      const cols = ['#e6ded2', '#d9b38c', '#c9c07a', '#7fae8f', '#2f8f72'];
+      out.push('<div class="bar">'
+        + lvCount.map((n, i) => n ? '<i style="width:' + (n / total * 100) + '%;background:' + cols[i] + '"></i>' : '').join('')
+        + '</div>');
+      out.push('<div class="row"><span>生疏　' + (lvCount[0] + lvCount[1]) + ' 种</span>'
+        + '<span class="r">熟悉 ' + lvCount[2] + ' · 熟练 ' + lvCount[3] + ' · 精通 ' + lvCount[4] + '</span></div>');
+    }
+    if(lCount){
+      out.push('<div class="row"><span>识花训练：记了 <b>' + lCount + '</b> 种</span>'
+        + '<span class="r">' + (lDue ? '<span class="tag hot">待复习 ' + lDue + '</span>' : '今天不用复习') + '</span></div>');
+    }
+    if(learned){
+      out.push('<div class="row"><span>认得最熟的：<b>'
+        + mKeys.slice().sort((a, b) => ((mastery[b] || [0])[0] || 0) - ((mastery[a] || [0])[0] || 0))
+            .slice(0, 3).map(k => k.length > 10 ? k.slice(0, 10) + '…' : k).join(' · ')
+        + '</b></span></div>');
+    }
+  }
+    /* ⭐ 花材点名（2026-11-04 新页）：有记录才显示 —— 总数用页面存进来的 __total，不写死 */
+    if(huaRaw && typeof huaRaw === 'object'){
+      const huaNames = Object.keys(huaRaw).filter(k => k.indexOf('__') !== 0);   /* __total/__grp 这类内部键别当成花材 */
+      const huaOk = huaNames.filter(k => huaRaw[k]).length;
+      if(huaOk){
+        out.push('<div class="row"><span>花材点名：记住了 <b>' + huaOk + '</b> / ' + (huaRaw.__total || '?') + ' 种</span>'
+          + '<span class="r"><a href="花材点名.html">继续点名</a></span></div>');
+      }
+    }
+  out.push('<div class="acts">'
+    + '<a class="pri" href="识花训练.html?go=1">' + (lDue ? '去复习 ' + lDue + ' 个' : (lCount ? '继续认新花' : '开始认花')) + '</a>'
+    + '<a href="小游戏.html">玩游戏认花</a></div></section>');
+}
+
+/* ② 游戏 */
+{
+  out.push('<section><div class="shd">🎮 小游戏'
+    + '<span class="n">' + played.length + ' / ' + GAMES.length + ' 款玩过</span></div>');
+  if(!played.length){
+    out.push('<div class="empty">还没玩过 —— 一局两三分钟，先玩「认名字」最容易上手。</div>');
+  } else {
+    /* ⚠️ **不做跨游戏的"排名"**：这一列里混着「分 / 步 / 秒」三种单位，
+       拿 120 分和 14 步比大小是没有意义的（原来按分降序排，等于瞎排）。
+       ⇒ 按固定顺序（GAMES 的顺序）列玩过的，最多 5 个，单位各自标清楚。 */
+    const rows = played.slice(0, 5).map(g => {
+      if(g[0] === 'line'){
+        const b2 = lineBest(gameBest);
+        return { nm: g[1], v: b2.v, unit: '秒（' + b2.n + '×' + b2.n + '）' };
+      }
+      return { nm: g[1], v: gameBest[g[0]], unit: g[2] || '分' };
+    });
+    rows.forEach(r => out.push('<div class="row"><span>' + r.nm + '</span>'
+      + '<span class="r">最好 ' + r.v + ' ' + r.unit + '</span></div>'));
+    const rest = GAMES.length - played.length;
+    if(rest > 0){
+      const un = GAMES.filter(g => !hasGame(gameBest, g[0])).slice(0, 3).map(g => g[1]).join(' · ');
+      out.push('<div class="hint">还没玩过 ' + rest + ' 款 · 比如 ' + un + '</div>');
+    }
+  }
+  /* ⚠️ 一页里别放三个同样的实心大按钮 —— 都想要注意力，等于都没有。
+     认花那张是主线（pri），小游戏这张用描边。 */
+  out.push('<div class="acts"><a href="小游戏.html">' + (played.length ? '接着玩' : '去玩一局') + '</a></div></section>');
+}
+
+/* ②.5 成就 —— 徽章定义在小游戏页，这里只读它存下来的名字
+   ⚠️ 别在这里再抄一份 13 个徽章：两份定义迟早对不上（这个项目已经栽过两次）。 */
+{
+  let a = null;
+  try{ a = JSON.parse(localStorage.getItem('onlyflowers.ach.v1') || 'null'); }catch(e){}
+  const names = (a && Array.isArray(a.names)) ? a.names : [];
+  const total = (a && a.n) ? a.n : 0;
+  if(total || names.length){
+    out.push('<section><div class="shd">🏅 成就'
+      + '<span class="n">' + names.length + ' / ' + (total || names.length) + '</span></div>');
+    if(!names.length){
+      out.push('<div class="empty">还没解锁 —— 玩一局就有第一个「初次上场」。</div>');
+    } else {
+      out.push('<div class="chips">' + names.map(n => '<span class="chip">' + esc(n) + '</span>').join('') + '</div>');
+      if(total > names.length){
+        out.push('<div class="hint">还有 ' + (total - names.length) + ' 个 · 小游戏页上能看到"最近的目标"</div>');
+      } else {
+        out.push('<div class="hint">全部解锁了 —— 厉害</div>');
+      }
+    }
+    out.push('<div class="acts"><a href="小游戏.html">去小游戏</a></div></section>');
+  }
+}
+
+/* ③ 错题本 */
+{
+  out.push('<section><div class="shd">📝 错题本'
+    + (wrongList.length ? '<span class="n">' + wrongList.length + ' 条</span>' : '') + '</div>');
+  if(!wrongList.length){
+    out.push('<div class="empty">干净的 —— 急救判断、猜售价、认名字里答错，都会自动记进来。</div>');
+  } else {
+    wrongList.slice(0, 3).forEach(w => out.push('<div class="row"><span><b>' + esc(w.t) + '</b>'
+      + '<span class="tag" style="margin-left:6px">'
+      + ({ price:'猜价', name:'认名', combo:'套餐' }[w.s] || '养护') + '</span>'
+      + (w.n > 1 ? '<span class="tag hot">错 ' + w.n + ' 次</span>' : '') + '<br>'
+      + '<span style="color:var(--ink3);font-size:11.5px">' + esc(String(w.f).replace(/\*\*/g, '')) + '</span></span></div>'));
+    if(wrongList.length > 3) out.push('<div class="row"><span>还有 ' + (wrongList.length - 3) + ' 条</span></div>');
+  }
+  /* ⚠️ 只有养护题能在小游戏里"按错题重练"；价格/认名字题只能回对应游戏里练。
+     所以按钮文案要跟着本子的内容变，不能一律写"去重练这几条"。 */
+  const nAid = wrongList.filter(w => w.s === 'aid').length;
+  /* 本子里有东西 ⇒ 它才是最该点的那一个，实心；空的就描边。 */
+  out.push('<div class="acts"><a class="' + ((nAid > 0 || wrongList.length) ? 'pri' : '') + '" href="小游戏.html">'
+    + (nAid > 0 ? '去重练养护题（' + nAid + ' 条）' : (wrongList.length ? '去小游戏再练' : '去急救判断'))
+    + '</a></div></section>');
+}
+
+/* ③.5 开门营业（识花训练里的角色扮演：认错就报错价） */
+if(shopMoney || shopOk){
+  out.push('<section><div class="shd">🏪 开门营业'
+    + '<span class="n">练过 ' + shopOk + ' 单对价</span></div>'
+    + '<div class="row"><span>成交额 <b>¥' + shopMoney + '</b></span>'
+    + '<span class="r">认对 ' + shopOk + ' 次</span></div>'
+    + '<div class="hint">客人举着花来问价 —— 认得出才报得对。</div>'
+    + '<div class="acts"><a class="pri" href="识花训练.html">再去开一会儿店</a></div></section>');
+}
+
+/* ③.6 新手清单（指南里自己勾的，不是考核） */
+{
+  out.push('<section><div class="shd">🌱 新手清单'
+    + '<span class="n">第一天 ' + gFirst + ' / 3</span></div>'
+    + '<div class="row"><span>第一天三步</span><span class="r">'
+    + (gFirst >= 3 ? '<span class="tag good">✓ 都做完了</span>' : '还差 ' + (3 - gFirst) + ' 步')
+    + (gAll > 3 ? ' · 全部 ' + gAll + '/6' : '') + '</span></div>'
+    + '<div class="hint">这三个勾是<b>你自己勾的</b>（在《新人指南》里），不作为考核。</div>'
+    + '<div class="acts"><a class="pri" href="新人指南.html">' + (gFirst >= 3 ? '看看后面几步' : '去做第一天三步') + '</a></div></section>');
+}
+
+/* ④ 每天 */
+{
+  out.push('<section><div class="shd">📅 每天</div>'
+    + '<div class="row"><span>首页「今日一题」</span><span class="r">'
+    + (quizToday ? '<span class="tag good">今天已答</span>' : '<span class="tag hot">今天还没答</span>')
+    + (quizStreak > 1 ? ' 连续 ' + quizStreak + ' 天' : '') + '</span></div>'
+    + '<div class="row"><span>小游戏「今日挑战」</span><span class="r">'
+    + (dailyDone ? '<span class="tag good">今天已完成</span>' : '<span class="tag">今天还没做</span>')
+    + (dailyStreak > 1 ? ' 连续 ' + dailyStreak + ' 天' : '')
+    + (dailyDays ? ' · 累计 ' + dailyDays + ' 天' : '') + '</span></div>'
+    + '<div class="acts"><a href="index.html">去答一题</a><a href="小游戏.html">去做挑战</a></div></section>');
+}
+
+/* ⑤ 地图 */
+{
+  out.push('<section><div class="shd">🗺 花店漫游'
+    + '<span class="n">逛了 ' + visited + ' / ' + SPOTS_TOTAL + '</span></div>');
+  if(!mapPlays && !visited){
+    out.push('<div class="empty">还没进过店 —— 走一圈能顺手玩 4 个小挑战。</div>');
+  } else {
+    out.push('<div class="bar"><i style="width:' + Math.round(visited / SPOTS_TOTAL * 100) + '%;background:var(--leaf)"></i></div>');
+    out.push('<div class="row"><span>走到的点 <b>' + visited + '</b> 个</span>'
+      + '<span class="r">玩过 ' + mapPlays + ' 局</span></div>');
+    /* 各模式最高分（只列玩过的） */
+    const MB = { name: '认花', price: '猜售价', temp: '温区', combo: '配花', mix: '乙烯' };
+    const mrows = Object.keys(MB).filter(k => mapRec.best && mapRec.best[k] != null)
+      .map(k => MB[k] + ' <b>' + mapRec.best[k] + '</b>');
+    if(mrows.length) out.push('<div class="hint">店里最高分：' + mrows.join(' · ') + '</div>');
+  }
+  out.push('<div class="acts"><a class="pri" href="花店漫游.html">' + (visited ? '回店里走走' : '进店逛逛') + '</a></div></section>');
+}
+
+/* ⑥ 建议：只给一条主建议 + 理由（不堆一堆） */
+{
+  let adv = null;
+  if(!quizToday){
+    adv = ['先去把今天的「今日一题」答了', '一张卡片，十几秒；连续天数断掉要重新数。', 'index.html', '去答题'];
+  } else if(wrongList.length >= 3){
+    adv = ['先把错题本里这几条重练掉', '错了 ' + wrongList.length + ' 条还没补 —— 重练只出这几道，1 条命。', '小游戏.html', '去重练'];
+  } else if(lDue >= 3){
+    adv = ['识花训练有 ' + lDue + ' 个到期待复习', '间隔复习排在前面 —— 忘了再学一遍最费时间。', '识花训练.html?go=1', '去复习'];
+  } else if(learned + lCount < 10){
+    adv = ['去认花，先把常见的认下来',
+      '已认 ' + (learned + lCount) + ' 种（小游戏 ' + learned + ' + 识花训练 ' + lCount + '）。识花训练会按时间安排复习。',
+      '识花训练.html', '去认花'];
+  } else if(played.length < GAMES.length){
+    adv = ['还有 ' + (GAMES.length - played.length) + ' 款游戏没试过', '换一款玩，别总在同一种题上打转。', '小游戏.html', '挑一款'];
+  } else if(visited < SPOTS_TOTAL){
+    adv = ['店里还有 ' + (SPOTS_TOTAL - visited) + ' 个点没走到', '每个点旁边都能就地开一局。', '花店漫游.html', '去逛'];
+  }
+  if(adv){
+    out.push('<section class="adv"><div class="shd">💡 下一步</div>'
+      + '<p>' + adv[0] + '</p><div class="why">' + adv[1] + '</div>'
+      + '<div class="acts"><a class="pri" href="' + adv[2] + '">' + adv[3] + '</a></div></section>');
+  } else {
+    out.push('<section class="adv"><div class="shd">💡 下一步</div>'
+      + '<p>该认的认了、该玩的玩了 —— 去「经验墙」写一条你实际做过的手法吧。</p>'
+      + '<div class="why">别人照着能做出来的那种，比任何教程都值钱。</div>'
+      + '<div class="acts"><a class="pri" href="经验.html">去写一条</a></div></section>');
+  }
+}
+
+/* ⑦ 发给店长 / 看别人的码（纯前端，不联网） */
+{
+  out.push('<section><div class="shd">📤 发给店长'
+    + '<span class="n">只有汇总数字</span></div>'
+    + '<div class="hint" style="padding:0 0 9px">生成一段码，微信发给店长；店长在这页粘贴就能看到你的进度。'
+    + '不含错题内容、不含照片。</div>'
+    + '<button class="bigbtn" id="mk" type="button">生成我的进度码</button>'
+    + '<div id="mkOut"></div>'
+    + '<button class="bigbtn" id="mkg" type="button" style="margin-top:9px;background:#2f8f72;box-shadow:none">生成分享图</button>'
+    + '<div id="mkgOut"></div>'
+    + '<div style="height:1px;background:var(--line);margin:16px 0"></div>'
+    + '<div style="font-size:12.5px;color:var(--ink2);margin-bottom:8px">店长：粘贴店员发来的码</div>'
+    + '<div class="coderow"><input id="inCode" placeholder="粘贴进度码…"><button id="look">查看</button></div>'
+    + '<div id="lookOut"></div></section>');
+}
+
+document.getElementById('main').innerHTML = out.join('');
+
+/* 分享码：编码/解码都在这页完成，不联网 */
+(function(){
+  /* ⭐ 花材点名进度一起进码（h）。旧码没有 h → 解出来 undefined → 图上不画那一行，兼容 */
+  const huaRaw = rd(K.hua, {});
+  const huaOkN = Object.keys(huaRaw || {}).filter(k => k !== '__total' && huaRaw[k]).length;
+  const SNAP = {
+    v: 1, n: learned, g: played.length, w: wrongList.length,
+    d: weekN, m: visited, q: points, t: TODAY, g3: gFirst, h: huaOkN
+  };
+  /* ⚠️ 校验位：FNV-1a 32 位 → base36。**只能发现"改坏了/复制少了"，挡不住会重算的人**，
+     所以界面上写的是"校验没过"，不写"已认证"。 */
+  function sum(str){
+    let h = 0x811c9dc5;
+    for(let i = 0; i < str.length; i++){
+      h ^= str.charCodeAt(i);
+      h = (h + ((h << 1) + (h << 4) + (h << 7) + (h << 8) + (h << 24))) >>> 0;
+    }
+    return h.toString(36);
+  }
+  function enc(o){
+    const b = btoa(unescape(encodeURIComponent(JSON.stringify(o))));
+    return b + '-' + sum(b);
+  }
+  /* 返回 {ok:对象} / {ok:null, why:'校验没过'|'看不懂'} */
+  function dec(s){
+    const raw = String(s || '').trim();
+    if(!raw) return { o: null, why: '看不懂' };
+    const cut = raw.lastIndexOf('-');
+    let body = raw, check = null;
+    if(cut > 0){ body = raw.slice(0, cut); check = raw.slice(cut + 1); }
+    try{
+      if(check != null && sum(body) !== check) return { o: null, why: '校验没过' };
+      const o = JSON.parse(decodeURIComponent(escape(atob(body))));
+      return (o && o.v === 1) ? { o: o, check: check != null } : { o: null, why: '看不懂' };
+    }catch(e){ return { o: null, why: '看不懂' }; }
+  }
+  const mk = document.getElementById('mk');
+  if(mk) mk.onclick = () => {
+    const code = enc(SNAP);
+    document.getElementById('mkOut').innerHTML =
+      '<textarea class="codebox" id="codeTa" readonly>' + esc(code) + '</textarea>'
+      + '<div class="coderow"><button class="pri" id="cp">复制</button></div>'
+      + '<div class="hint">这段码里有：认过 ' + SNAP.n + ' 种 · 玩过 ' + SNAP.g + ' 款 · 错题 ' + SNAP.w
+      + ' 条 · 这周 ' + SNAP.d + ' 天 · 逛了 ' + SNAP.m + '/9 · 积分 ' + SNAP.q + '</div>';
+    const ta = document.getElementById('codeTa');
+    document.getElementById('cp').onclick = () => {
+      ta.select();
+      let ok = false;
+      try{ ok = document.execCommand('copy'); }catch(e){}
+      if(!ok && navigator.clipboard){ navigator.clipboard.writeText(code).catch(() => {}); ok = true; }
+      document.getElementById('cp').textContent = ok ? '已复制 ✓' : '请手动长按复制';
+    };
+  };
+  /* ── 分享图：canvas 手绘 ──────────────────────────────
+     ⚠️ 不引 html2canvas 之类的库（线上要能离线开）；全部手绘，
+        只用纯文字和圆角矩形 —— **不用 emoji**（canvas 上跨机型渲染不稳定）。
+     ⚠️ 画布按 2 倍像素绘制，导出才清晰。 */
+  const mkG = document.getElementById('mkg');
+  if(mkG) mkG.onclick = () => {
+    const W = 480, H = 640, D = 2;
+    const cv = document.createElement('canvas');
+    cv.width = W * D; cv.height = H * D;
+    const g = cv.getContext('2d');
+    g.scale(D, D);
+
+    // 背景
+    const bg = g.createLinearGradient(0, 0, W, H);
+    bg.addColorStop(0, '#fdf8f2'); bg.addColorStop(1, '#f7ece1');
+    g.fillStyle = bg; g.fillRect(0, 0, W, H);
+
+    // 顶部色带
+    const hd = g.createLinearGradient(0, 0, W, 96);
+    hd.addColorStop(0, '#d93f7c'); hd.addColorStop(1, '#f04e85');
+    g.fillStyle = hd; g.fillRect(0, 0, W, 96);
+    g.fillStyle = 'rgba(255,255,255,.92)';
+    g.font = '600 22px -apple-system,"PingFang SC","Microsoft YaHei",sans-serif';
+    g.fillText('只和花 · 学习档案', 28, 42);
+    g.font = '13px -apple-system,"PingFang SC","Microsoft YaHei",sans-serif';
+    g.fillStyle = 'rgba(255,255,255,.8)';
+    g.fillText(SNAP.t, 28, 68);
+
+    // 六个格子
+    const cells = [
+      ['认过的花', SNAP.n + ' 种'],
+      ['玩过游戏', SNAP.g + ' / ' + GAMES.length],
+      ['错题本', SNAP.w + ' 条'],
+      ['这周练了', SNAP.d + ' 天'],
+      ['逛到的点', SNAP.m + ' / ' + SPOTS_TOTAL],
+      ['积分', String(SNAP.q)],
+    ];
+    const x0 = 28, y0 = 128, cw = (W - 56 - 18) / 2, ch = 104, gap = 16;
+    cells.forEach((c, i) => {
+      const cx = x0 + (i % 2) * (cw + gap);
+      const cy = y0 + ((i / 2) | 0) * (ch + gap);
+      g.fillStyle = '#ffffff';
+      g.strokeStyle = '#ffe3ef'; g.lineWidth = 1;
+      // 圆角矩形
+      const r = 16;
+      g.beginPath();
+      g.moveTo(cx + r, cy); g.lineTo(cx + cw - r, cy); g.quadraticCurveTo(cx + cw, cy, cx + cw, cy + r);
+      g.lineTo(cx + cw, cy + ch - r); g.quadraticCurveTo(cx + cw, cy + ch, cx + cw - r, cy + ch);
+      g.lineTo(cx + r, cy + ch); g.quadraticCurveTo(cx, cy + ch, cx, cy + ch - r);
+      g.lineTo(cx, cy + r); g.quadraticCurveTo(cx, cy, cx + r, cy);
+      g.closePath(); g.fill(); g.stroke();
+      g.fillStyle = '#8f7986';
+      g.font = '13px -apple-system,"PingFang SC","Microsoft YaHei",sans-serif';
+      g.fillText(c[0], cx + 18, cy + 32);
+      g.fillStyle = '#43343f';
+      g.font = '600 30px -apple-system,"PingFang SC","Microsoft YaHei",sans-serif';
+      g.fillText(c[1], cx + 18, cy + 78);
+    });
+
+    // 这周 7 格（和页面上那条同源：week[]）
+    const wy = 504;
+    g.fillStyle = '#8f7986';
+    g.font = '13px -apple-system,"PingFang SC","Microsoft YaHei",sans-serif';
+    g.fillText('这周 · ' + SNAP.d + ' 天', 28, wy);
+    const wgap = 6, wcell = (W - 56 - wgap * 6) / 7;
+    ['一', '二', '三', '四', '五', '六', '日'].forEach((n, i) => {
+      const cx = 28 + i * (wcell + wgap), cy = wy + 12;
+      g.fillStyle = week[i].on ? '#2f8f72' : '#f3ece2';
+      const r2 = 8;
+      g.beginPath();
+      g.moveTo(cx + r2, cy); g.lineTo(cx + wcell - r2, cy); g.quadraticCurveTo(cx + wcell, cy, cx + wcell, cy + r2);
+      g.lineTo(cx + wcell, cy + 26 - r2); g.quadraticCurveTo(cx + wcell, cy + 26, cx + wcell - r2, cy + 26);
+      g.lineTo(cx + r2, cy + 26); g.quadraticCurveTo(cx, cy + 26, cx, cy + 26 - r2);
+      g.lineTo(cx, cy + r2); g.quadraticCurveTo(cx, cy, cx + r2, cy);
+      g.closePath(); g.fill();
+      g.fillStyle = week[i].on ? 'rgba(255,255,255,.95)' : '#b7ac9e';
+      g.font = '11px -apple-system,"PingFang SC","Microsoft YaHei",sans-serif';
+      g.textAlign = 'center';
+      g.fillText(n, cx + wcell / 2, cy + 18);
+      g.textAlign = 'left';
+    });
+
+    // 花材点名进度（有记录才画 —— 0 的人不放空话）
+    if(SNAP.h > 0){
+      g.fillStyle = '#2f8f72';
+      g.font = '600 13px -apple-system,"PingFang SC","Microsoft YaHei",sans-serif';
+      g.fillText('花材点名 已记 ' + SNAP.h + ' 种', 28, 566);
+    }
+
+    // 底部一句
+    g.fillStyle = '#a89a88';
+    g.font = '13px -apple-system,"PingFang SC","Microsoft YaHei",sans-serif';
+    const tip = '认得出花名，才报得对价 —— 每天认一点，比一次背一堆管用。';
+    g.fillText(tip, 28, H - 58);
+    g.fillStyle = '#d93f7c';
+    g.font = '600 13px -apple-system,"PingFang SC","Microsoft YaHei",sans-serif';
+    g.fillText('onlyflowers', 28, H - 32);
+
+    /* ⚠️ PNG 实测 570KB（渐变+文字），发群里偏大 ⇒ 用 JPEG 0.92；画布已被背景填满，不需要透明 */
+    const url = cv.toDataURL('image/jpeg', 0.92);
+    document.getElementById('mkgOut').innerHTML =
+      '<img src="' + url + '" alt="学习档案分享图" style="width:100%;border-radius:14px;margin-top:10px;border:1px solid var(--line)">'
+      + '<div class="hint">长按图片保存，或直接转发到群里。</div>';
+  };
+
+  const look = document.getElementById('look');
+  if(look) look.onclick = () => {
+    const raw = (document.getElementById('inCode').value || '').trim();
+    const res = dec(raw);
+    const o = res.o;
+    const box = document.getElementById('lookOut');
+    if(!o){
+      const msg = res.why === '校验没过'
+        ? '这段码校验没过 —— 数字被改过，或者复制时少了一段。让对方重新发一次。'
+        : '这段码看不懂 —— 可能复制少了一截，让对方重新发一次。';
+      box.innerHTML = '<div class="hint" style="color:var(--rose)">' + msg + '</div>';
+      return;
+    }
+    box.innerHTML = '<div class="card"><div class="cn">店员进度 · ' + esc(o.t || '—') + '</div>'
+      + '<div class="cg">'
+      + '<span>认过 <b>' + (o.n || 0) + '</b> 种</span>'
+      + '<span>玩过 <b>' + (o.g || 0) + '</b>/' + GAMES.length + ' 款</span>'
+      + '<span>错题 <b>' + (o.w || 0) + '</b> 条</span>'
+      + '<span>这周练了 <b>' + (o.d || 0) + '</b> 天</span>'
+      + '<span>逛了 <b>' + (o.m || 0) + '</b>/' + SPOTS_TOTAL + '</span>'
+      + '<span>积分 <b>' + (o.q || 0) + '</b></span>'
+      + '<span>新手三步 <b>' + (o.g3 == null ? '—' : o.g3) + '</b>/3<span style="color:var(--ink3)">（自己勾）</span></span>'
+      + '</div><div class="cw">只有数字，没有具体错题和照片。'
+      + (res.check ? '　·　校验通过' : '　·　旧格式（无校验）') + '</div></div>';
+  };
+})();
+document.getElementById('sub').textContent = '这台设备上的记录 · 只存在本地（' + TODAY + '）';
+</script>
+<style>
+/* ⭐ 统一底部导航（_nav-build.py 注入） */
+.bnav{position:fixed; left:0; right:0; bottom:0; z-index:70; display:flex;
+  background:rgba(255,255,255,.96); backdrop-filter:blur(6px);
+  border-top:1px solid var(--line,#eee); padding-bottom:env(safe-area-inset-bottom)}
+.bnav a{flex:1; display:flex; flex-direction:column; align-items:center; gap:1px;
+  padding:7px 0 5px; text-decoration:none; color:var(--ink3,#999); font-size:10.5px; min-height:44px}
+.bnav a .bi{font-size:17px; line-height:1}
+.bnav a.on{color:var(--rose,#d66073); font-weight:600}
+body.hasbnav{padding-bottom:calc(62px + env(safe-area-inset-bottom))}
+</style><nav class="bnav"><a class="bn" href="index.html"><span class="bi">🏠</span>首页</a><a class="bn" href="识花训练.html"><span class="bi">🌷</span>认花</a><a class="bn" href="index.html#qk"><span class="bi">🔎</span>查价</a><a class="bn" href="在售图鉴.html"><span class="bi">🛒</span>图鉴</a><a class="bn" href="小游戏.html"><span class="bi">🎮</span>游戏</a></nav>
+<script>(function(){document.body.classList.add("hasbnav");var gh=document.getElementById("goHome");if(gh)gh.remove();var b=document.querySelector(".bnav a[href='学习档案.html']");if(b)b.classList.add("on");})();</script></body>
+</html>

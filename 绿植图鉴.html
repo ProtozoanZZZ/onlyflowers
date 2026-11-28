@@ -1,0 +1,656 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="只和花">
+<meta name="mobile-web-app-capable" content="yes">
+<link rel="apple-touch-icon" href="chars/c1-mint.webp">
+<title>绿植图鉴 · 只和花</title>
+<style>
+:root{
+  --bg:#fff8fb; --card:#fff; --ink:#43343f; --ink2:#7a6874; --ink3:#8f7986;
+  --line:#ffe3ef; --rose:#d93f7c; --rose-soft:#fceef3; --gold:#b8791b;
+  --r:14px; --sh:0 1px 2px rgba(60,50,40,.05), 0 4px 16px rgba(60,50,40,.05);
+  --col:126px;   /* 卡片最小宽，由密度开关改 */
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{
+  background:var(--bg); color:var(--ink);
+  font:400 14px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+  -webkit-font-smoothing:antialiased;
+}
+/* 三档密度 */
+body[data-dens=sm]{ --col:104px }
+body[data-dens=lg]{ --col:186px }
+a{color:inherit}
+button{font:inherit}
+
+/* ---------- 顶栏 ---------- */
+header{
+  position:sticky; top:0; z-index:20; background:rgba(250,248,244,.94);
+  backdrop-filter:saturate(1.6) blur(12px); border-bottom:1px solid var(--line);
+}
+.hd{max-width:1440px; margin:0 auto; padding:13px 20px 0}
+.hd-top{display:flex; align-items:baseline; gap:12px; flex-wrap:wrap}
+h1{margin:0; font-size:21px; font-weight:600; letter-spacing:.5px}
+h1 em{font-style:normal; color:var(--rose)}
+.sub{font-size:12.5px; color:var(--ink3)}
+.hd-bar{display:flex; gap:9px; align-items:center; margin:11px 0 9px; flex-wrap:wrap}
+input[type=search],select{
+  font:inherit; color:var(--ink); background:var(--card);
+  border:1px solid var(--line); border-radius:10px; padding:9px 12px; outline:none;
+  /* ⚠️ 原来靠 padding 撑，实测 41px（9×2 + 边框 2 + 行高 21）—— 差 1px 就落到
+     "点三次中一次"那一档。写死 min-height，别再靠 padding 碰运气。 */
+  min-height:42px;
+}
+input[type=search]{flex:1; min-width:170px}
+input[type=search]:focus,select:focus{border-color:var(--rose)}
+.count{font-size:12.5px; color:var(--ink3); white-space:nowrap}
+/* ⭐ 工具组：随机 / 分组 / 密度 —— 都做成一键，别藏进菜单 */
+.tools{display:flex; gap:6px; align-items:center; flex:none}
+.tbtn{
+  background:var(--card); border:1px solid var(--line); border-radius:10px;
+  padding:8px 11px; cursor:pointer; color:var(--ink2); font-size:12.5px;
+  transition:.15s; white-space:nowrap;
+  /* 实测 37px。文案要居中，所以用 inline-flex 而不是加 padding（加 padding 会把
+     这一行撑高、把 chips 挤下去）。 */
+  min-height:42px; display:inline-flex; align-items:center; justify-content:center;
+}
+.tbtn:hover{border-color:var(--rose); color:var(--rose)}
+.tbtn.on{background:var(--rose); border-color:var(--rose); color:#fff}
+.tbtn.dice:hover{transform:rotate(-12deg)}
+
+/* ---------- 品种 chips ---------- */
+.cats{display:flex; gap:7px; overflow-x:auto; padding:0 20px 12px; max-width:1440px; margin:0 auto;
+  scrollbar-width:none}
+.cats::-webkit-scrollbar{display:none}
+.chip{
+  flex:none; font:inherit; font-size:12.5px; cursor:pointer;
+  background:var(--card); color:var(--ink2); border:1px solid var(--line);
+  border-radius:999px; padding:6px 13px; white-space:nowrap; transition:.15s;
+}
+.chip:hover{border-color:var(--rose); color:var(--rose)}
+.chip.on{background:var(--rose); border-color:var(--rose); color:#fff}
+.chip i{font-style:normal; opacity:.6; margin-left:5px; font-size:11.5px}
+.chip.only{border-style:dashed; margin-right:6px}
+.chip.only.on{background:var(--gold); border-color:var(--gold); border-style:solid}
+
+/* ---------- 网格 ---------- */
+main{max-width:1440px; margin:0 auto; padding:16px 20px 60px}
+.grid{display:grid; gap:12px; grid-template-columns:repeat(auto-fill,minmax(var(--col),1fr))}
+
+/* ⭐ 分组标题：让"442 条一坨"变成"按品种分类的画册" */
+.gs{
+  grid-column:1/-1; display:flex; align-items:center; gap:10px;
+  margin:14px 0 -2px; padding-top:6px;
+}
+.gs:first-child{margin-top:0}
+.gs b{font-size:15px; font-weight:600; letter-spacing:.3px}
+.gs .bar{width:4px; height:16px; border-radius:2px; background:var(--rose)}
+.gs i{font-style:normal; font-size:12px; color:var(--ink3)}
+.gs .ln{flex:1; height:1px; background:var(--line)}
+
+.card{
+  background:var(--card); border:1px solid var(--line); border-radius:var(--r);
+  overflow:hidden; box-shadow:var(--sh); display:flex; flex-direction:column;
+  cursor:pointer; transition:transform .14s, box-shadow .14s;
+}
+/* ⭐ 熟练度徽章（图鉴点亮）*/
+.card .mstar{position:absolute; left:6px; bottom:6px; z-index:2;
+  background:rgba(255,255,255,.94); color:#b8791b; font-size:11px; line-height:1;
+  padding:3px 7px; border-radius:99px; letter-spacing:-1px;
+  box-shadow:0 1px 4px rgba(60,50,40,.18)}
+.mline{margin:10px 0 0; padding:10px 14px; border-radius:12px; background:#f7f3ec;
+  font-size:12.5px; color:var(--ink2); line-height:1.7}
+.mline b{color:#2f8f72; font-size:16px; font-weight:700; margin:0 2px}
+.mline .g{color:#b8791b}
+.card:hover{transform:translateY(-2px); box-shadow:0 2px 4px rgba(60,50,40,.06), 0 10px 26px rgba(60,50,40,.1)}
+.card:hover .pic img{transform:scale(1.05)}
+.pic{position:relative; aspect-ratio:1/1; background:#f4f0e9; overflow:hidden}
+/* 共用图角标（图鉴里不撤图，但别让人以为这就是它） */
+.cvRef{position:absolute; left:6px; top:6px; z-index:2; font-size:10.5px; padding:2px 7px;
+  border-radius:5px; background:rgba(255,255,255,.92); color:#8a6a4a; pointer-events:none;
+  box-shadow:0 1px 3px rgba(0,0,0,.06)}
+.pic img{width:100%; height:100%; object-fit:cover; display:block;
+  transition:transform .35s cubic-bezier(.2,.7,.3,1), opacity .3s; opacity:0}
+.pic img.in{opacity:1}
+.pic .ph{width:100%; height:100%; display:grid; place-items:center}
+.pic .ph svg{width:44%; height:44%; opacity:.34}
+.pic .zoom{
+  position:absolute; right:8px; bottom:8px; width:26px; height:26px; border-radius:50%;
+  background:rgba(255,255,255,.92); border:1px solid var(--line);
+  display:none; place-items:center; font-size:12px; color:var(--ink2);
+}
+.card:hover .zoom{display:grid}
+.body{padding:10px 12px 12px; display:flex; flex-direction:column; gap:6px; flex:1}
+.nm{font-size:13.5px; font-weight:500; line-height:1.42;
+  display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden;
+  min-height:2.84em}
+.nm mark{background:#ffe9a8; color:inherit; border-radius:3px; padding:0 1px}
+.meta{font-size:11.5px; color:var(--ink3); display:flex; gap:8px; flex-wrap:wrap}
+.meta b{font-weight:400; color:var(--ink2)}
+.price{margin-top:auto; display:flex; align-items:baseline; gap:7px; flex-wrap:wrap}
+.price .now{font-size:17px; font-weight:600; color:var(--rose); letter-spacing:-.2px}
+.price .now s{font-size:12px; font-weight:400; margin-right:1px; text-decoration:none}
+.price .min{font-size:11.5px; color:var(--ink3)}
+.price .none{font-size:13px; color:var(--ink3)}
+body[data-dens=sm] .nm{font-size:12.5px}
+body[data-dens=sm] .price .now{font-size:15px}
+body[data-dens=sm] .meta{display:none}
+
+/* ---------- 空态 ---------- */
+.empty{text-align:center; padding:70px 20px; color:var(--ink3); grid-column:1/-1}
+.empty b{display:block; font-size:15px; color:var(--ink2); font-weight:500; margin-bottom:6px}
+
+/* ============================================================
+   ⭐ 详情面板 —— "方便查看"的核心：不关掉就能连着看下一张
+   ------------------------------------------------------------
+   ⚠️ 键盘 ← → 翻、Esc 关；手机左右滑。判据是"按一下真的换了内容"。
+   ============================================================ */
+.dt{position:fixed; inset:0; z-index:100; background:rgba(30,26,22,.72);
+  display:none; align-items:center; justify-content:center; padding:26px;
+  backdrop-filter:blur(3px)}
+.dt.on{display:flex}
+.dt-in{
+  background:var(--bg); border-radius:20px; overflow:hidden; position:relative;
+  width:min(920px,100%); max-height:92vh; display:flex;
+  box-shadow:0 24px 70px rgba(30,20,10,.36);
+}
+.dt-pic{flex:none; width:46%; background:#f4efe7; position:relative; min-height:340px}
+/* ⚠️ 详情里用 `contain` 不用 `cover` —— 列表里裁成方形好看，
+   但"查看商品"要把花看全（尤其向日葵/绣球这种竖构图的）。 */
+.dt-pic img{position:absolute; inset:0; width:100%; height:100%; object-fit:contain; display:block}
+.dt-pic .ph{position:absolute; inset:0; display:grid; place-items:center}
+.dt-pic .ph svg{width:38%; height:38%; opacity:.32}
+.dt-info{flex:1; min-width:0; padding:26px 26px 20px; display:flex; flex-direction:column; overflow:auto}
+.dt-cat{display:inline-flex; align-self:flex-start; font-size:11.5px; color:#fff;
+  background:var(--rose); border-radius:999px; padding:3px 11px; margin-bottom:12px}
+.dt-info h2{margin:0 0 4px; font-size:22px; font-weight:600; line-height:1.32; letter-spacing:.2px}
+.dt-code{font-size:12.5px; color:var(--ink3); margin-bottom:16px}
+.dt-rows{display:flex; flex-direction:column; gap:0; margin-bottom:16px}
+.dt-row{display:flex; gap:12px; padding:8px 0; border-top:1px solid var(--line); font-size:13px}
+.dt-row:first-child{border-top:0}
+.dt-k{flex:none; width:60px; color:var(--ink3); font-size:12.5px}
+.dt-v{flex:1; color:var(--ink)}
+.dt-v b{font-weight:600; color:var(--rose)}
+.dt-lab{font-size:11.5px; color:var(--ink3); letter-spacing:.4px; margin-bottom:1px}
+.dt-big{font-size:30px; font-weight:600; color:var(--rose); letter-spacing:-.5px; line-height:1.1}
+.dt-big s{font-size:15px; font-weight:400; text-decoration:none}
+.dt-big .sub{font-size:13px; color:var(--ink3); font-weight:400; margin-left:10px}
+.dt-sp{flex:1; min-height:14px}
+.dt-ft{display:flex; align-items:center; justify-content:space-between; gap:12px;
+  padding-top:14px; border-top:1px solid var(--line); margin-top:auto}
+.dt-pos{font-size:12.5px; color:var(--ink3); font-variant-numeric:tabular-nums}
+.dt-arrows{display:flex; gap:7px}
+.dt-ar{width:38px; height:38px; border-radius:10px; border:1px solid var(--line);
+  background:var(--card); color:var(--ink2); cursor:pointer; font-size:16px; transition:.15s}
+.dt-ar:hover{border-color:var(--rose); color:var(--rose)}
+.dt-ar:disabled{opacity:.35; cursor:default}
+.dt-ar:disabled:hover{border-color:var(--line); color:var(--ink2)}
+.dt-x{position:absolute; top:14px; right:14px; width:34px; height:34px; border-radius:50%;
+  border:0; background:rgba(255,255,255,.9); color:var(--ink2); font-size:16px;
+  cursor:pointer; z-index:2}
+.dt-x:hover{background:#fff; color:var(--rose)}
+.kbd{display:inline-block; font-size:10.5px; color:var(--ink3); border:1px solid var(--line);
+  border-bottom-width:2px; border-radius:4px; padding:0 4px; margin:0 1px; background:var(--card)}
+
+/* ---------- 页脚 ---------- */
+footer{max-width:1440px; margin:0 auto; padding:0 20px 40px; color:var(--ink3); font-size:12px;
+  line-height:1.9}
+
+@media(max-width:760px){
+  .dt{padding:0; align-items:stretch}
+  .dt-in{width:100%; max-height:100vh; border-radius:0; flex-direction:column}
+  .dt-pic{width:100%; height:44vh; min-height:0; flex:none}
+  .dt-info{padding:18px 18px 22px}
+  .dt-info h2{font-size:19px}
+  .dt-big{font-size:26px}
+}
+@media(max-width:560px){
+  .hd{padding:11px 14px 0}
+  .cats{padding:0 14px 10px}
+  main{padding:12px 14px 50px}
+  .grid{gap:10px; grid-template-columns:repeat(2,1fr)}
+  body[data-dens=lg] .grid{grid-template-columns:1fr}
+  h1{font-size:18px}
+  .hd-bar{gap:7px}
+  .tools{width:100%; justify-content:space-between}
+}
+
+/* M-PATCH —— 手机上加高筛选按钮（>=40px 才点得准）。
+   改在**模板**里，不然重新生成图鉴就丢了。 */
+@media (max-width:520px){
+.chip{padding:11px 14px; min-height:42px}
+}
+/*__iostap__*/
+/* iOS 手感：点按不闪灰块；按钮上的连点不触发双击缩放（双指缩放仍然可用） */
+*{-webkit-tap-highlight-color:transparent}
+button,a,input,select,textarea,label,[role="button"]{touch-action:manipulation}
+</style>
+</head>
+<body data-dens="md">
+<!-- ⭐ 回首页：这几个页面原来**没有任何入口回首页**，只能靠浏览器返回。
+     手机上从二维码/分享点进来时，返回键可能直接退出 ⇒ 滚过一屏就浮出一个小药丸。 -->
+<a id="goHome" href="index.html" aria-label="回首页">← 首页</a>
+<style>
+/* ⚠️ 放**左下角**：这些页面的左上角是粘性标题栏，放上面会盖住标题。
+   底部只有隐藏的灯箱和后台的居中提示，不冲突。 */
+#goHome{position:fixed; right:12px; bottom:calc(env(safe-area-inset-bottom) + 16px); z-index:95;
+  min-height:44px; min-width:64px; padding:0 13px; box-sizing:border-box;
+  display:flex; align-items:center; justify-content:center;
+  border-radius:999px; background:rgba(255,255,255,.94);
+  border:1px solid var(--line); box-shadow:0 3px 12px rgba(60,50,40,.16);
+  font-size:13px; color:var(--ink2); text-decoration:none; font-weight:600;
+  opacity:0; pointer-events:none; transition:opacity .18s}
+#goHome.on{opacity:1; pointer-events:auto}
+/* 底部留出药丸的高度：否则滚到底时它会压住最后一行的文字 */
+body{padding-bottom:84px}
+</style>
+<script>
+(function(){
+  var a=document.getElementById('goHome'); if(!a) return;
+  function upd(){ a.classList.toggle('on', (window.scrollY||0) > 420); }
+  addEventListener('scroll', upd, {passive:true}); upd();
+})();
+</script>
+
+
+<header>
+  <div class="hd">
+    <div class="hd-top">
+      <h1>绿植<em>图鉴</em></h1>
+      <span class="sub" id="sub"></span>
+    </div>
+    <div class="hd-bar">
+      <input type="search" id="q" placeholder="搜绿植名 / 编码，例如 龟背竹、仙人柱、MHTXRZ" autocomplete="off">
+      <select id="sort">
+        <option value="cat">按品种排</option>
+        <option value="plo">价格 低 → 高</option>
+        <option value="phi">价格 高 → 低</option>
+        <option value="nm">按名称</option>
+      </select>
+      <select id="band">
+        <option value="">不限价位</option>
+        <option value="a">50 元以下</option>
+        <option value="b">50 – 100 元</option>
+        <option value="c">100 – 300 元</option>
+        <option value="d">300 元以上</option>
+      </select>
+      <span class="count" id="cnt"></span>
+      <div class="tools">
+        <button class="tbtn dice" id="dice" title="随机挑一个看看">🎲 随便看看</button>
+        <button class="tbtn on" id="grp" title="按品种分组 / 平铺">分组</button>
+        <select id="dens" title="卡片大小" style="padding:8px 10px;border-radius:10px">
+          <option value="sm">小图</option>
+          <option value="md" selected>中图</option>
+          <option value="lg">大图</option>
+        </select>
+      </div>
+    </div>
+  </div>
+  <div class="cats" id="cats"></div>
+</header>
+
+<main><div class="grid" id="grid"></div></main>
+
+<footer>
+  数据来自 <b>管家婆</b> · 商品目录与售价接口，共 <span id="fTotal"></span> <span id="fUnit"></span> ·
+  生成于 <span id="fBuilt"></span>。<br>
+  没有商品图的（有图的约占 <span id="fPic"></span>）用叶片图标占位 ——
+  补图请到管家婆里给该商品上传图片，重新生成即可显示。<br>
+  操作：点卡片看详情 · <span class="kbd">←</span><span class="kbd">→</span> 翻上一个/下一个 ·
+  <span class="kbd">Esc</span> 关闭。
+</footer>
+
+<div class="dt" id="dt">
+  <div class="dt-in">
+    <button class="dt-x" id="dtx" aria-label="关闭">✕</button>
+    <div class="dt-pic" id="dtpic"></div>
+    <div class="dt-info">
+      <span class="dt-cat" id="dtcat"></span>
+      <h2 id="dtn"></h2>
+      <div class="dt-code" id="dtcode"></div>
+      <div class="dt-rows" id="dtrows"></div>
+      <div id="dtprice"></div>
+      <div class="dt-sp"></div>
+      <div class="dt-ft">
+        <span class="dt-pos" id="dtpos"></span>
+        <div class="dt-arrows">
+          <button class="dt-ar" id="dtprev" title="上一个（←）">‹</button>
+          <button class="dt-ar" id="dtnext" title="下一个（→）">›</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+const DATA = {"rows":[{"n":"Alocasia 仙仙的小仙女绿植 盆栽 20CM高","c":"BM61810129210","s":"","p":49.0,"m":49.0,"i":"","k":"50 元以下"},{"n":"Aloe variegata 什锦芦荟 三角掌 多肉 盆栽","c":"BM69990442499","s":"","p":39.0,"m":39.0,"i":"img/7445b8a436e1661f.jpg","k":"50 元以下"},{"n":"Asparagus 文竹 日式园林小景观 绿植盆栽","c":"BM6181445700","s":"","p":39.0,"m":39.0,"i":"img/851cbc9ae9bfb7fb.jpg","k":"50 元以下"},{"n":"Bluebird 蓝鸟 石莲属多肉中的美少年盆栽 15CM高","c":"BM61814450260","s":"","p":39.0,"m":39.0,"i":"img/e4330c3609279a8a.jpg","k":"50 元以下"},{"n":"C.muscosa 青锁龙 若绿","c":"BM9787375191","s":"","p":49.0,"m":49.0,"i":"img/bb42823b34652548.jpg","k":"50 元以下"},{"n":"Cactus 仙人掌 萌萌好养的耐干绿植 多肉 盆栽","c":"BM66786661135","s":"","p":39.0,"m":39.0,"i":"img/feb32dc2c360452b.jpg","k":"50 元以下"},{"n":"Chloro. 吊兰耐阴开花净空气卫士绿植 盆栽 20CM高","c":"BM61814455697","s":"","p":39.0,"m":39.0,"i":"img/cfc1fad8a9494700.jpg","k":"50 元以下"},{"n":"Crassula 漂亮又耐活的花月锦绿植盆栽","c":"BM61814476168","s":"","p":39.0,"m":39.0,"i":"img/4b5f15003510a145.jpg","k":"50 元以下"},{"n":"Dracaena 多头开运竹富贵竹 水培龙竹蕉 盆栽 40CM高","c":"BM61790688081","s":"","p":4.9,"m":4.9,"i":"img/ae17281a03ff7033.jpg","k":"50 元以下"},{"n":"Dracaena 旋叶铁 绿风车 耐干耐阴的绿植 盆栽 15CM","c":"BM195603428842","s":"","p":49.0,"m":49.0,"i":"img/ca55e5c789d88eb1.jpg","k":"50 元以下"},{"n":"Echinocactus 金琥仙人球 15CM高 多肉 盆栽","c":"BM69902136133","s":"","p":39.0,"m":39.0,"i":"img/562eefa622873b82.jpg","k":"50 元以下"},{"n":"Epipremnum 吸甲醛绿箩 净化空气 绿萝绿植 盆栽","c":"BM61814473517","s":"","p":29.0,"m":29.0,"i":"img/5b04c20580dab0ac.jpg","k":"50 元以下"},{"n":"Euphorbia  铁海棠 虎刺梅 四季开花的花卉 盆栽","c":"BM61810127289","s":"","p":39.0,"m":39.0,"i":"img/22ea11cc80428137.jpg","k":"50 元以下"},{"n":"Fittonia 网纹草 恋家喜湿的小巧玲珑绿植 盆栽","c":"Fittonia","s":"","p":49.0,"m":49.0,"i":"img/8f2251473f0fb39e.jpg","k":"50 元以下"},{"n":"Hyacinth 风信子盆栽 花朵艳丽的洋水仙（盲盒）","c":"Hyacinth","s":"","p":49.0,"m":49.0,"i":"img/fcd8e05fbaf6ff05.jpg","k":"50 元以下"},{"n":"Indian Rubber 小金刚 耐活的橡皮树绿植盆栽","c":"BM61810128836","s":"","p":29.0,"m":29.0,"i":"img/6c514a66774718a1.jpg","k":"50 元以下"},{"n":"Kalanchoe 长寿花 欧洲热销 开花不断花卉盆栽","c":"BM61790689414","s":"","p":49.0,"m":49.0,"i":"img/f8554b44223ea594.jpg","k":"50 元以下"},{"n":"Lithops 石生花 萌萌的小屁股花 5CM 多肉 盆栽","c":"BM69990240880","s":"","p":39.0,"m":39.0,"i":"img/3870b6a828c6c067.jpg","k":"50 元以下"},{"n":"Monstera 仙洞万年青小龟背竹   盆栽 25CM高","c":"BM61814450658","s":"","p":49.0,"m":49.0,"i":"img/fe5f90b38bbd1655.jpg","k":"50 元以下"},{"n":"Nematanthus 金鱼吊兰花 浓密的多肉绿植 盆栽 20CM","c":"BM61790687294","s":"","p":49.0,"m":49.0,"i":"img/a73c8f50f67f5bb0.jpg","k":"50 元以下"},{"n":"Nepenthes 猪笼草 捕虫小能手 忘悲花 绿植 盆栽","c":"BM64494263933","s":"","p":39.0,"m":39.0,"i":"img/1ff546db5faf7624.jpg","k":"50 元以下"},{"n":"Philodendron 水培春羽 常年绿油油 绿植","c":"BM66102842232","s":"","p":49.0,"m":49.0,"i":"img/e5f64819e790deeb.jpg","k":"50 元以下"},{"n":"Podocarpus 竹柏 四季常青驱蚊绿植盆栽 25CM高","c":"BM61790687345","s":"","p":49.0,"m":49.0,"i":"img/986626ccc6f71a12.jpg","k":"50 元以下"},{"n":"Snowball 毛绒绒白雪球仙人球 多肉盆栽 10CM","c":"BM61810122791","s":"","p":49.0,"m":49.0,"i":"img/c7372a468ebe8cf0.jpg","k":"50 元以下"},{"n":"Sunset 吹雪松之锦绿植盆栽 10CM高 多肉","c":"BM6181012267","s":"","p":39.0,"m":39.0,"i":"img/8f2da432906123ee.jpg","k":"50 元以下"},{"n":"十二卷 蛇尾兰多肉 盆栽 10CM","c":"BM158769414275","s":"","p":39.0,"m":39.0,"i":"img/a40ea96cd0693be5.jpg","k":"50 元以下"},{"n":"大花铁海棠 虎刺梅 耐养花卉 盆栽 25CM","c":"BM143439149515","s":"","p":39.0,"m":39.0,"i":"img/4e47073c590bbe64.jpg","k":"50 元以下"},{"n":"如意红碧玉 耐养漂亮绿植盆栽 25CM高","c":"BM61790687624","s":"","p":49.0,"m":49.0,"i":"img/26f2ed6416625f20.jpg","k":"50 元以下"},{"n":"小山地玫瑰 咖啡盆栽","c":"SDMGK","s":"","p":39.9,"m":99.0,"i":"img/2de9fdc43b2322a2.jpg","k":"50 元以下"},{"n":"小香松","c":"XXS","s":"","p":49.0,"m":49.0,"i":"img/a2000f07f1a0472c.jpg","k":"50 元以下"},{"n":"巴西木水培 如鱼得水 盆栽","c":"BM164890456513","s":"","p":49.0,"m":49.0,"i":"img/8ec0e659e9693814.jpg","k":"50 元以下"},{"n":"彩虹马齿苋 锦叶桌面盆栽","c":"MCJ","s":"","p":39.9,"m":0.0,"i":"img/7ae564913b834f5c.jpg","k":"50 元以下"},{"n":"招财猫小 10CM咖啡渣 盆栽","c":"ZCM10","s":"","p":39.0,"m":0.0,"i":"img/3fe426ccff14cad8.jpg","k":"50 元以下"},{"n":"星兜 盆栽","c":"BM85508242432","s":"","p":49.0,"m":49.0,"i":"img/7e7e0efa2caf7908.jpg","k":"50 元以下"},{"n":"熊童子锦多肉 小熊握握手 盆栽","c":"BM61814460469","s":"","p":49.0,"m":49.0,"i":"img/61517dfda94c80be.jpg","k":"50 元以下"},{"n":"爱心碧玉 防辐射吸甲醛还美貌的绿植 盆栽","c":"BM61810124281","s":"","p":39.0,"m":39.0,"i":"img/ffa72722a442cf57.jpg","k":"50 元以下"},{"n":"狐尾虎皮兰 千岁兰 耐干易养的多肉绿植 20CM 盆栽","c":"BM144098980169","s":"","p":49.9,"m":49.9,"i":"img/77b80474a0c868bb.jpg","k":"50 元以下"},{"n":"玫瑰武士 多肉盆栽","c":"BM8562675644","s":"","p":49.0,"m":49.0,"i":"img/966954a497d3a047.jpg","k":"50 元以下"},{"n":"白掌 一帆风顺吉祥花 绿植花卉 盆栽","c":"YFFS","s":"","p":29.0,"m":29.0,"i":"img/b8aeb3664895a9c9.jpg","k":"50 元以下"},{"n":"福禄桐小盆栽 25CM","c":"FLT","s":"","p":49.0,"m":0.0,"i":"img/2c8cb8b0c362bb34.jpg","k":"50 元以下"},{"n":"紫玉露 冰玉露 多肉 盆栽","c":"BM173868935081","s":"","p":49.0,"m":49.0,"i":"img/2cd95d3d7981bbf7.jpg","k":"50 元以下"},{"n":"葡萄风信子 盆栽","c":"BM91133129277","s":"","p":29.9,"m":29.9,"i":"img/e119b5d7a02dd3a4.jpg","k":"50 元以下"},{"n":"袖珍椰子 居家办公遇见雨林的绿植 盆栽","c":"BM61814456766","s":"","p":39.0,"m":39.0,"i":"img/b9c52d95d037eafb.jpg","k":"50 元以下"},{"n":"豆瓣碧玉 签名树 防辐射吸甲醛养眼的绿植 盆栽","c":"BM66654630288","s":"","p":29.0,"m":29.0,"i":"img/2e325e89fcf8806d.jpg","k":"50 元以下"},{"n":"金刺乳突球属迷你仙人球 8cm桌面盆栽","c":"MNSRQ","s":"","p":29.9,"m":0.0,"i":"img/f627036f4b05b92c.jpg","k":"50 元以下"},{"n":"金玉满堂绿果盆栽","c":"BM61790686975","s":"","p":39.0,"m":39.0,"i":"img/34854d8ba3abc7ba.jpg","k":"50 元以下"},{"n":"银手指 耐干开花的多肉 10CM 盆栽","c":"BM219657765386","s":"","p":49.0,"m":49.0,"i":"img/ccb9560e4477c607.jpg","k":"50 元以下"},{"n":"锦晃星 盆栽","c":"JHX","s":"20CM","p":39.0,"m":39.0,"i":"img/85123bb6e37253c1.jpg","k":"50 元以下"},{"n":"长生草佛座莲 观音座莲 多肉 盆栽","c":"BM67869890379","s":"","p":39.0,"m":39.0,"i":"img/c5de2f79e56e6225.jpg","k":"50 元以下"},{"n":"随机多肉组合小盆栽 居家办公 盲盒随机","c":"BM8501735806","s":"","p":39.0,"m":39.0,"i":"img/16cbb4a141082ef2.jpg","k":"50 元以下"},{"n":"马上有钱 钱串盆栽","c":"QCX","s":"QCX","p":39.0,"m":0.0,"i":"img/4521e85c6bb400fe.jpg","k":"50 元以下"},{"n":"Aeonium 艳日辉 星爆 给点阳光就灿烂的多肉 盆栽","c":"BM85025990773","s":"","p":99.0,"m":99.0,"i":"img/77f6f0f215dd07a1.jpg","k":"50–100 元"},{"n":"Albuca 弹簧草 流畅飘逸的观赏草多肉 盆栽","c":"BM8607290443","s":"","p":99.0,"m":99.0,"i":"img/32fc5056516b99be.jpg","k":"50–100 元"},{"n":"Alluaudia procera 亚龙木 多肉 盆栽","c":"BM65584417092","s":"","p":99.0,"m":99.0,"i":"img/7906cb4515d4f892.jpg","k":"50–100 元"},{"n":"Aloe 芦荟 耐干耐活 吸甲醛绿植盆栽 20CM高 多肉","c":"BM61814469787","s":"","p":59.0,"m":59.0,"i":"img/84042b4ecfee32a0.jpg","k":"50–100 元"},{"n":"Anacampseros 茶笠 多肉 盆栽","c":"BM91505808097","s":"","p":99.0,"m":99.0,"i":"img/b9ae210fa3213708.jpg","k":"50–100 元"},{"n":"Anthurium 火鹤花烛 红掌 花型优美的花卉盆栽","c":"BM96725403134","s":"","p":69.0,"m":69.0,"i":"img/a3420e65f784df19.jpg","k":"50–100 元"},{"n":"Araucaria 异叶南洋杉 盆栽 120CM","c":"BM241128833473535","s":"","p":99.0,"m":99.0,"i":"img/9a0a82fbdeabc140.jpg","k":"50–100 元"},{"n":"Araucaria 异叶南洋杉 盆栽 50CM","c":"BM241128833473534","s":"","p":99.0,"m":99.0,"i":"img/1c7a8d07c753df2e.jpg","k":"50–100 元"},{"n":"Asparagus 文竹微景观 绿植盆栽30CM","c":"BM170454687325","s":"","p":99.0,"m":99.0,"i":"img/0e5f6f8a9c848386.jpg","k":"50–100 元"},{"n":"Asplenium 鸟巢蕨 沁心的绿色叶子 盆栽 40CM高","c":"BM6181446923","s":"","p":69.0,"m":69.0,"i":"img/bf2cbf2c9785b4f3.jpg","k":"50–100 元"},{"n":"Begonia 四季秋海棠 开花靓丽的植物 绿植 盆栽","c":"BM85538326435","s":"","p":99.0,"m":99.0,"i":"img/4fee19edb60abde2.jpg","k":"50–100 元"},{"n":"Carnation 康乃馨绿植盆栽 母亲节鲜花 带根非切花","c":"BM61810077170","s":"","p":79.0,"m":79.0,"i":"img/977b79d7f7389b74.jpg","k":"50–100 元"},{"n":"Clarinervium 克莱恩王花烛 荷兰进口绿植 盆栽 30CM","c":"BM61814455321","s":"","p":99.0,"m":99.0,"i":"img/6bdc5840a75f3822.jpg","k":"50–100 元"},{"n":"Clivia 君子兰 文雅俊秀 苍翠挺拔的盆景 40CM","c":"BM87323368187","s":"","p":89.0,"m":89.0,"i":"img/4b34867345962ee8.jpg","k":"50–100 元"},{"n":"Crassula 玉树琼花 绿玉树 红色的树状多肉 耐干易养 盆栽","c":"BM77189532662","s":"","p":99.0,"m":99.0,"i":"img/e9139f9c52add739.jpg","k":"50–100 元"},{"n":"Cycas 铁树 绿植 盆栽","c":"BM62609981153","s":"","p":99.0,"m":99.0,"i":"img/e5e42646e24e97fd.jpg","k":"50–100 元"},{"n":"Dendrobium 红莲石斛 姬美 水莲 花卉 盆栽","c":"BM76819746121","s":"","p":99.0,"m":99.0,"i":"img/3c10d53b59c52fac.jpg","k":"50–100 元"},{"n":"Dracaena 香龙血树 巴西木 繁茂的落地造型 1.8M","c":"BM71430611692","s":"","p":89.0,"m":89.0,"i":"img/a99da40456322d0c.jpg","k":"50–100 元"},{"n":"Echeveria lilacina大丽娜莲 多肉盆栽","c":"BM61814469452","s":"","p":59.0,"m":59.0,"i":"img/392260b77aa652ab.jpg","k":"50–100 元"},{"n":"Euphorbia 小光棍树 肉肉萌萌多肉盆栽 25CM","c":"BM203292631773","s":"","p":99.0,"m":99.0,"i":"img/520666861e6b6cb9.jpg","k":"50–100 元"},{"n":"Euphorbia 禾叶大戟 开爆盆的长期花 花卉 盆栽","c":"BM70723282062","s":"","p":69.0,"m":69.0,"i":"img/dd6b779bba915381.jpg","k":"50–100 元"},{"n":"Euphorbia 铜绿麒麟 20CM 盆栽","c":"BM144058511341","s":"","p":99.0,"m":99.0,"i":"img/34e05cc8d2bd83ff.jpg","k":"50–100 元"},{"n":"Fairy Castle 万重山精灵城堡多肉盆栽 15CM高","c":"BM61810128573","s":"","p":69.0,"m":69.0,"i":"img/f393c71bfc046585.jpg","k":"50–100 元"},{"n":"Ficus 小盼菩提 美观耐养的菩提树","c":"BM99987144758","s":"","p":99.0,"m":99.0,"i":"img/55ba2bf109a31590.jpg","k":"50–100 元"},{"n":"Grusonii 金琥丸 萌萌不扎手 15CM高 多肉 盆栽","c":"BM61790689713","s":"","p":59.0,"m":59.0,"i":"img/c2ffd8f6e0bb3a20.jpg","k":"50–100 元"},{"n":"Hatiora 青柳 猿恋苇 可爱的木偶人 多肉 盆栽","c":"BM64524989414","s":"","p":99.0,"m":99.0,"i":"img/f493843854aff2fa.jpg","k":"50–100 元"},{"n":"Hedera 常春藤 很有仙气的居家植物 盆栽 40CM垂长","c":"BM61814465317","s":"","p":99.0,"m":99.0,"i":"img/54d795f3108b8471.jpg","k":"50–100 元"},{"n":"Hildewintera 小猴尾柱 多肉植物 盆栽 20CM","c":"BM187802551974","s":"","p":99.0,"m":99.0,"i":"img/2c5922509096039a.jpg","k":"50–100 元"},{"n":"Hydrocotyle 铜钱草 泡水活绿植盆栽 20CM高","c":"BM61810120073","s":"","p":69.0,"m":69.0,"i":"img/774bda06c5fb1eff.jpg","k":"50–100 元"},{"n":"Letizia 蒂亚 绿焰 多肉盆栽 居家绿植 15CM高","c":"BM61814451789","s":"","p":59.0,"m":59.0,"i":"img/f8ac65d46d585977.jpg","k":"50–100 元"},{"n":"Loire 劳尔 乙女牡丹 凝脂莲 天使之霖 多肉 盆栽","c":"BM63536056219","s":"","p":69.0,"m":69.0,"i":"img/1744fea33fe8e6ec.jpg","k":"50–100 元"},{"n":"Morgania 翡翠景天 松鼠尾玉缀多肉盆栽","c":"BM61814451417","s":"","p":99.0,"m":99.0,"i":"img/d615b5230f18649e.jpg","k":"50–100 元"},{"n":"Murraya 七里香 九里香 黄金桂 月橘 绿植 盆栽","c":"BM66372341255","s":"","p":99.0,"m":99.0,"i":"img/19332cb14625abca.jpg","k":"50–100 元"},{"n":"Opuntia 松鼠团扇仙人掌 松尾万重山 多肉 盆栽","c":"BM97881571457","s":"","p":99.0,"m":99.0,"i":"img/7f6101cc14fcbcfa.jpg","k":"50–100 元"},{"n":"Oxalis 日落之舞 熔岩酢浆草盆栽 10CM","c":"BM63626970248","s":"","p":69.0,"m":69.0,"i":"img/a71246516e1530f9.jpg","k":"50–100 元"},{"n":"Pachyphytum 婴儿手指 萌萌的小多肉 盆栽","c":"BM64627092267","s":"","p":69.0,"m":69.0,"i":"img/68654fceeef8c477.jpg","k":"50–100 元"},{"n":"Pailulacaria 雅乐之舞 多肉盆栽20CM高起","c":"BM61810129597","s":"","p":99.0,"m":99.0,"i":"img/377c10d00a088e21.jpg","k":"50–100 元"},{"n":"Philodendron  铂金钻蔓绿绒辟邪王绿植盆栽","c":"BM61790687110","s":"","p":59.0,"m":59.0,"i":"img/7b8438dce93e3fbd.jpg","k":"50–100 元"},{"n":"Pilea 网红的镜面草 耐阴绿植 盆栽  25CM高","c":"BM61810126871","s":"","p":99.0,"m":99.0,"i":"img/6da247b5316424cf.jpg","k":"50–100 元"},{"n":"Platycodon 僧帽花 梦幻的爆盆花 盆栽 20CM","c":"BM61810124342","s":"","p":99.0,"m":99.0,"i":"img/c2ea62d830865b7b.jpg","k":"50–100 元"},{"n":"Pogonatherum 和竹.盆景 金丝草竹 绿植 盆栽","c":"BM65512368690","s":"","p":99.0,"m":99.0,"i":"img/87985d2e0859b6b6.jpg","k":"50–100 元"},{"n":"Raderm. 幸福树 菜豆树 绿植 盆栽","c":"BM86379990022","s":"","p":99.0,"m":99.0,"i":"img/9e9851f2709108dd.jpg","k":"50–100 元"},{"n":"Rhapis 观音竹 棕竹微景观 盆栽 20CM绿植","c":"BM160680182320","s":"","p":69.0,"m":69.0,"i":"img/2cb252018dd1fef1.jpg","k":"50–100 元"},{"n":"Rhoeo 小蚌兰 紫背万年青叶 紫露兰 漂亮易养的观叶绿植 盆栽","c":"BM85947985616","s":"","p":99.0,"m":99.0,"i":"img/37ace5d32cb3985a.jpg","k":"50–100 元"},{"n":"Sagina 珍珠草 地兰 地松 耐活易养的小清新 绿植 盆栽","c":"BM82251695174","s":"","p":69.0,"m":69.0,"i":"img/208bc00f548115d3.jpg","k":"50–100 元"},{"n":"Saxifraga 石荷叶 虎耳草 金线吊芙蓉  盆栽","c":"BM9615280278","s":"","p":99.0,"m":99.0,"i":"img/d72c18db2afba149.jpg","k":"50–100 元"},{"n":"Sedum pachyphyllum Rose 乙女心 多肉 盆栽","c":"BM71132935691","s":"","p":99.0,"m":99.0,"i":"img/b2826b8895d99d8d.jpg","k":"50–100 元"},{"n":"Sedum 绿龟卵  多肉植物 盆栽 20CM","c":"BM165538596225","s":"","p":99.0,"m":99.0,"i":"img/2b3b555d19ded995.jpg","k":"50–100 元"},{"n":"Sedum 绿龟卵 像卡通小树一样萌萌的多肉 盆栽","c":"BM71430613833","s":"","p":99.0,"m":99.0,"i":"img/ca5317ca26b49c70.jpg","k":"50–100 元"},{"n":"Serissa 六月雪 童话精灵城堡微景观 盆栽 25CM","c":"BM61814453541","s":"","p":99.0,"m":99.0,"i":"img/a492e165a2a2f949.jpg","k":"50–100 元"},{"n":"Sinningia 断崖女王 白色绒毛般的美丽叶子 多肉 盆栽","c":"BM67390039670","s":"","p":99.0,"m":99.0,"i":"img/d1e532c2a6eaf0cc.jpg","k":"50–100 元"},{"n":"Stapelia 大花犀角锦 多肉 盆栽","c":"BM67340161355","s":"","p":99.0,"m":99.0,"i":"img/11b0e440ccd2786a.jpg","k":"50–100 元"},{"n":"Stromanthe 紫背竹芋 喜阴的水培观叶植物 盆栽","c":"Stromanthe","s":"","p":79.0,"m":79.0,"i":"img/8bd443245213694b.jpg","k":"50–100 元"},{"n":"Sunflower 向日葵盆栽 阳光少年 花卉 盆栽 40CM高","c":"BM61790685519","s":"","p":59.0,"m":59.0,"i":"img/5bd04f14f4ebb10c.jpg","k":"50–100 元"},{"n":"Tail  菊丸 王玉珠帘 佛手绿植盆栽 10CM高","c":"BM61814452548","s":"","p":69.0,"m":69.0,"i":"img/11229f6f015e427c.jpg","k":"50–100 元"},{"n":"Tree peony 姬月季 娇容三变 花卉 盆栽","c":"BM70574425522","s":"","p":99.0,"m":99.0,"i":"img/18ba6fb8d7edd534.jpg","k":"50–100 元"},{"n":"Tulip 郁金香盆栽花卉","c":"BM14396764243","s":"","p":99.0,"m":99.0,"i":"img/2f31eb189c2cb381.jpg","k":"50–100 元"},{"n":"Vincent Catto 小红衣 小红星 红中带绿叶 多肉 盆栽","c":"BM86190664593","s":"","p":99.0,"m":99.0,"i":"img/2690fdac93701f94.jpg","k":"50–100 元"},{"n":"Wedding 婚礼油画 和名字一样美丽的多肉吊兰 盆栽","c":"BM61790686816","s":"","p":69.0,"m":69.0,"i":"img/562f6f940fa6ce80.jpg","k":"50–100 元"},{"n":"Zwartkop 黑法师绿植盆栽 30CM高 多肉","c":"BM61814465198","s":"","p":99.0,"m":99.0,"i":"img/a7f508fa847d6f94.jpg","k":"50–100 元"},{"n":"万岁山  中华掌 仙人掌盆栽","c":"BM61810129749","s":"","p":99.0,"m":99.0,"i":"img/c6116f2395f66f94.jpg","k":"50–100 元"},{"n":"串串心 绿植盆栽","c":"BM61814469878","s":"","p":99.0,"m":99.0,"i":"","k":"50–100 元"},{"n":"别碰我的秀发 含羞草盆栽","c":"HXC","s":"","p":69.0,"m":0.0,"i":"img/d6283e18652d93ed.jpg","k":"50–100 元"},{"n":"单颗蝴蝶兰 盆栽 【不要盘点!】","c":"BM61814473282","s":"","p":99.0,"m":99.0,"i":"img/e23e1b6f417919b9.jpg","k":"50–100 元"},{"n":"南天竹 苔玉 盆栽","c":"NTZTY","s":"","p":99.0,"m":99.0,"i":"img/8273c27d41238eb4.jpg","k":"50–100 元"},{"n":"发财树黑盆60CM 盆栽","c":"FCS60","s":"","p":99.0,"m":99.0,"i":"img/59392260b6ee2683.jpg","k":"50–100 元"},{"n":"合果芋 绿精灵 水培土培","c":"BM86073183061","s":"","p":99.0,"m":99.0,"i":"img/0a6ba214a338a322.jpg","k":"50–100 元"},{"n":"吊竹梅 绿植 盆栽 10CM高","c":"BM61810128044","s":"","p":99.0,"m":99.0,"i":"img/751ba69659f05e6a.jpg","k":"50–100 元"},{"n":"和竹. 盆景造型 Rhapis 观音竹 棕竹 绿植微景观 盆栽","c":"BM70150352572","s":"","p":89.0,"m":89.0,"i":"img/d639a3e93736d4d9.jpg","k":"50–100 元"},{"n":"圆叶虎尾兰 筒棒叶虎尾兰 佛手 多肉 盆栽","c":"BM62687084958","s":"","p":99.0,"m":99.0,"i":"img/9f26b88b9d3dc71b.jpg","k":"50–100 元"},{"n":"姬星美人 多肉盆栽 白色 10CM","c":"JXMRB","s":"","p":69.0,"m":69.0,"i":"img/eb573a6db58696cd.jpg","k":"50–100 元"},{"n":"姬星美人 多肉盆栽 黑色 10CM","c":"JXMRH","s":"","p":69.0,"m":69.0,"i":"img/84b90648ec281258.jpg","k":"50–100 元"},{"n":"密叶竹蕉 太阳神龙血树 耐阴易养绿植盆栽 风水宝物 30CM","c":"BM103102661349","s":"","p":79.9,"m":79.9,"i":"img/4f9a50390a66414f.jpg","k":"50–100 元"},{"n":"山地玫瑰 盆栽","c":"SDMG","s":"","p":99.0,"m":99.0,"i":"img/da433a3f28f03324.jpg","k":"50–100 元"},{"n":"异叶南洋杉 盆栽 30CM","c":"BM170511680555","s":"","p":99.0,"m":99.0,"i":"img/5d708327a652174a.jpg","k":"50–100 元"},{"n":"彩皇后 花叶外年青盆栽 25CM","c":"BM61810127199","s":"","p":99.0,"m":0.0,"i":"img/4703bf07faab9c95.jpg","k":"50–100 元"},{"n":"快乐叶子 花斑叶绿萝 盆栽","c":"BM17287915840","s":"","p":59.0,"m":59.0,"i":"img/7b34073d385ea365.jpg","k":"50–100 元"},{"n":"招财猫大 20CM 盆栽","c":"BM6181446134","s":"","p":99.0,"m":99.0,"i":"img/ed4bb7fc3e16c594.jpg","k":"50–100 元"},{"n":"旧品停售","c":"BM6179951673","s":"","p":99.0,"m":99.0,"i":"img/55c823048167aeb8.jpg","k":"50–100 元"},{"n":"月光虎尾兰盆栽 30CM","c":"BM61814469656","s":"","p":69.0,"m":69.0,"i":"img/8d8b8af6e96a24fa.jpg","k":"50–100 元"},{"n":"栀子花 盆栽 40CM","c":"BM61814458189","s":"","p":99.0,"m":99.0,"i":"img/57854eb80a37edfe.jpg","k":"50–100 元"},{"n":"水培巴西木 25CM 盆栽","c":"BM198663916951","s":"20CM","p":89.0,"m":89.0,"i":"img/5617ef45947a078d.jpg","k":"50–100 元"},{"n":"海豹 神似海豹的多肉植物盆栽","c":"BM126171475770","s":"","p":59.0,"m":59.0,"i":"img/9c4cd3eba6d22f8f.jpg","k":"50–100 元"},{"n":"狼尾蕨 盆栽","c":"LWJ","s":"","p":99.0,"m":99.0,"i":"img/b208959e26004241.jpg","k":"50–100 元"},{"n":"瑞香苔玉","c":"BM85884779379","s":"","p":99.0,"m":99.0,"i":"img/09d0998314c89b3f.jpg","k":"50–100 元"},{"n":"瓜皮佛手虎尾兰|15cm 盆栽","c":"GPFSL","s":"","p":99.0,"m":0.0,"i":"img/5fbd0e387a118e3e.jpg","k":"50–100 元"},{"n":"白鬼大戟","c":"BM86182958459","s":"","p":69.0,"m":69.0,"i":"img/05dcdc17af21cf4b.jpg","k":"50–100 元"},{"n":"百合竹小造型  （白马为枯山水款） 盆栽","c":"BM66000127398","s":"","p":59.0,"m":59.0,"i":"img/62451bdca0fff4db.jpg","k":"50–100 元"},{"n":"眼镜蛇巢蕨 盆栽","c":"BM61814469947","s":"","p":69.0,"m":69.0,"i":"img/55d3597e7cd2d230.jpg","k":"50–100 元"},{"n":"精品大花仙客来 盆栽 30CM","c":"BM173868331363","s":"","p":99.0,"m":99.0,"i":"img/fdbc908487daacbd.jpg","k":"50–100 元"},{"n":"绿盆花叶鸭掌木 盆栽","c":"BM144099084980","s":"","p":99.0,"m":99.0,"i":"img/198d1b276f8ad081.jpg","k":"50–100 元"},{"n":"罗汉松咖啡盆 盆栽 20CM","c":"BM148712227712","s":"","p":59.0,"m":59.0,"i":"img/446bc9e85146fbc1.jpg","k":"50–100 元"},{"n":"罗汉松微景观 绿植 盆栽 25CM","c":"BM185868463586","s":"","p":99.0,"m":99.0,"i":"img/4f10145d81ce3f48.jpg","k":"50–100 元"},{"n":"蓝柱盆栽 多肉 30CM","c":"LZ","s":"","p":99.0,"m":99.0,"i":"img/c9352638c24ded86.jpg","k":"50–100 元"},{"n":"虹之玉缀化 10CM","c":"BM80095766792","s":"","p":99.0,"m":99.0,"i":"img/b8e8d21d11d54269.jpg","k":"50–100 元"},{"n":"酒瓶兰 小 盆栽","c":"JPLX","s":"25CM","p":69.0,"m":69.0,"i":"img/440f06913bce1473.jpg","k":"50–100 元"},{"n":"钱串 星乙女 多肉盆栽 10CM","c":"BM61814460914","s":"","p":99.0,"m":99.0,"i":"img/7787ca8a07ad4d4b.jpg","k":"50–100 元"},{"n":"钻石翡翠 满眼翠绿的绿植 盆栽","c":"BM61810129027","s":"","p":99.0,"m":99.0,"i":"img/a6a303aa348a3a31.jpg","k":"50–100 元"},{"n":"铁筷子 盆栽","c":"BM61810129985","s":"","p":69.0,"m":69.0,"i":"img/8d4b670591c0a3a7.jpg","k":"50–100 元"},{"n":"长叶皇后花烛 火鹤皇后 绿植 盆栽 40CM","c":"BM187671290092","s":"40CM","p":99.0,"m":99.0,"i":"img/be421150b4ddf28e.jpg","k":"50–100 元"},{"n":"长生草多肉组合盆栽","c":"BM187524817441","s":"","p":99.0,"m":99.0,"i":"img/dff3408ea7b2452a.jpg","k":"50–100 元"},{"n":"雀斑小姐橡皮树 盆栽","c":"BM61810127925","s":"","p":99.0,"m":99.0,"i":"img/eed9a721883c8a0d.jpg","k":"50–100 元"},{"n":"雪莹常春藤 雪ほたる绿植盆栽 10CM","c":"XYCCT","s":"","p":69.0,"m":0.0,"i":"img/87e670d387467787.jpg","k":"50–100 元"},{"n":"高山杜鹃 盆栽","c":"GSDJ","s":"","p":99.0,"m":0.0,"i":"img/e8ea382860e39b2b.jpg","k":"50–100 元"},{"n":"鸭掌木 绿植盆栽","c":"BM9254135464655604920","s":"","p":99.0,"m":99.0,"i":"img/4fd152b2aef3842e.jpg","k":"50–100 元"},{"n":"Agave 雷神龙舌兰 25CM 形态很MAN的多肉盆栽","c":"BM220928094857978","s":"","p":199.0,"m":199.0,"i":"img/7c6165a629823176.jpg","k":"100–300 元"},{"n":"Ap. 金玉满堂 大罗伞 富贵吉祥的红果结满树 年宵花卉","c":"BM87577018932","s":"","p":199.0,"m":199.0,"i":"img/6c0bfef39340741c.jpg","k":"100–300 元"},{"n":"Asparagus 蓬莱松 松竹草盆栽 绿植","c":"BM99755588622","s":"","p":299.0,"m":299.0,"i":"img/5a4cc56818c7461d.jpg","k":"100–300 元"},{"n":"Astilbe chinensis 落新妇 花卉 盆栽","c":"BM62241412764","s":"","p":199.0,"m":199.0,"i":"img/99d140073dd41fc8.jpg","k":"100–300 元"},{"n":"Begonia 虎斑秋海棠 蜘蛛秋海棠","c":"BM97772056847","s":"","p":139.0,"m":139.0,"i":"img/f6d75dd9f5232e3e.jpg","k":"100–300 元"},{"n":"Calathea 绒叶肖竹芋 形态优美花叶绿植 盆栽","c":"BM61814470884","s":"","p":169.0,"m":169.0,"i":"img/72b967afa2b73b51.jpg","k":"100–300 元"},{"n":"Camellia 越南抱茎茶 清新高雅的四季花卉 盆栽","c":"BM86091723249","s":"","p":169.0,"m":169.0,"i":"img/6257b1e329cdd44b.jpg","k":"100–300 元"},{"n":"Castanospermum 栗豆树 犹如元宝的吉祥树 绿植 盆栽","c":"BM8559481236","s":"","p":169.0,"m":169.0,"i":"img/5b69547cd0363c45.jpg","k":"100–300 元"},{"n":"Catharanthus 长春花 四时春 日日新花卉 盆栽","c":"BM66879993338","s":"","p":139.0,"m":139.0,"i":"img/bd04782523cd2bca.jpg","k":"100–300 元"},{"n":"Ceropegia 吊灯花 爱之蔓绿植盆栽 50CM垂长","c":"BM61810128288","s":"","p":169.0,"m":169.0,"i":"img/27a4fce72df107b4.jpg","k":"100–300 元"},{"n":"Chloro. 进口卷叶吊兰 金心吊兰 盆栽","c":"BM62627641959","s":"","p":199.0,"m":199.0,"i":"img/34185abf2497482f.jpg","k":"100–300 元"},{"n":"Dracaena 也门铁 充满文艺气息易养的大型植物 1M高","c":"BM9879490963","s":"","p":299.0,"m":299.0,"i":"img/497c1a172db38d02.jpg","k":"100–300 元"},{"n":"Ebony 乌木 美乌 多肉 盆栽","c":"BM80057488239","s":"","p":199.0,"m":199.0,"i":"img/baa0f4fdead265b3.jpg","k":"100–300 元"},{"n":"Epipremnum 麒麟叶 麒麟尾 绿植 盆栽","c":"BM64648523267","s":"","p":199.0,"m":199.0,"i":"img/2274e76a7206c193.jpg","k":"100–300 元"},{"n":"Euphorbia 霸王鞭 四面玲珑 多肉 盆栽","c":"BM66572532182","s":"","p":149.0,"m":149.0,"i":"img/7ecdfb33f35c5f6b.jpg","k":"100–300 元"},{"n":"Firesticks 红珊瑚 火红肉树多肉绿植盆栽30CM高","c":"BM61810125528","s":"","p":199.0,"m":199.0,"i":"img/7a193cb81bd6b10d.jpg","k":"100–300 元"},{"n":"Flame 漂亮的花叶络石  20CM高 绿植 盆栽","c":"BM67619285713","s":"","p":139.0,"m":139.0,"i":"img/9aeb48fb6153a579.jpg","k":"100–300 元"},{"n":"Fuchsia 惊艳的吊钟海棠礼品花卉 盆栽 30CM","c":"BM6179068963","s":"","p":139.0,"m":139.0,"i":"img/6285d8367a493eae.jpg","k":"100–300 元"},{"n":"Highway 海威秋海棠 盆栽 30CM","c":"BM173849627549","s":"","p":299.0,"m":299.0,"i":"img/549b8231a2dc1226.jpg","k":"100–300 元"},{"n":"Hippeastrum 朱顶红盆栽 石蜡朱顶红","c":"BM61814461521","s":"","p":199.0,"m":199.0,"i":"img/eb820bd9813ca900.jpg","k":"100–300 元"},{"n":"Lantana 五色梅 马缨丹 变色的漂亮小花卉 盆栽","c":"BM61777412616","s":"","p":199.0,"m":199.0,"i":"img/0619d0435454ddd2.jpg","k":"100–300 元"},{"n":"Lobelia 半边莲 长期开花的爆盆花绿植 盆栽 40CM高","c":"BM61814450554","s":"","p":139.0,"m":139.0,"i":"img/aea4571b92d8ddfe.jpg","k":"100–300 元"},{"n":"Lxora 龙船花盆栽 花期很长的缅甸国花","c":"BM95427874767","s":"","p":299.0,"m":299.0,"i":"img/38f07f6bc18e4d95.jpg","k":"100–300 元"},{"n":"Maranta 蜻蜓 叶蝉竹芋 盆栽 30CM","c":"BM61810127697","s":"","p":199.0,"m":199.0,"i":"img/2035d2ebf25b7812.jpg","k":"100–300 元"},{"n":"Meridian 女王花笠 扇贝石莲花 多肉  盆栽","c":"BM66474472897","s":"","p":299.0,"m":299.0,"i":"img/b1bedad506c31e26.jpg","k":"100–300 元"},{"n":"Myers 狐尾天门冬 狐尾天冬 狐尾武竹 绿植 盆栽","c":"BM67926290558","s":"","p":299.0,"m":299.0,"i":"img/cc0ea07107097999.jpg","k":"100–300 元"},{"n":"Narcissus 水仙花 洋水仙 亭亭玉立 清香四溢的水培年宵花卉 盆栽","c":"BM124368573626","s":"","p":139.0,"m":139.0,"i":"img/9ff567949f0ad467.jpg","k":"100–300 元"},{"n":"Nephrolepis 霸王蕨 仿佛到了热带雨林 绿植 盆栽","c":"BWJ","s":"","p":299.0,"m":299.0,"i":"img/dc75ff2125a61899.jpg","k":"100–300 元"},{"n":"Oxalis 紫叶酢浆草 紫色三叶草","c":"BM97793830078","s":"","p":139.0,"m":139.0,"i":"img/43ea9dbbf7fa1f66.jpg","k":"100–300 元"},{"n":"Philodendron 春羽 常年绿油油 绿植 盆栽 40CM高","c":"BM61810121138","s":"","p":199.0,"m":199.0,"i":"","k":"100–300 元"},{"n":"Pteridium 吉姆蕨 寓意平安清新耐养的澳洲蕨艺术盆栽","c":"Pteridium","s":"","p":139.0,"m":139.0,"i":"img/eb5082cce9e05395.jpg","k":"100–300 元"},{"n":"Pterocarpus santalinus 小叶紫檀 绿植 盆栽","c":"BM67619934857","s":"","p":199.0,"m":199.0,"i":"","k":"100–300 元"},{"n":"Rowl. 翡翠珠 情人泪佛珠花多肉 30CM垂长 盆栽","c":"BM61814471472","s":"","p":299.0,"m":299.0,"i":"img/da23c55baa326b2e.jpg","k":"100–300 元"},{"n":"Sedum 垂盆草 绿油油耐阴多肉盆栽","c":"BM96727461739","s":"","p":299.0,"m":299.0,"i":"img/2e3606ba6fba71a8.jpg","k":"100–300 元"},{"n":"Serissa 悬崖六月雪  盆栽 20CM","c":"BM64530248220","s":"","p":299.0,"m":299.0,"i":"img/44f00275a401e67f.jpg","k":"100–300 元"},{"n":"Stephania  金线吊乌龟 金钱龟 绿植 盆栽","c":"BM66474521669","s":"","p":199.0,"m":199.0,"i":"img/165d98937a00cbb6.jpg","k":"100–300 元"},{"n":"Tillandsia 松萝铁兰 气生倒长空气凤梨多肉 盆栽","c":"BM61814460738","s":"","p":199.0,"m":199.0,"i":"img/81f8d488f6e0e34e.jpg","k":"100–300 元"},{"n":"Xanadu 仙羽蔓绿绒 小天使 耐阴绿植 盆栽 40CM","c":"BM196113589952","s":"","p":139.0,"m":139.0,"i":"img/3804f2bff33de635.jpg","k":"100–300 元"},{"n":"ZZ 金钱木 风靡欧美耐阴耐干现代室内绿色植物 绿植盆栽","c":"BM93041074043","s":"","p":199.0,"m":199.0,"i":"img/a1e573c5c98d595e.jpg","k":"100–300 元"},{"n":"Zamia 墨西哥铁 美叶凤尾蕉 多肉 盆栽","c":"BM83819507950","s":"","p":299.0,"m":299.0,"i":"img/5425a2afe3575211.jpg","k":"100–300 元"},{"n":"停售旧品","c":"BM61814455275","s":"","p":199.0,"m":199.0,"i":"img/2b1265b2d33912be.jpg","k":"100–300 元"},{"n":"冬青 盆栽 绿植","c":"BM78542501334","s":"","p":299.0,"m":299.0,"i":"img/da2f62d828ceb06e.jpg","k":"100–300 元"},{"n":"卷叶垂榕 形态奇特的卷叶榕绿植盆栽 40CM","c":"BM61810122828","s":"","p":139.0,"m":139.0,"i":"img/35a079eec3ff7488.jpg","k":"100–300 元"},{"n":"发财树盆景 盆栽 50CM","c":"FCS50","s":"","p":199.0,"m":199.0,"i":"img/e645717bca83911d.jpg","k":"100–300 元"},{"n":"大叶伞40CM高 土培水培 盆栽","c":"BM63910686679","s":"","p":199.0,"m":199.0,"i":"","k":"100–300 元"},{"n":"富贵蕨 龙船蕨 赤头蕨 耐活的大型蕨类 盆栽","c":"BM92424856739","s":"","p":199.0,"m":199.0,"i":"img/9feeaf4b05faeb1d.jpg","k":"100–300 元"},{"n":"惠比寿大黑系块根多肉｜约14cm 盆栽","c":"HBSDH","s":"","p":169.0,"m":0.0,"i":"img/1bb78a31012f846f.jpg","k":"100–300 元"},{"n":"旧款停售","c":"BM61814453720","s":"","p":169.0,"m":169.0,"i":"img/b5e6018fb60aa945.jpg","k":"100–300 元"},{"n":"柳叶麒麟 盆栽","c":"BM96151059468","s":"","p":199.0,"m":199.0,"i":"img/7e1a07bab500a030.jpg","k":"100–300 元"},{"n":"熊猫 绿植 盆栽","c":"BM6273918841","s":"","p":280.0,"m":280.0,"i":"img/3e16ff307499b6d9.jpg","k":"100–300 元"},{"n":"祈愿之冠 (花叶球兰) 盆栽","c":"BM96700231074","s":"","p":299.0,"m":299.0,"i":"img/01eb73db1c438c7a.jpg","k":"100–300 元"},{"n":"签名树 盆栽 40CM","c":"BM191292812521","s":"","p":139.0,"m":139.0,"i":"img/58180ea7fa83c484.jpg","k":"100–300 元"},{"n":"红边龙血树 千年木 马尾铁 绿植 盆栽","c":"BM65414282022","s":"","p":299.0,"m":299.0,"i":"img/50cd51f981fb2a1e.jpg","k":"100–300 元"},{"n":"绿天鹅绒海芋 聚宝盆  盆栽 25CM","c":"BM85344372549","s":"","p":139.0,"m":139.0,"i":"img/17927760087edda4.jpg","k":"100–300 元"},{"n":"花叶球兰小 盆栽 12CM","c":"HYQL","s":"","p":139.0,"m":99.0,"i":"img/9e928f8f879e20c6.jpg","k":"100–300 元"},{"n":"苔藓圣诞树","c":"B1355","s":"","p":199.0,"m":199.0,"i":"img/d523fa795dee5b4e.jpg","k":"100–300 元"},{"n":"虎皮兰 绿植 盆栽 50CM高","c":"BM61810125797","s":"","p":159.0,"m":159.0,"i":"img/edbf2cff816e8c0c.jpg","k":"100–300 元"},{"n":"蜈蚣珊瑚 青龙 怪龙 龙凤木 多肉 盆栽","c":"BM65582927623","s":"","p":199.0,"m":199.0,"i":"img/dbc3180374d9d9bc.jpg","k":"100–300 元"},{"n":"蝴蝶兰青苹果 （绿色） 盆栽","c":"HDLQPG","s":"","p":199.0,"m":199.0,"i":"img/0f0b48bed731d168.jpg","k":"100–300 元"},{"n":"诺贝松圣诞树","c":"BM86494175650","s":"","p":299.0,"m":299.0,"i":"","k":"100–300 元"},{"n":"跳舞兰 盆栽","c":"BM61810128667","s":"","p":299.0,"m":299.0,"i":"img/f177369f32578b9f.jpg","k":"100–300 元"},{"n":"金钱龟 绿植 盆栽","c":"BM6558290900","s":"","p":280.0,"m":280.0,"i":"img/750b0ca83e47f2c5.jpg","k":"100–300 元"},{"n":"铁兰 紫花凤梨 盆栽","c":"BM89583993216","s":"","p":299.0,"m":299.0,"i":"img/d50fac2d32d1c2b9.jpg","k":"100–300 元"},{"n":"银龙海芋 白犀牛","c":"BM70842313672","s":"","p":139.0,"m":139.0,"i":"img/40f70ea6487d1397.jpg","k":"100–300 元"},{"n":"锯齿昙花 鱼骨令箭 盆栽","c":"BM84768831332","s":"","p":299.0,"m":299.0,"i":"img/5420ee2b27dcff70.jpg","k":"100–300 元"},{"n":"镜面草造型 绿植 盆栽","c":"BM65582927075","s":"","p":199.0,"m":199.0,"i":"img/86b7d12e18bb2451.jpg","k":"100–300 元"},{"n":"马蹄莲盆栽","c":"BM61777170612","s":"","p":139.0,"m":139.0,"i":"","k":"100–300 元"},{"n":"马达加斯加茉莉 花卉盆栽","c":"BM61790687469","s":"","p":199.0,"m":199.0,"i":"img/5d7c4717da11c940.jpg","k":"100–300 元"},{"n":"Acer 鸡爪枫 红似火的绿植 盆栽 80CM","c":"BM164713431029","s":"","p":499.0,"m":499.0,"i":"img/0b445ea8fdf9193e.jpg","k":"300 元以上"},{"n":"Aga. 翡翠盘 狐尾龙舌兰 多肉 盆栽 60CM","c":"BM63527455472","s":"","p":999.0,"m":999.0,"i":"img/029f50e34e4184e8.jpg","k":"300 元以上"},{"n":"Agave 吹上龙舌兰 常绿耐干 盆栽 50CM","c":"BM154009282684","s":"","p":999.0,"m":999.0,"i":"img/23176569cac20431.jpg","k":"300 元以上"},{"n":"Alocasia 滴水观音 海芋 大型观叶植物 盆栽","c":"BM69207603446","s":"","p":799.0,"m":799.0,"i":"img/4eacfc80d90f490c.jpg","k":"300 元以上"},{"n":"Alsophila 观音莲 绿植  盆栽","c":"BM65582983860","s":"","p":889.0,"m":889.0,"i":"img/56bacb18a3212b5b.jpg","k":"300 元以上"},{"n":"Artocarpus 面包树 盆栽 130CM","c":"BM66474428658","s":"","p":499.0,"m":499.0,"i":"img/51e3005cdd9b30ba.jpg","k":"300 元以上"},{"n":"Bamboo 毛竹造型 宁可食无肉，不可居无竹 绿植 盆栽","c":"BM65582963625","s":"","p":399.0,"m":399.0,"i":"img/2824d2469d5ab36e.jpg","k":"300 元以上"},{"n":"Bamboo 竻竹 勒竹 绿植 盆栽","c":"BM65583491669","s":"","p":999.0,"m":999.0,"i":"img/1a1de3b1dca213e4.jpg","k":"300 元以上"},{"n":"Bamboo 红竹 形态优美的东方竹微景观  盆栽","c":"BM10310421009","s":"","p":399.0,"m":399.0,"i":"img/744d1f6130de74cf.jpg","k":"300 元以上"},{"n":"Begonia 斑叶竹节秋海棠 绿植 盆栽","c":"BM90503142329","s":"","p":999.0,"m":999.0,"i":"img/0a17149a17c1cfb9.jpg","k":"300 元以上"},{"n":"Canarium 橄榄树 山榄 盆栽","c":"BM97872915034","s":"","p":999.0,"m":999.0,"i":"img/11ef3df0480cebf2.jpg","k":"300 元以上"},{"n":"Cereoideae 龙卷风 螺旋仙人柱 多肉 盆栽","c":"BM88733269754","s":"","p":999.0,"m":999.0,"i":"img/8d4e8474c3d0bf30.jpg","k":"300 元以上"},{"n":"Clerodendrum 垂茉莉  盆栽","c":"BM88290985386","s":"","p":799.0,"m":799.0,"i":"img/5d6f05deaa51d59c.jpg","k":"300 元以上"},{"n":"Coccoloba 海葡萄 耐干易养的美丽木植 盆栽","c":"Coccoloba","s":"","p":599.0,"m":599.0,"i":"img/8721a140ccafdec8.jpg","k":"300 元以上"},{"n":"Crossostephium 芙蓉菊 玉芙蓉 千年艾 绿植 盆栽","c":"BM64408130956","s":"","p":599.0,"m":599.0,"i":"img/94d902e766bd60c1.jpg","k":"300 元以上"},{"n":"Cupressus 柏木 文人柏 盆栽 1M","c":"BM165100522819","s":"","p":1399.0,"m":1399.0,"i":"img/db4d2f5048b48fa5.jpg","k":"300 元以上"},{"n":"Cy. 墨兰 开花香四溢 诗画中的国兰 盆栽","c":"BM61810120662","s":"","p":499.0,"m":499.0,"i":"img/bc2b6102b82c76b8.jpg","k":"300 元以上"},{"n":"Cy. 香花兰花 四季兰 芳香四溢的花卉 盆栽","c":"BM61810122322","s":"","p":399.0,"m":399.0,"i":"img/892c44c7b201c474.jpg","k":"300 元以上"},{"n":"Cycas 铁树 云南铁树 北欧风简约绿植 盆栽","c":"BM71433135520","s":"","p":399.0,"m":399.0,"i":"img/ef3a1a57b480294c.jpg","k":"300 元以上"},{"n":"Cymbidium 大花惠兰 花卉 盆栽 高60CM起","c":"BM61814464882","s":"","p":499.0,"m":499.0,"i":"img/36eea4db1d7ce0f9.jpg","k":"300 元以上"},{"n":"D. 狼尾蕨 盆栽","c":"BM88379248398","s":"","p":599.0,"m":599.0,"i":"img/7e2699412f101cba.jpg","k":"300 元以上"},{"n":"Dischidia 纽扣藤 风不动翡翠吊兰 多肉植物 垂吊 盆栽","c":"BM64550423614","s":"","p":399.0,"m":399.0,"i":"img/7d0837c927afacfc.jpg","k":"300 元以上"},{"n":"Dra. 小密叶龙血树 绿植盆栽 50CM","c":"BM165828283845","s":"","p":399.0,"m":399.0,"i":"img/ce59ef15c6a4db9a.jpg","k":"300 元以上"},{"n":"Dracaena 密叶百合竹 柳叶龙血树 绿植盆栽","c":"BM123800859688","s":"","p":999.0,"m":999.0,"i":"img/18b2c880a81522c9.jpg","k":"300 元以上"},{"n":"Dracaena 绿叶千年木 耐阴养眼的居家绿植  盆栽","c":"BM150446065275","s":"","p":799.0,"m":799.0,"i":"img/5f04bafd5b76891f.jpg","k":"300 元以上"},{"n":"Eucalyptus 尤加利树 芳香驱蚊的桉树 盆栽","c":"BM71722784025","s":"","p":699.0,"m":699.0,"i":"img/fabf8c358bd424e3.jpg","k":"300 元以上"},{"n":"Euphorbia 光棍树 绿玉树 多肉 盆栽","c":"BM63489649990","s":"","p":399.0,"m":399.0,"i":"img/d841fbf5ee873f21.jpg","k":"300 元以上"},{"n":"Euphorbia 皱叶麒麟 多肉 盆栽","c":"BM67345780992","s":"","p":999.0,"m":999.0,"i":"img/7c5db016da3ab4fc.jpg","k":"300 元以上"},{"n":"Euphorbia 银角珊瑚 盆栽","c":"BM158889817171","s":"","p":799.0,"m":799.0,"i":"img/814b44830d575216.jpg","k":"300 元以上"},{"n":"Ficus 三角榕 爱心榕 绿植 盆栽","c":"BM64533525626","s":"","p":399.0,"m":399.0,"i":"img/0f1bc53c67c27e0a.jpg","k":"300 元以上"},{"n":"Fort. 金柑 金澄挂满树 金桔  年宵花 盆栽","c":"BM86190448639","s":"","p":599.0,"m":599.0,"i":"img/0fad5c3cba93fe68.jpg","k":"300 元以上"},{"n":"Garcinia 福木 福树 绿澄澄的漂亮居家绿植 盆栽 2M","c":"BM85472784371","s":"","p":999.0,"m":999.0,"i":"img/41b1221a5678fc73.jpg","k":"300 元以上"},{"n":"Golden Leaves 黄金榕 绿植盆栽 130CM","c":"BM6352738737","s":"","p":499.0,"m":499.0,"i":"img/0af50f49a0a63ea2.jpg","k":"300 元以上"},{"n":"Hylocereus 大仙人柱 量天尺 四季常青的多肉类盆栽","c":"BM99805411664","s":"","p":999.0,"m":999.0,"i":"img/3491c6c342804345.jpg","k":"300 元以上"},{"n":"Jatropha 佛肚树 开漂亮的花 多肉 盆栽","c":"BM64565708522","s":"","p":499.0,"m":499.0,"i":"img/fa4633f94d2a41b0.jpg","k":"300 元以上"},{"n":"Juniperus 中华刺柏 万古长青的绿植 盆栽","c":"BM96150495133","s":"","p":799.0,"m":799.0,"i":"img/b4eaef08ba92f5c2.jpg","k":"300 元以上"},{"n":"Mapula 流泉枫 红枫 日本唯美园艺绿植 盆栽","c":"BM94543161821","s":"","p":999.0,"m":999.0,"i":"img/6f025b0f7aeefcad.jpg","k":"300 元以上"},{"n":"Medinilla 宝莲灯 花开美丽的珍贵花卉 盆栽","c":"BM61814464073","s":"","p":699.0,"m":699.0,"i":"img/1cb78cb3471fdd19.jpg","k":"300 元以上"},{"n":"Medusa 美杜莎造型空气凤梨 盆栽 30CM","c":"BM154069684921","s":"","p":499.0,"m":499.0,"i":"img/23518523d7306fa2.jpg","k":"300 元以上"},{"n":"Metasequoia 人工繁育水杉 梳子杉 绿植 盆栽","c":"BM99996912578","s":"","p":499.0,"m":499.0,"i":"img/f5ed50e50b049185.jpg","k":"300 元以上"},{"n":"Monstera 龟背竹 耐阴的室内植物 盆栽","c":"BM7172249599","s":"","p":699.0,"m":699.0,"i":"img/7839b54e7e5e9a08.jpg","k":"300 元以上"},{"n":"Penis 成程柱 鸡鸡柱 恶搞仙人掌 多肉 盆栽","c":"BM87787893624","s":"","p":599.0,"m":599.0,"i":"img/804bcfce7c65aed1.jpg","k":"300 元以上"},{"n":"Phil. 蔓绿绒 寓意轻松快乐的喜林芋 盆栽 60CM","c":"Philodendron","s":"","p":399.0,"m":399.0,"i":"img/a3e67505413b2291.jpg","k":"300 元以上"},{"n":"Philodendron 提根大春羽 绿植 盆栽","c":"BM61749268747","s":"","p":499.0,"m":499.0,"i":"img/1f02586f42ae5508.jpg","k":"300 元以上"},{"n":"Pinus 黑松 小盆景 盆栽 40CM","c":"BM173799066591","s":"","p":399.0,"m":399.0,"i":"img/2cc5fbbeceb00e2b.jpg","k":"300 元以上"},{"n":"Podocarpus 罗汉松 盆栽  55CM","c":"BM187622205774","s":"","p":499.0,"m":499.0,"i":"img/6e33d5123dd8f72e.jpg","k":"300 元以上"},{"n":"Rhaphiolepis 恒春石斑木 盆栽 100CM","c":"BM154237934666","s":"","p":3999.0,"m":3999.0,"i":"img/10c31babf21228cd.jpg","k":"300 元以上"},{"n":"Rhapis 金山棕 多裂棕竹 精致的小棕榈盆栽 1.2M","c":"BM150445427468","s":"","p":599.0,"m":599.0,"i":"img/9b2809f2d350ef85.jpg","k":"300 元以上"},{"n":"Rubber 黑金刚大橡皮树 盆栽 160CM","c":"BM9098610540","s":"","p":599.0,"m":599.0,"i":"img/8616f42185427312.jpg","k":"300 元以上"},{"n":"Sedum 老桩绿龟卵 耐阴多肉 盆栽","c":"Sedum","s":"","p":399.0,"m":399.0,"i":"img/cecd7f08ef8f532a.jpg","k":"300 元以上"},{"n":"Skimmia 紫玉珊瑚 茵芋 进口年宵花卉盆栽","c":"BM61814463887","s":"","p":499.0,"m":499.0,"i":"img/d7093ec7fed37dca.jpg","k":"300 元以上"},{"n":"Staghorn 鹿蕨 鹿角蕨 盆栽","c":"BM6181445186","s":"","p":599.0,"m":599.0,"i":"img/b6ef097f628e4fa5.jpg","k":"300 元以上"},{"n":"Stringray 黄貂鱼海芋 黄貂竹芋 盆栽","c":"BM99915724091","s":"","p":599.0,"m":599.0,"i":"img/7ed3c74fa63e558b.jpg","k":"300 元以上"},{"n":"Umbrella 日本大叶伞 大型绿植 盆栽","c":"BM62585927298","s":"","p":599.0,"m":599.0,"i":"img/3461872bfc644286.jpg","k":"300 元以上"},{"n":"Zebrina 斑马竹芋荷兰高端进口绿植盆栽 60CM","c":"BM61814463969","s":"","p":499.0,"m":499.0,"i":"img/db7e47f35616940d.jpg","k":"300 元以上"},{"n":"五針松 日本大阪五针松 绿植造型 盆栽","c":"BM103104650019","s":"","p":1399.0,"m":1399.0,"i":"img/ec5e7024e4d988cd.jpg","k":"300 元以上"},{"n":"北美冬青盆栽150CM","c":"BMDQ150","s":"150","p":1999.0,"m":1999.0,"i":"img/fdbb485fa9067b17.jpg","k":"300 元以上"},{"n":"卷叶昙花 琼花","c":"BM97880421378","s":"","p":799.0,"m":799.0,"i":"img/3bc7ae842647b982.jpg","k":"300 元以上"},{"n":"双色喜炮凤梨 盆栽 50CM","c":"BM230115014801138","s":"红黄","p":399.0,"m":399.0,"i":"img/d1f429cc2c041f64.jpg","k":"300 元以上"},{"n":"多花小香兰 儒雅的新中式花卉  盆栽 40CM","c":"BM89191459123","s":"","p":399.0,"m":399.0,"i":"img/39fddba831da1aed.jpg","k":"300 元以上"},{"n":"大发财树 盆栽","c":"BM69216431081","s":"","p":999.0,"m":999.0,"i":"img/c61c786e62ec34f9.jpg","k":"300 元以上"},{"n":"大柠檬树 盆栽 180CM","c":"BM221206759487387","s":"","p":1299.0,"m":1299.0,"i":"img/e8a108379e8a3e57.jpg","k":"300 元以上"},{"n":"大绿叶百合竹 盆栽 2M","c":"BM61790688569","s":"","p":399.0,"m":399.0,"i":"img/efabc4fdb5efbc04.jpg","k":"300 元以上"},{"n":"大酒瓶兰 盆栽 60CM","c":"BM71132673685","s":"","p":799.0,"m":799.0,"i":"img/1744b8716a9b19f4.jpg","k":"300 元以上"},{"n":"大酒瓶兰落地盆栽","c":"BM150000147526","s":"","p":999.0,"m":999.0,"i":"img/63619712153ea71a.jpg","k":"300 元以上"},{"n":"大龙血树 落地盆栽 150CM","c":"BM62589494930","s":"","p":999.0,"m":999.0,"i":"img/1183c7a5c033fc68.jpg","k":"300 元以上"},{"n":"密叶猴耳环  盆栽","c":"BM65583085411","s":"","p":499.0,"m":499.0,"i":"img/6eeff7e941922a79.jpg","k":"300 元以上"},{"n":"密叶龙血树 棕色盆 盆栽 1.2M","c":"BM241128833473533","s":"","p":499.0,"m":499.0,"i":"img/ad3bfbce1712e66f.jpg","k":"300 元以上"},{"n":"小柠檬树 盆栽 80CM","c":"BM221206917742209","s":"","p":399.0,"m":0.01,"i":"img/65f890a1f1eac24d.jpg","k":"300 元以上"},{"n":"巨凤之卵 盆栽","c":"BM230626361057394","s":"","p":5999.0,"m":5999.0,"i":"img/fddf578b862ce5be.jpg","k":"300 元以上"},{"n":"巨硫桑 盆栽","c":"BM63626910578","s":"","p":699.0,"m":699.0,"i":"img/1c1b547f22afc81b.jpg","k":"300 元以上"},{"n":"巴西木 香龙血树 盆栽 40CM","c":"BM164234064247","s":"","p":399.0,"m":399.0,"i":"img/49e2b4789aeca7bc.jpg","k":"300 元以上"},{"n":"彩叶签名树 盆栽","c":"CYQMS","s":"","p":1999.0,"m":1999.0,"i":"img/fcc42909e6bf1627.jpg","k":"300 元以上"},{"n":"槲寄生掌 倾泻的瀑布开花丝苇多肉 盆栽","c":"BM61814451927","s":"","p":599.0,"m":599.0,"i":"img/725614c640904a2a.jpg","k":"300 元以上"},{"n":"步行者虎尾兰 盆栽","c":"BXZHWL","s":"BXZHWL","p":399.0,"m":0.0,"i":"img/8ef0c3f04bd42dcb.jpg","k":"300 元以上"},{"n":"澳洲杉 盆栽","c":"BM68246666081","s":"","p":799.0,"m":799.0,"i":"","k":"300 元以上"},{"n":"澳洲杉苔藓球 盆栽 30CM","c":"BM187584261631","s":"","p":499.0,"m":499.0,"i":"img/a85f7ef3075fa184.jpg","k":"300 元以上"},{"n":"猴尾柱 九尾狐 多肉 盆栽","c":"BM66474520210","s":"","p":399.0,"m":399.0,"i":"img/2f59a1327b4610cb.jpg","k":"300 元以上"},{"n":"碧雷鼓 形态奇特的耐干植物 盆栽 1M","c":"BM187780350657","s":"","p":499.0,"m":499.0,"i":"img/1799f754c881ae92.jpg","k":"300 元以上"},{"n":"红玉珠 盆栽 40CM","c":"HYZ","s":"","p":499.0,"m":499.0,"i":"img/31532165bc0d7d73.jpg","k":"300 元以上"},{"n":"绿巨人 盆栽","c":"LJR","s":"","p":1999.0,"m":0.0,"i":"img/bf0bbd91857ac5d2.jpg","k":"300 元以上"},{"n":"绿帝王 蔓绿绒盆栽100","c":"LDW","s":"LDW","p":1999.0,"m":0.0,"i":"img/f039511563b8e6bb.jpg","k":"300 元以上"},{"n":"观崖 滴水循环石盆景微景观 盆景 须接电 盆栽","c":"BM169573148064","s":"","p":3999.0,"m":3999.0,"i":"img/27b8fe3df00eedb0.jpg","k":"300 元以上"},{"n":"金丝猴蕨 绿植 盆栽","c":"BM65590256779","s":"","p":399.0,"m":399.0,"i":"img/3a52dd35a8c9ff9a.jpg","k":"300 元以上"},{"n":"金边龙血树 金百合竹 绿植盆栽","c":"BM66334281878","s":"","p":999.0,"m":999.0,"i":"img/87e743f5a2bd0ea6.jpg","k":"300 元以上"},{"n":"雀舌黄杨 造型珍贵的东方盆景 盆栽 50CM","c":"BM92541536813","s":"","p":2999.0,"m":2999.0,"i":"img/092b87cb00df5000.jpg","k":"300 元以上"},{"n":"鸭掌木 净化空气的绿植 盆栽","c":"BM93565712241","s":"","p":499.0,"m":499.0,"i":"img/e5c0ff91ae57659a.jpg","k":"300 元以上"},{"n":"鸭掌木盆栽 50CM","c":"YZM50","s":"","p":399.0,"m":399.0,"i":"img/5ea19e1eb5d6a4e9.jpg","k":"300 元以上"},{"n":"龙兰蝴蝶兰盆栽","c":"LLHDL","s":"LLHDL","p":399.0,"m":0.0,"i":"img/03fae84270794065.jpg","k":"300 元以上"},{"n":"棉花糖仙人柱30CM盆栽","c":"MHTXRZ","s":"MHTXRZ","p":0.0,"m":0.0,"i":"img/2999ce586f576917.jpg","k":"未标价"}],"meta":{"total":314,"pics":306,"cats":["100–300 元","300 元以上","50 元以下","50–100 元","未标价"],"pricelo":4.9,"pricehi":5999.0,"built":"2026-10-27 15:55","ui":{"title":"绿植图鉴","h1":"绿植<em>图鉴</em>","subkind":"绿植盆栽目录","unit":"款","catword":"价位","file":"绿植图鉴.html","ph":"搜绿植名 / 编码，例如 龟背竹、仙人柱、MHTXRZ","empty":"没找到这样的绿植","icon":"叶片图标"}}};
+const KC = {'玫瑰':'#e0889a','进口玫瑰':'#cf7488','康乃馨':'#e8a4b8','绣球':'#93aed4',
+  '百合':'#ddc98e','洋桔梗':'#bb9ed0','向日葵':'#dfbc42','非洲菊':'#dd8a5c',
+  '艺菊':'#c9a862','芍药':'#df9cc0','球根':'#9dbf80','配花':'#a8ccbb',
+  '枝叶':'#7fae6e','果子':'#cf8465','其他':'#c2b8ac',
+  '50 元以下':'#9dbf80','50–100 元':'#7fae6e','100–300 元':'#c9a862',
+  '300 元以上':'#dd8a5c','未标价':'#c2b8ac','未分类':'#c2b8ac'};
+
+function ph(k){
+  const c = KC[k] || '#c2b8ac';
+  let p = '';
+  for(let i=0;i<5;i++) p += '<ellipse cx="0" cy="-19" rx="11.5" ry="17.5" transform="rotate('+(i*72)+')"/>';
+  return '<svg viewBox="0 0 100 100" aria-hidden="true"><g transform="translate(50,44)" fill="'+c+'">'
+    + p + '<circle cx="0" cy="0" r="8.5" fill="#fff" opacity=".62"/></g>'
+    + '<path d="M50 62 L50 88" stroke="'+c+'" stroke-width="3" stroke-linecap="round" opacity=".55"/>'
+    + '<path d="M50 74 q-13 -5 -17 -14 q13 0 17 14z" fill="'+c+'" opacity=".45"/></svg>';
+}
+/* 占位底：按品种给一层极淡的色（8 位 hex 的末两位 = alpha），让"没图"也分得出品类 */
+const tint = k => (KC[k] || '#c2b8ac') + '1f';
+const esc = s => String(s==null?'':s).replace(/[&<>"]/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[m]));
+/* ⭐ 搜索高亮：搜"玫瑰"时把名称里的"玫瑰"标出来（方便确认命中在哪） */
+function hl(s, q){
+  const t = esc(s);
+  if(!q) return t;
+  try{
+    return t.replace(new RegExp('(' + esc(q).replace(/[.*+?^${}()|[\]\\]/g,'\\$&') + ')', 'gi'), '<mark>$1</mark>');
+  }catch(e){ return t; }
+}
+
+/* 七牛：列表用 !200x200（约 10 KB）；大图按需换 ?imageView2/0/w/1000
+   ⚠️ 图有**两种 CDN**（七牛 `!200x200` / yzcdn `?imageView2/1/w/200/h/200`）
+      ⇒ 先按 `!` 与 `?` 各切一刀拿到裸 URL，再统一贴 imageView2。 */
+function big(u){
+  if(!u) return '';
+  return u.split('!')[0].split('?')[0] + '?imageView2/0/w/1000';
+}
+
+const S = { q:'', cat:'', sort:'cat', onlyPic:false, band:'', grp:true };
+const ROWS = DATA.rows, META = DATA.meta;
+/* ⭐ 共用图 = 同类参考（见在售图鉴同款注释）：图鉴不撤图，但标清楚 */
+const IMG_N = {};
+ROWS.forEach(r => { if(r.i) IMG_N[r.i] = (IMG_N[r.i] || 0) + 1; });
+const refImg = r => !!r.i && IMG_N[r.i] > 1;
+let GVIEW = [];                                /* 当前视图（详情按它翻页） */
+
+document.getElementById('sub').textContent =
+  '《只和花》' + META.ui.subkind + ' · ' + META.total + ' ' + META.ui.unit + ' · ' + META.cats.length + ' 个' + META.ui.catword + ' · '
+  + META.pics + ' ' + META.ui.unit + '有图';
+document.getElementById('fTotal').textContent = META.total;
+document.getElementById('fUnit').textContent = META.ui.unit;
+document.getElementById('fBuilt').textContent = META.built || '—';
+document.getElementById('fPic').textContent = Math.round(100*META.pics/META.total) + '%';
+
+/* 品种 chips */
+(function(){
+  const box = document.getElementById('cats');
+  const cnt = {};
+  ROWS.forEach(r => cnt[r.k] = (cnt[r.k]||0)+1);
+  const list = ['', ...META.cats];
+  box.innerHTML = '<button class="chip only" data-only="1">只看有图<i>' + META.pics + '</i></button>'
+    + list.map(k =>
+      '<button class="chip' + (k===''?' on':'') + '" data-k="' + esc(k) + '">'
+      + (k==='' ? '全部' : esc(k)) + '<i>' + (k===''?ROWS.length:cnt[k]) + '</i></button>').join('');
+  box.addEventListener('click', e => {
+    const b = e.target.closest('.chip'); if(!b) return;
+    if(b.dataset.only){
+      S.onlyPic = !S.onlyPic;
+      b.classList.toggle('on', S.onlyPic);
+      return render();
+    }
+    S.cat = b.dataset.k;
+    box.querySelectorAll('.chip:not(.only)').forEach(c => c.classList.toggle('on', c===b));
+    render();
+  });
+})();
+
+/* 价位档（方便"我要 100 以内的"这种问法） */
+const BANDS = { a:[0,50], b:[50,100], c:[100,300], d:[300,1e9] };
+function inBand(p){
+  if(!S.band) return true;
+  const b = BANDS[S.band];
+  return (p || 0) >= b[0] && (p || 0) < b[1];
+}
+
+function view(){
+  const q = S.q.trim().toLowerCase();
+  let a = ROWS.filter(r => {
+    if(S.onlyPic && !r.i) return false;
+    if(S.cat && r.k !== S.cat) return false;
+    if(!inBand(r.p)) return false;
+    if(!q) return true;
+    return (r.n||'').toLowerCase().includes(q) || (r.c||'').toLowerCase().includes(q);
+  });
+  if(S.sort === 'plo') a.sort((x,y)=>(x.p||1e9)-(y.p||1e9));
+  else if(S.sort === 'phi') a.sort((x,y)=>(y.p||-1)-(x.p||-1));
+  else if(S.sort === 'nm') a.sort((x,y)=>x.n.localeCompare(y.n,'zh'));
+  return a;
+}
+
+/* ══════════════════════════════════════════════════════════
+   ⭐ 熟练度徽章 —— 「通过学习来获取图鉴」
+   ------------------------------------------------------------
+   用户原话：「可以通过**学习来获取**鲜花或者植物图鉴，这样来**促进学习**。
+   游戏中的**掌握熟练度**这样」
+
+   小游戏里每答对一款就 +1，这里**读同一份数据**（`onlyflowers.mastery.v1`）点亮星星：
+     ★ 生疏 · ★★ 熟悉 · ★★★ 熟练 · ★★★★ 精通
+
+   ⚠️⚠️ 这段 `shortName()` **必须跟小游戏里那份一模一样** ——
+      玩的时候存的是短名（削过规格/英文），图鉴里是长名；
+      算法不一致 ⇒ **玩完回来看图鉴一颗星都不亮**（数据对不上，而且不报错）。
+      ⇒ 改这里必须同步改 `_game2-tpl.html`（两边是同源的两份拷贝）。
+   ══════════════════════════════════════════════════════════ */
+const MK = 'onlyflowers.mastery.v1';
+function shortName(x){
+  let s = String(x == null ? '' : x).trim();
+  s = s.replace(/[|｜].*$/, '');
+  s = s.replace(/[（(][^）)]*[）)]/g, '');
+  s = s.replace(/\s+[A-Za-z][A-Za-z\s.\'-]*$/, '');
+  s = s.replace(/\s*\d+\s*(cm|CM|厘米).*$/, '');
+  s = s.replace(/\s*(盆栽|桌面盆栽|多头|单头|进口|染色)\s*$/, '');
+  s = s.replace(/\s+/g, ' ').replace(/^[\s\-·|/｜]+|[\s\-·|/｜]+$/g, '');
+  if(!s) s = String(x || '').slice(0, 12);
+  return s.slice(0, 13);
+}
+function mAll(){ try{ return JSON.parse(localStorage.getItem(MK) || '{}') || {}; }catch(e){ return {}; } }
+function mLevel(nm){
+  const e = mAll()[shortName(nm)];
+  if(!e) return 0;
+  const ok = e[0] || 0;
+  return ok >= 10 ? 4 : ok >= 6 ? 3 : ok >= 3 ? 2 : ok >= 1 ? 1 : 0;
+}
+const MNAME = ['', '生疏', '熟悉', '熟练', '精通'];
+function mBadge(nm){
+  const lv = mLevel(nm);
+  return lv > 0 ? '<span class="mstar" title="' + MNAME[lv] + '">' + '★'.repeat(lv) + '</span>' : '';
+}
+/* 顶部那行统计：学会了几款（★★ 以上算"熟悉了"） */
+function mStats(){
+  const m = mAll();
+  const lv = k => { const e = m[k]; const ok = e ? (e[0] || 0) : 0;
+    return ok >= 10 ? 4 : ok >= 6 ? 3 : ok >= 3 ? 2 : ok >= 1 ? 1 : 0; };
+  const n2 = Object.keys(m).filter(k => lv(k) >= 2).length;
+  const n4 = Object.keys(m).filter(k => lv(k) >= 4).length;
+  return { n2, n4, total: Object.keys(m).length };
+}
+
+function cardHtml(r, q){
+  const has = !!r.i;
+  const price = r.p > 0
+    ? '<span class="now"><s>¥</s>' + r.p + '</span>'
+      + (r.m > 0 && Math.abs(r.m - r.p) > 0.009 ? '<span class="min">最低 ¥' + r.m + '</span>' : '')
+    : '<span class="none">未标价</span>';
+  return '<article class="card" data-i="' + esc(r.i) + '">'
+    + '<div class="pic' + (has?' hasimg':'') + '">'
+    +   (has ? '<img src="' + esc(r.i) + '" alt="' + esc(r.n) + '" loading="lazy" decoding="async" referrerpolicy="no-referrer">'
+            : '<div class="ph" style="background:' + tint(r.k) + '">' + ph(r.k) + '</div>')
+    +   (has && refImg(r) ? '<span class="cvRef">同类参考图</span>' : '')
+    +   (has ? '<span class="zoom">⤢</span>' : '')
+    +   mBadge(r.n)
+    + '</div>'
+    + '<div class="body">'
+    +   '<div class="nm">' + hl(r.n, q) + '</div>'
+    +   '<div class="meta">' + (r.s ? '<b>' + esc(r.s) + '</b>' : '<b>—</b>')
+    +     (r.c ? '<span>' + esc(r.c) + '</span>' : '') + '</div>'
+    +   '<div class="price">' + price + '</div>'
+    + '</div></article>';
+}
+
+function render(){
+  const a = view(), g = document.getElementById('grid'), q = S.q.trim();
+  GVIEW = a;                                   /* ⚠️ 详情按**当前视图**翻页，不用全局下标 */
+  document.getElementById('cnt').textContent = a.length + ' / ' + ROWS.length + ' 条';
+  if(!a.length){
+    g.innerHTML = '<div class="empty"><b>没找到这样的绿植</b>换个词试试，或者点上面的「全部」</div>';
+    return;
+  }
+  /* ⭐ 分组：按品种切段（只在"没搜索、没单选某品种"时才有意义） */
+  if(S.grp && !q && !S.cat){
+    const buckets = {};
+    a.forEach(r => (buckets[r.k] = buckets[r.k] || []).push(r));
+    let h = '';
+    META.cats.forEach(k => {
+      const arr = buckets[k]; if(!arr || !arr.length) return;
+      h += '<div class="gs"><span class="bar" style="background:' + (KC[k] || '#c2b8ac') + '"></span>'
+        +  '<b>' + esc(k) + '</b><i>' + arr.length + '</i><span class="ln"></span></div>';
+      h += arr.map(r => cardHtml(r, q)).join('');
+    });
+    g.innerHTML = h;
+  } else {
+    g.innerHTML = a.map(r => cardHtml(r, q)).join('');
+  }
+  /* 图片淡入（避免"啪"地跳出来） */
+  g.querySelectorAll('.pic img').forEach(im => {
+    if(im.complete && im.naturalWidth) im.classList.add('in');
+    else im.addEventListener('load', () => im.classList.add('in'), { once:true });
+    im.addEventListener('error', () => im.classList.add('in'), { once:true });
+  });
+}
+
+/* 事件：搜索 / 排序 / 价位 / 分组 / 密度 */
+let t = null;
+document.getElementById('q').addEventListener('input', e => {
+  clearTimeout(t); const v = e.target.value;
+  t = setTimeout(() => { S.q = v; render(); }, 140);
+});
+document.getElementById('sort').addEventListener('change', e => {
+  S.sort = e.target.value;
+  /* ⚠️⚠️ 分组和"全局排序"是**互相矛盾**的：分组时 DOM 顺序是
+     "组1的卡 → 组2的卡 → …"，于是选了「价格低→高」会看到
+     9.9 → 19.9 → 4.9（跨组就断了），**看着像排序坏了**。
+     ⇒ 选非「按品种」的排序时自动平铺；点「分组」时再把排序拉回品种。
+     （判据：探针按价格排后，屏上前 6 个必须真的递增。） */
+  if(S.sort !== 'cat' && S.grp){
+    S.grp = false;
+    document.getElementById('grp').classList.remove('on');
+  }
+  render();
+});
+document.getElementById('band').addEventListener('change', e => { S.band = e.target.value; render(); });
+document.getElementById('grp').addEventListener('click', e => {
+  S.grp = !S.grp; e.currentTarget.classList.toggle('on', S.grp);
+  if(S.grp){                       /* 回到分组 ⇒ 排序也得回「按品种」，否则同上矛盾 */
+    S.sort = 'cat';
+    document.getElementById('sort').value = 'cat';
+  }
+  render();
+});
+document.getElementById('dens').addEventListener('change', e => {
+  document.body.dataset.dens = e.target.value;
+  try{ localStorage.setItem('onlyflowers.dens', e.target.value); }catch(err){}
+});
+try{
+  const d = localStorage.getItem('onlyflowers.dens');
+  if(d){ document.body.dataset.dens = d; document.getElementById('dens').value = d; }
+}catch(err){}
+
+/* ============================================================
+   详情面板
+   ------------------------------------------------------------
+   ⭐ 能**连着翻**才是"方便查看"：不必关掉再点下一个。
+      判据：按 → 之后 `#dtn` 的名字真的变了、位置计数也跟着走。
+   ============================================================ */
+const dt = document.getElementById('dt');
+let DI = -1;                                   /* 当前看的是 GVIEW 里的第几个 */
+function openAt(i){
+  if(i < 0 || i >= GVIEW.length) return;
+  DI = i;
+  const r = GVIEW[i];
+  const pic = document.getElementById('dtpic');
+  pic.innerHTML = r.i
+    ? '<img src="' + esc(big(r.i)) + '" alt="' + esc(r.n) + '">'
+    : '<div class="ph" style="background:' + tint(r.k) + '">' + ph(r.k) + '</div>';
+  document.getElementById('dtcat').textContent = r.k;
+  document.getElementById('dtcat').style.background = KC[r.k] || '#c2b8ac';
+  document.getElementById('dtn').textContent = r.n;
+  document.getElementById('dtcode').textContent = r.c ? ('编码 ' + r.c) : '';
+  /* ⚠️ 这里原来除"规格"外还有一行"每支 ¥X"，而下面的大价格又写了一遍 ¥X ——
+     同一件事说两遍，中间还空一大块。⇒ 信息只说一次：
+     规格留在上面，价格交给下面那个大字（带"零售价"小标）。 */
+  document.getElementById('dtrows').innerHTML =
+      '<div class="dt-row"><span class="dt-k">规格</span><span class="dt-v">' + esc(r.s || '—') + '</span></div>';
+  document.getElementById('dtprice').innerHTML = r.p > 0
+    ? '<div class="dt-lab">零售价</div>'
+      + '<div class="dt-big"><s>¥</s>' + r.p + (r.m > 0 && Math.abs(r.m - r.p) > 0.009
+        ? '<span class="sub">最低 ¥' + r.m + '</span>' : '') + '</div>'
+    : '<div class="dt-lab">零售价</div><div class="dt-big" style="font-size:18px;color:#8f7986">未标价</div>';
+  document.getElementById('dtpos').textContent = (i + 1) + ' / ' + GVIEW.length
+    + '（共 ' + ROWS.length + ' 条）';
+  document.getElementById('dtprev').disabled = (i <= 0);
+  document.getElementById('dtnext').disabled = (i >= GVIEW.length - 1);
+  dt.classList.add('on');
+}
+function step(d){ openAt(DI + d); }
+function closeDt(){ dt.classList.remove('on'); document.getElementById('dtpic').innerHTML = ''; DI = -1; }
+
+document.getElementById('grid').addEventListener('click', e => {
+  const c = e.target.closest('.card'); if(!c) return;
+  const cards = [...document.querySelectorAll('#grid .card')];
+  openAt(cards.indexOf(c));                    /* ⚠️ 按 DOM 里的真实位置取 —— 分组模式下也准 */
+});
+document.getElementById('dtx').addEventListener('click', closeDt);
+document.getElementById('dtprev').addEventListener('click', () => step(-1));
+document.getElementById('dtnext').addEventListener('click', () => step(1));
+dt.addEventListener('click', e => { if(e.target === dt) closeDt(); });
+
+/* ⭐ 键盘：← → 翻、Esc 关 —— 看画册的时候不用碰鼠标 */
+document.addEventListener('keydown', e => {
+  if(e.key === 'Escape'){ if(dt.classList.contains('on')) closeDt(); return; }
+  if(!dt.classList.contains('on')) return;
+  if(e.key === 'ArrowLeft'){ e.preventDefault(); step(-1); }
+  if(e.key === 'ArrowRight'){ e.preventDefault(); step(1); }
+});
+/* 手机：详情里左右滑 */
+let tx = 0;
+dt.addEventListener('touchstart', e => { tx = e.touches[0].clientX; }, { passive:true });
+dt.addEventListener('touchend', e => {
+  const dx = e.changedTouches[0].clientX - tx;
+  if(Math.abs(dx) > 56) step(dx < 0 ? 1 : -1);
+}, { passive:true });
+
+/* ⭐ 随便看看：从**当前筛选结果**里随机挑一个（不是全库）——
+   这样"先筛玫瑰，再随机挑一支玫瑰"才说得通。 */
+document.getElementById('dice').addEventListener('click', () => {
+  const a = view();
+  if(!a.length) return;
+  GVIEW = a;
+  openAt(Math.floor(Math.random() * a.length));
+});
+
+render();
+</script>
+<style>
+/* ⭐ 统一底部导航（_nav-build.py 注入） */
+.bnav{position:fixed; left:0; right:0; bottom:0; z-index:70; display:flex;
+  background:rgba(255,255,255,.96); backdrop-filter:blur(6px);
+  border-top:1px solid var(--line,#eee); padding-bottom:env(safe-area-inset-bottom)}
+.bnav a{flex:1; display:flex; flex-direction:column; align-items:center; gap:1px;
+  padding:7px 0 5px; text-decoration:none; color:var(--ink3,#999); font-size:10.5px; min-height:44px}
+.bnav a .bi{font-size:17px; line-height:1}
+.bnav a.on{color:var(--rose,#d66073); font-weight:600}
+body.hasbnav{padding-bottom:calc(62px + env(safe-area-inset-bottom))}
+</style><nav class="bnav"><a class="bn" href="index.html"><span class="bi">🏠</span>首页</a><a class="bn" href="识花训练.html"><span class="bi">🌷</span>认花</a><a class="bn" href="index.html#qk"><span class="bi">🔎</span>查价</a><a class="bn" href="在售图鉴.html"><span class="bi">🛒</span>图鉴</a><a class="bn" href="小游戏.html"><span class="bi">🎮</span>游戏</a></nav>
+<script>(function(){document.body.classList.add("hasbnav");var gh=document.getElementById("goHome");if(gh)gh.remove();var b=document.querySelector(".bnav a[href='绿植图鉴.html']");if(b)b.classList.add("on");})();</script></body>
+</html>

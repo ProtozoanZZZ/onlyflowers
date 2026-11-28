@@ -1,0 +1,20 @@
+* text=auto
+
+# 文本按 LF 存；Windows 上也不会把 shell 脚本 checkout 成 CRLF
+*.html text
+*.htm  text
+*.json text
+*.js   text
+*.mjs  text
+*.css  text
+*.md   text
+*.py   text
+*.sh   text eol=lf
+*.svg  text
+
+# 图片一律二进制，别让 git 去猜
+*.jpg  binary
+*.jpeg binary
+*.png  binary
+*.webp binary
+*.gif  binary

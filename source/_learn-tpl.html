@@ -1,0 +1,1568 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>识花训练 · 只和花</title>
+<style>
+/* 结算页那句人话 */
+.tone{margin:10px 16px 0; font-size:13px; line-height:1.6; color:var(--ink2);
+  background:#fbf7f1; border-radius:12px; padding:11px 14px}
+/* 「这张图不对」：小、不抢戏，但随时能找到 */
+.flagrow{text-align:center; padding:6px 16px 14px}
+.flagbad{background:none; border:none; color:#a8a199; font-size:12px; text-decoration:underline;
+  text-underline-offset:3px; padding:8px 12px; cursor:pointer}
+.flagbad:active{color:#b5651d}
+:root{
+  --bg:#fff8fb; --card:#fff; --ink:#43343f; --ink2:#7a6874; --ink3:#8f7986;
+  --line:#ffe3ef; --rose:#d93f7c; --rose-d:#8c0e40; --rose-l:#f04e85;
+  --mint:#1d9e75; --red:#d64545; --gold:#b8791b; --leaf:#2f8f72;
+  --blue:#185fa5; --r:16px; --sh:0 1px 2px rgba(60,50,40,.05), 0 6px 20px rgba(60,50,40,.07);
+  --grad:linear-gradient(135deg,#f04e85 0%,#d93f7c 100%);
+  --grad-leaf:linear-gradient(135deg,#4fc39a 0%,#2f8f72 100%);
+  --grad-gold:linear-gradient(135deg,#e0a92a 0%,#b8791b 100%);
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{
+  /* ⚠️ 原来是**整片平白** ⇒ 看着像文档、不像能玩的东西。
+     换成两层暖调渐变（很淡，不抢内容），底子立刻有"质感"。 */
+  background:
+    radial-gradient(1100px 460px at 50% -140px, #fdeef3 0%, rgba(253,238,243,0) 62%),
+    linear-gradient(180deg,#fff8fb 0%,#fdf3f8 100%);
+  background-attachment:fixed;
+  color:var(--ink); min-height:100vh;
+  font:400 14px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+  -webkit-font-smoothing:antialiased}
+button{font:inherit; cursor:pointer}
+.wrap{max-width:720px; margin:0 auto; padding:18px 18px 46px}
+.sec{display:none}
+.sec.on{display:block}
+
+/* ═══════ 首页：今日计划 ═══════ */
+.brand{text-align:center; padding:10px 0 4px}
+.brand h1{margin:0 0 4px; font-size:25px; font-weight:600; letter-spacing:1px}
+.brand h1 em{font-style:normal; color:var(--rose)}
+.brand p{margin:0; font-size:12.5px; color:var(--ink3)}
+.streak{display:inline-block; margin-top:10px; font-size:12.5px; color:var(--gold);
+  background:rgba(184,134,11,.1); border-radius:99px; padding:4px 13px}
+
+/* 今日进度环 */
+/* ══════════════════════════════════════════════════════════
+   ⭐ 开门营业 —— 用户原话：「现在这个就是一个变相学习软件」
+   ------------------------------------------------------------
+   为什么加它：原来的核心动作是**答题**（出题→作答→判分），那是考试的形态。
+   游戏要的是**目标 + 选择 + 世界**。营业模式把"认花"从一个"题目"
+   变成一件"活儿"：客人举着花来问价，你认出来才报得对 —— 认错了就做不成这单。
+   ⇒ **认花是手段，做成生意才是目标。**
+   ══════════════════════════════════════════════════════════ */
+.shop{display:flex; align-items:center; gap:14px; margin:18px 0 0; padding:18px 20px;
+  background:linear-gradient(135deg,#e8f8f1 0%,#d6f2e5 100%); border:1px solid #c9ecdd;
+  border-radius:20px; color:var(--ink);
+  box-shadow:0 8px 22px rgba(47,143,114,.12); cursor:pointer; transition:.16s; position:relative; overflow:hidden}
+.shop:hover{transform:translateY(-3px); box-shadow:0 14px 30px rgba(47,143,114,.18)}
+.shop:active{transform:translateY(0)}
+.shop .em{font-size:34px; flex:none; filter:drop-shadow(0 3px 8px rgba(0,0,0,.2))}
+.shop .tx{flex:1; min-width:0}
+.shop h2{margin:0 0 4px; font-size:20px; font-weight:600; letter-spacing:.5px; color:#1f5a45}
+.shop p{margin:0; font-size:12.5px; color:#4c7f6c; line-height:1.6}
+.shop .go2{flex:none; background:var(--leaf); color:#fff; font-size:14px; font-weight:700;
+  padding:11px 18px; border-radius:12px; box-shadow:0 3px 0 #1f6b52}
+.shop .rec{position:absolute; right:20px; top:6px; font-size:11px; color:#4c7f6c}
+
+/* 营业页 */
+.sbar{display:flex; align-items:center; gap:12px; margin-bottom:12px;
+  background:var(--card); border:1px solid var(--line); border-radius:14px; padding:11px 15px;
+  box-shadow:0 2px 8px rgba(60,50,40,.05)}
+.sbar .no{font-size:12.5px; color:var(--ink3); white-space:nowrap}
+.sbar .no b{color:var(--ink); font-size:15px}
+.sbar .tm{flex:1; height:9px; background:#efe8de; border-radius:99px; overflow:hidden}
+.sbar .tm i{display:block; height:100%; width:100%; border-radius:99px; transition:width .28s linear}
+.sbar .money{font-size:16px; font-weight:700; color:var(--leaf); white-space:nowrap;
+  font-variant-numeric:tabular-nums}
+.sbar .ok{font-size:12.5px; color:var(--gold); white-space:nowrap}
+.cust{display:flex; align-items:center; gap:11px; padding:13px 16px 0}
+.cust .av{width:52px; height:52px; flex:none; border-radius:50%; overflow:hidden;
+  background:linear-gradient(135deg,#fdf0f5,#f5e6ec); display:grid; place-items:center}
+.cust .av img{width:130%; height:130%; object-fit:contain; object-position:50% 12%;
+  filter:drop-shadow(0 3px 7px rgba(60,50,40,.16))}
+.cust .say{flex:1; min-width:0; background:#f6f2ea; border-radius:4px 14px 14px 14px;
+  padding:10px 13px; font-size:13.5px; line-height:1.55; color:var(--ink)}
+.cust .say b{color:var(--rose); font-weight:600}
+/* 客人手里那枝花的图（题面）—— 比答题页的图矮一点，因为上面还有客人那句话 */
+.opic{max-height:34vh; border-radius:0}
+.opic img{filter:drop-shadow(0 8px 22px rgba(60,50,40,.14))}
+
+.shelf-t{font-size:12px; color:var(--ink3); padding:12px 16px 0; display:flex;
+  justify-content:space-between; align-items:center}
+.shelf{display:grid; grid-template-columns:1fr 1fr; gap:9px; padding:10px 16px 16px}
+@media(max-width:520px){ .shelf{grid-template-columns:1fr} }
+.sh{display:flex; align-items:center; gap:11px; text-align:left; background:var(--card);
+  border:1px solid var(--line); border-radius:13px; padding:11px 13px; transition:.1s;
+  box-shadow:0 3px 0 #e6ddd0}
+.sh:hover:not(:disabled){border-color:var(--leaf); transform:translateY(-1px)}
+.sh:active:not(:disabled){transform:translateY(2px); box-shadow:0 1px 0 #e6ddd0}
+.sh .nm{flex:1; min-width:0; font-size:14px; font-weight:500; line-height:1.35}
+.sh .pr{flex:none; font-size:14px; font-weight:600; color:var(--leaf); font-variant-numeric:tabular-nums}
+.sh.ok{border-color:var(--mint); background:rgba(29,158,117,.13); box-shadow:0 3px 0 rgba(29,158,117,.3)}
+.sh.no{border-color:var(--red); background:rgba(214,69,69,.09); color:#a32d2d; box-shadow:0 3px 0 rgba(214,69,69,.22)}
+.sh:disabled{cursor:default}
+.srep{text-align:center; padding:8px 0 0}
+.srep .big{font-size:46px; font-weight:700; color:var(--leaf); line-height:1}
+.srep .lb{font-size:13px; color:var(--ink3); margin-top:7px}
+
+/* ⚠️ 原来这里是整块饱和玫红 + 白字：远看很冲，近看小字发灰（透明白叠粉底）。
+   粉彩应该"淡底 + 深字"，所以改成淡粉渐变，只有数字保留主色。 */
+.today{margin:18px 0 20px; padding:22px 22px 20px;
+  background:linear-gradient(135deg,#ffe9f2 0%,#ffd9e8 100%); border:1px solid #ffd3e5;
+  border-radius:22px; text-align:center; color:var(--ink);
+  box-shadow:0 8px 22px rgba(217,63,124,.10)}
+.today .n{font-size:46px; font-weight:700; color:var(--rose); line-height:1; letter-spacing:-1px}
+.today .n small{font-size:17px; color:#b07c93; font-weight:400; margin-left:5px}
+.today .lb{font-size:12.5px; color:#a8728c; margin:6px 0 14px}
+.pbar{height:10px; background:#f8d3e3; border-radius:99px; overflow:hidden}
+.pbar i{display:block; height:100%; width:0; border-radius:99px;
+  background:linear-gradient(90deg,#f794b6 0%,#e0578c 100%);
+  transition:width .5s cubic-bezier(.2,.8,.3,1)}
+.today .sub{margin-top:12px; font-size:12px; color:#8a6377; line-height:1.7}
+.today .sub b{color:var(--rose)}
+/* 淡底卡里的主按钮要**反过来**：实色底 + 白字，否则白底白字糊成一片 */
+.today .go{background:var(--grad); color:#fff; box-shadow:0 4px 0 #b32e5f}
+.today .go:hover{box-shadow:0 5px 0 #b32e5f}
+/* 3D 按钮：底部一条深色边 + 按下去会"沉" —— 这是"有手感"的关键 */
+.go{display:block; width:100%; margin-top:16px; padding:16px; border:0;
+  background:#fff; color:var(--rose); border-radius:14px; font-size:16.5px;
+  font-weight:700; letter-spacing:1.5px; transition:.1s;
+  box-shadow:0 4px 0 rgba(0,0,0,.18)}
+.go:hover{transform:translateY(-1px); box-shadow:0 5px 0 rgba(0,0,0,.2)}
+.go:active{transform:translateY(3px); box-shadow:0 1px 0 rgba(0,0,0,.18)}
+.go.done{background:#fff; color:var(--leaf); border:1px solid #cdeee1; box-shadow:none}
+/* ⚠️ 这几处原来是"白字压饱和粉"，底改成淡粉以后白字就没了 ——
+   必须跟着翻成深色字 + 白底，否则等于把功能藏起来。 */
+.today .mini a.lnk{display:flex;align-items:center;justify-content:center;min-height:44px;border:1px solid var(--line);border-radius:12px;background:#fff;color:var(--leaf-d);font-size:13px;text-decoration:none}.mini button{border-color:#ffd3e5; background:rgba(255,255,255,.9); color:#8a4a68}
+.today .mini button:hover{border-color:var(--rose-l); color:var(--rose); background:#fff}
+.today .mini button:disabled{opacity:.55; background:rgba(255,255,255,.55); color:#a88193}
+.today .wallet{border-color:#ffd3e5; background:rgba(255,255,255,.9); color:#8a4a68}
+.today .wallet b{color:#ffe9a8}
+.today .wallet a{color:var(--rose)}
+.today .wallet a{min-height:40px; margin:-8px 0; padding:0 6px; border-radius:9px;
+  display:inline-flex; align-items:center}
+.mini{display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:10px}
+.mini button{padding:12px; border-radius:12px; border:1px solid var(--line);
+  background:var(--card); color:var(--ink2); font-size:13px}
+.mini button:hover{border-color:var(--rose); color:var(--rose)}
+.mini button:disabled{opacity:.45; cursor:default}
+.mini button:disabled:hover{border-color:var(--line); color:var(--ink2)}
+
+/* 掌握分布 */
+/* ⚠️ 这个"小节标题"的样式在新版模板里漏了 ——
+   而它的类名原先还撞上了「看名选图」的 `.pick`（那个带 aspect-ratio:1/1），
+   于是标题被撑成一个 684×684 的方块，看着像"标题下面一大块空白"。
+   ⇒ 独立类名 + 补上样式，两件事一起修。 */
+.modhd{display:flex; align-items:center; gap:10px; margin:22px 0 10px}
+.modhd .secT{margin:0; flex:1; min-width:0}
+/* ⚠️ 两个入口原来都只有 20~29px 高，手机上基本点不中（全站体检会判不合格）：
+   「去兑换」是导航入口（不是句子里的链接），「只看常卖的」是筛选开关 —— 都得 ≥40px。
+   用**负外边距**把多出来的高度吃回去，视觉大小不变、只放大命中区。 */
+.hotbtn{flex:none; font-size:11.5px; padding:0 12px; min-height:40px; margin:-6px 0;
+  display:inline-flex; align-items:center; border-radius:99px; cursor:pointer;
+  border:1px dashed var(--line); background:var(--card); color:var(--ink3); transition:.15s}
+.hotbtn.on{border-style:solid; border-color:var(--leaf); background:rgba(47,107,79,.08); color:var(--leaf)}
+.hotbtn:hover{border-color:var(--rose)}
+.secT{font-size:13px; color:var(--ink2); font-weight:500; margin:22px 0 10px; line-height:1.5}
+.secT span{font-weight:400; color:var(--ink3)}
+
+.mods{display:grid; grid-template-columns:repeat(auto-fill,minmax(148px,1fr)); gap:9px}
+.mod{position:relative; text-align:left; background:var(--card); border:1px solid var(--line);
+  border-radius:14px; padding:12px 13px 13px; transition:.16s; cursor:pointer;
+  display:flex; flex-direction:column; gap:7px; overflow:hidden;
+  box-shadow:0 2px 8px rgba(60,50,40,.05)}
+/* ⭐ 顶边按品类上色 —— 一眼分得出鲜花 / 绿植 / 资材，不用读小字 */
+.mod::before{content:''; position:absolute; top:0; left:0; right:0; height:3px; background:var(--rose-l)}
+.mod[data-k="绿植"]::before{background:var(--leaf)}
+.mod[data-k="资材"]::before{background:var(--gold)}
+.mod[data-k="套餐"]::before{background:#8a6bd0}
+.mod:hover{transform:translateY(-2px); box-shadow:0 8px 20px rgba(60,50,40,.12);
+  border-color:rgba(194,24,91,.3)}
+.mod.today{border-color:var(--rose); box-shadow:0 0 0 2px rgba(194,24,91,.16), 0 8px 22px rgba(194,24,91,.14)}
+.mod.full{opacity:.55}
+.mod.full::before{background:var(--mint)}
+.mod .mhd{display:flex; align-items:center; gap:9px}
+.mod .mi{flex:none; width:30px; height:30px; border-radius:10px; display:grid; place-items:center;
+  font-size:15px; font-weight:600; letter-spacing:0}
+.mod .mt{min-width:0; display:flex; flex-direction:column; gap:1px}
+.mod b{font-size:14.5px; font-weight:600; line-height:1.25; letter-spacing:.2px;
+  overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
+.mod i{font-style:normal; font-size:10.5px; color:var(--ink3)}
+.mod .pb{height:6px; background:#efe8de; border-radius:99px; overflow:hidden}
+.mod .pb i{display:block; height:100%; width:0; background:var(--grad-leaf); border-radius:99px;
+  transition:width .45s cubic-bezier(.2,.8,.3,1)}
+.mod .n{font-size:11px; color:var(--ink3); font-variant-numeric:tabular-nums; letter-spacing:.2px}
+.mod.full .n{color:var(--mint)}
+.mod em{position:absolute; top:9px; right:9px; font-style:normal; font-size:10.5px;
+  background:var(--rose); color:#fff; padding:1px 7px; border-radius:99px}
+.dist{display:grid; grid-template-columns:repeat(4,1fr); gap:9px; margin-top:20px}
+.dist div{background:var(--card); border:1px solid var(--line); border-radius:12px;
+  padding:12px 8px; text-align:center}
+.dist b{display:block; font-size:19px; font-weight:600; line-height:1.25}
+.dist span{font-size:11px; color:var(--ink3)}
+.dist .d1 b{color:var(--ink3)} .dist .d2 b{color:var(--blue)}
+.dist .d3 b{color:var(--mint)} .dist .d4 b{color:var(--red)}
+.wallet{display:flex; align-items:center; justify-content:space-between; margin-top:12px;
+  padding:12px 15px; background:var(--card); border:1px solid var(--line); border-radius:12px; font-size:13px}
+.wallet b{font-size:19px; font-weight:600; color:var(--gold); margin-left:4px}
+.wallet a{color:var(--rose); text-decoration:none; font-size:13px}
+.wallet a:hover{text-decoration:underline}
+.legend{margin-top:12px; font-size:11.5px; color:var(--ink3); line-height:1.85; text-align:center}
+
+/* ═══════ 学习/答题 ═══════ */
+.bar{display:flex; align-items:center; gap:10px; margin-bottom:11px}
+.bar .prog{flex:1; height:8px; background:#ece6dc; border-radius:99px; overflow:hidden}
+.bar .prog i{display:block; height:100%; width:0; background:var(--rose); border-radius:99px; transition:width .3s}
+.bar .no{font-size:12px; color:var(--ink3); font-variant-numeric:tabular-nums; white-space:nowrap}
+/* ⭐ 挑战模式：大倒计时 + 分数，摆在最显眼处 */
+.ctime{font-size:20px; font-weight:700; color:var(--rose); font-variant-numeric:tabular-nums;
+  min-width:44px; text-align:right}
+.ctime.warn{color:var(--red); animation:tick .6s infinite}
+@keyframes tick{0%,100%{transform:scale(1)}50%{transform:scale(1.14)}}
+.cscore{font-size:20px; font-weight:700; color:var(--gold); font-variant-numeric:tabular-nums;
+  min-width:44px; text-align:right}
+.mini button.chal{background:var(--grad-gold); border-color:transparent; color:#fff; font-weight:600}
+.today .mini button.chal{background:linear-gradient(135deg,#ffd88a 0%,#f5b942 100%); color:#7a4a00; border-color:transparent}
+/* 答对时飘出来的分数 —— "爽感"就在这里 */
+.pop{position:fixed; z-index:200; font-size:25px; font-weight:700; pointer-events:none;
+  color:var(--mint); text-shadow:0 2px 8px rgba(255,255,255,.9);
+  animation:fly 1s cubic-bezier(.15,.7,.3,1) forwards}
+@keyframes fly{0%{opacity:1; transform:translate(-50%,0) scale(.6)}
+  22%{transform:translate(-50%,-18px) scale(1.2)}
+  100%{opacity:0; transform:translate(-50%,-78px) scale(1)}}
+.bar .tag{font-size:11px; padding:2px 9px; border-radius:99px; white-space:nowrap;
+  background:rgba(24,95,165,.12); color:var(--blue)}
+.bar .tag.rev{background:rgba(184,134,11,.14); color:var(--gold)}
+.qbox{background:var(--card); border:1px solid var(--line); border-radius:20px;
+  overflow:hidden; box-shadow:0 4px 24px rgba(60,50,40,.09), 0 1px 3px rgba(60,50,40,.05)}
+.pic{position:relative; background:
+    radial-gradient(120% 80% at 50% 0%, #fbf7f1 0%, #f1ebe2 100%);
+  aspect-ratio:1/1; max-height:46vh; overflow:hidden; display:grid; place-items:center}
+.pic img{filter:drop-shadow(0 8px 22px rgba(60,50,40,.14))}
+.pic img{width:100%; height:100%; object-fit:contain; display:block}
+/* 看名选图：四张图排成 2×2 */
+/* 套餐题的 2×2 拼贴封面 */
+.cvq{display:grid; gap:3px; aspect-ratio:1/1; max-height:42vh; background:#f1ebe2;
+  grid-template-columns:1fr 1fr; grid-template-rows:1fr 1fr}
+.cvq.n2{grid-template-columns:1fr 1fr; grid-template-rows:1fr}
+.cvq.n3{grid-template-columns:1.5fr 1fr}
+.cvq.n3 img:first-child{grid-row:span 2}
+.cvq img{width:100%; height:100%; object-fit:contain; display:block; background:#fbf7f1}
+
+.picks{display:grid; grid-template-columns:1fr 1fr; gap:8px; padding:14px}
+.pick{border:2px solid var(--line); border-radius:12px; overflow:hidden; background:#f2ece3;
+  padding:0; position:relative; aspect-ratio:1/1; transition:.13s}
+.pick img{width:100%; height:100%; object-fit:contain; display:block}
+.pick:hover:not(:disabled){border-color:var(--rose)}
+.pick.ok{border-color:var(--mint); box-shadow:0 0 0 3px rgba(29,158,117,.2)}
+.pick.no{border-color:var(--red); opacity:.5}
+.pick:disabled{cursor:default}
+.pick .mk{position:absolute; inset:0; display:none; place-items:center; font-size:34px;
+  background:rgba(255,255,255,.72)}
+.pick.ok .mk,.pick.no .mk{display:grid}
+.ask{padding:14px 16px 4px; font-size:14px; color:var(--ink2); text-align:center}
+.ask b{color:var(--ink); font-weight:600; font-size:16px}
+.opts{display:grid; gap:9px; padding:12px 16px 16px}
+/* ⭐ 居中（用户要求）：选项现在都是短名，左对齐会显得散 */
+.opt{text-align:center; display:flex; align-items:center; justify-content:center;
+  min-height:50px; background:var(--card); border:1px solid var(--line);
+  border-radius:14px; padding:14px 16px; font-size:14px; line-height:1.45;
+  color:var(--ink); transition:.1s; font-weight:500;
+  box-shadow:0 3px 0 #e6ddd0}
+.opt:hover:not(:disabled){border-color:var(--rose); color:var(--rose); transform:translateY(-1px);
+  box-shadow:0 4px 0 #e6ddd0}
+.opt:active:not(:disabled){transform:translateY(2px); box-shadow:0 1px 0 #e6ddd0}
+.opt:disabled{cursor:default}
+.opt.ok{border-color:var(--mint); background:rgba(29,158,117,.14); color:#0d6b4f; font-weight:700;
+  box-shadow:0 3px 0 rgba(29,158,117,.35); animation:pop .28s ease-out}
+.opt.no{border-color:var(--red); background:rgba(214,69,69,.1); color:#a32d2d;
+  text-decoration:line-through; box-shadow:0 3px 0 rgba(214,69,69,.25); animation:shake .3s}
+@keyframes pop{0%{transform:scale(1)}45%{transform:scale(1.035)}100%{transform:scale(1)}}
+@keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-5px)}
+  50%{transform:translateX(5px)}75%{transform:translateX(-3px)}}
+
+/* 学习卡（新词第一次出现） */
+.learn{padding:16px}
+.learn .nm{font-size:21px; font-weight:600; line-height:1.35; margin-bottom:5px}
+.learn .k{font-size:12.5px; color:var(--ink3); margin-bottom:14px}
+.learn .rows{display:flex; flex-direction:column; gap:0; margin-bottom:6px}
+.learn .row{display:flex; gap:12px; padding:9px 0; border-top:1px solid var(--line); font-size:13.5px}
+.learn .row:first-child{border-top:0}
+.learn .kk{flex:none; width:56px; color:var(--ink3); font-size:12.5px}
+.learn .vv{flex:1}
+.learn .vv b{color:var(--rose); font-weight:600}
+.learn .hint{font-size:12px; color:var(--ink3); line-height:1.75; margin-top:10px;
+  padding-top:11px; border-top:1px dashed var(--line)}
+.hold{display:block; width:100%; margin-top:14px; padding:14px; border:0;
+  background:var(--ink); color:#fff; border-radius:12px; font-size:15px; font-weight:600}
+.hold:hover{opacity:.88}
+
+/* 反馈 */
+.fb{margin-top:14px; border-radius:18px; padding:16px; border:1px solid var(--line);
+  background:var(--card); box-shadow:0 3px 16px rgba(60,50,40,.07)}
+.fb.good{border-color:rgba(29,158,117,.45); background:rgba(29,158,117,.07)}
+.fb.bad{border-color:rgba(214,69,69,.4); background:rgba(214,69,69,.06)}
+.fb-hd{font-size:15px; font-weight:600; margin-bottom:4px; display:flex; align-items:center; gap:8px}
+.fb.good .fb-hd{color:#0d6b4f}
+.fb.bad .fb-hd{color:#a32d2d}
+.fb-hd .sl{font-size:11.5px; font-weight:400; color:var(--ink3); margin-left:auto}
+.fb-sub{font-size:13px; color:var(--ink2); line-height:1.6}
+.fb-sub b{color:var(--ink)}
+.meta-line{margin-top:9px; font-size:12px; color:var(--ink3); display:flex; gap:8px; flex-wrap:wrap}
+.meta-line span{background:#f2ece3; border-radius:6px; padding:3px 9px}
+.cmp{display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:12px}
+.cmp figure{margin:0; background:var(--card); border:1px solid var(--line);
+  border-radius:12px; overflow:hidden}
+.cmp figure.win{border-color:var(--mint); box-shadow:0 0 0 2px rgba(29,158,117,.16)}
+.cmp .im{aspect-ratio:1/1; background:#f2ece3}
+.cmp .im img{width:100%; height:100%; object-fit:contain; display:block}
+.cmp figcaption{padding:8px 10px 10px; font-size:12px; line-height:1.5}
+.cmp .tag{display:inline-block; font-size:10.5px; padding:1px 7px; border-radius:99px;
+  margin-bottom:4px; color:#fff; background:var(--ink3)}
+.cmp figure.win .tag{background:var(--mint)}
+.cmp figcaption b{display:block; font-weight:500; font-size:12.5px; margin-bottom:2px}
+.cmp figcaption i{font-style:normal; color:var(--ink3); font-size:11.5px}
+.next{display:block; width:100%; margin-top:13px; padding:13px; border:0;
+  background:var(--ink); color:#fff; border-radius:12px; font-size:15px; font-weight:600}
+.next:hover{opacity:.88}
+
+/* ═══════ 结算 ═══════ */
+.sum{text-align:center; padding:16px 0 2px}
+.sum .big{font-size:52px; font-weight:600; color:var(--rose); line-height:1}
+.sum .lb{font-size:13px; color:var(--ink3); margin-top:8px}
+.grid3{display:grid; grid-template-columns:repeat(3,1fr); gap:10px; margin:18px 0}
+.grid3 div{background:var(--card); border:1px solid var(--line); border-radius:12px;
+  padding:13px; text-align:center}
+.grid3 b{display:block; font-size:20px; font-weight:600}
+.grid3 span{font-size:11.5px; color:var(--ink3)}
+.earn{margin:6px 0 12px; text-align:center; font-size:13px; color:var(--ink2)}
+.earn b{color:var(--gold); font-size:16px; font-weight:600}
+.wl{margin-top:6px}
+.wl h4{margin:0 0 10px; font-size:13px; font-weight:500; color:var(--ink2)}
+.wl .row{display:flex; align-items:center; gap:11px; padding:8px 0; border-top:1px solid var(--line)}
+.wl .row:first-of-type{border-top:0}
+.wl .th{width:46px; height:46px; flex:none; border-radius:9px; overflow:hidden; background:#f2ece3}
+.wl .th img{width:100%; height:100%; object-fit:contain; display:block}
+.wl .tx{flex:1; min-width:0; font-size:13px}
+.wl .tx i{font-style:normal; display:block; font-size:11.5px; color:var(--ink3)}
+.acts{display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:20px}
+.acts button{padding:14px; border-radius:12px; font-size:14.5px; font-weight:500;
+  border:1px solid var(--line); background:var(--card); color:var(--ink)}
+.acts button.pri{background:var(--rose); border-color:var(--rose); color:#fff}
+.foot{text-align:center; margin-top:18px; font-size:12px; color:var(--ink3); line-height:1.9}
+.foot a{color:var(--ink2)}
+/*__iostap__*/
+/* iOS 手感：点按不闪灰块；按钮上的连点不触发双击缩放（双指缩放仍然可用） */
+*{-webkit-tap-highlight-color:transparent}
+button,a,input,select,textarea,label,[role="button"]{touch-action:manipulation}
+</style>
+</head>
+<body>
+<script>
+/* ⭐ 音效引擎（11-14"更像一个游戏"第三弹）：Web Audio 合成音，零资源文件、离线可用。
+   开关存 onlyflowers.sfx（'0'=静音）；手机上叠加震动。 */
+window.__sfx = (function(){
+  var on = null, ctx = null;
+  function enabled(){
+    if(on === null){ try{ on = localStorage.getItem('onlyflowers.sfx') !== '0'; }catch(e){ on = true; } }
+    return on;
+  }
+  function beep(f, t, type, when, vol){
+    try{
+      ctx = ctx || new (window.AudioContext || window.webkitAudioContext)();
+      if(ctx.state === 'suspended') ctx.resume();
+      var o = ctx.createOscillator(), g = ctx.createGain();
+      o.type = type || 'sine'; o.frequency.value = f;
+      var t0 = ctx.currentTime + (when || 0);
+      g.gain.setValueAtTime(vol || 0.11, t0);
+      g.gain.exponentialRampToValueAtTime(0.001, t0 + t);
+      o.connect(g); g.connect(ctx.destination);
+      o.start(t0); o.stop(t0 + t);
+    }catch(e){}
+  }
+  function vib(p){ try{ if(navigator.vibrate && enabled()) navigator.vibrate(p); }catch(e){} }
+  return {
+    ok:    function(){ if(enabled()){ beep(660, .09, 'sine', 0); beep(880, .12, 'sine', .08); } vib(30); },
+    bad:   function(){ if(enabled()) beep(170, .18, 'square', 0, .07); vib([60, 40, 60]); },
+    combo: function(){ if(enabled()){ beep(660, .08, 'sine', 0); beep(880, .08, 'sine', .07); beep(1100, .13, 'sine', .14); } vib(45); },
+    level: function(){ if(enabled()){ [523, 659, 784, 1046].forEach(function(f, i){ beep(f, .2, 'triangle', i * .13, .14); }); } vib([50, 30, 50, 30, 80]); },
+    toggle:function(){ on = !enabled(); try{ localStorage.setItem('onlyflowers.sfx', on ? '1' : '0'); }catch(e){} return on; },
+    on:    enabled
+  };
+})();
+</script>
+
+<div class="wrap">
+
+  <!-- ═══════ 首页 ═══════ -->
+  <section class="sec on" id="s-home">
+    <div class="brand">
+      <h1>识花<em>训练</em></h1>
+      <p>店里真实的商品图 · 每天认一点 · 认过的会回来考你</p>
+      <div class="streak" id="streak">今天还没开始</div>
+    </div>
+
+    <a class="shop" id="openShop">
+      <span class="em">🏪</span>
+      <span class="tx">
+        <h2>开门营业</h2>
+        <p>客人举着花来问价 —— 认得出才报得对，认错了这单就砸了。</p>
+      </span>
+      <span class="go2">开门 →</span>
+      <span class="rec" id="shopRec"></span>
+    </a>
+
+    <div class="today">
+      <div class="n" id="tdN">0<small>/ 20</small></div>
+      <div class="lb">今天的学习量</div>
+      <div class="pbar"><i id="tdBar"></i></div>
+      <div class="sub" id="tdSub"></div>
+      <button class="go" id="go">开始学习</button>
+      <div class="mini">
+        <button id="challenge" class="chal">⚡ 60 秒挑战</button>
+        <button id="drill">只练错题</button>
+        <a class="lnk" href="花材点名.html">💐 花材点名</a>
+      </div>
+      <div class="mini" style="margin-top:8px">
+        <button id="quick">快速练一局（不计时）</button>
+        <button id="bestBtn" disabled>最高分 ——</button>
+      </div>
+      <div class="wallet">
+        <span>积分 <b id="crN">0</b></span>
+        <a href="积分商城.html">去兑换 →</a>
+      </div>
+    </div>
+
+    <div class="modhd">
+      <h3 class="secT">按品种练 <span>一个模块一个模块推，学完自动跳下一个</span></h3>
+      <button class="hotbtn" id="hotbtn"></button>
+    </div>
+    <div class="mods" id="mods"></div>
+
+    <div class="dist">
+      <div class="d1"><b id="cNew">0</b><span>还没认</span></div>
+      <div class="d2"><b id="cLearn">0</b><span>在认</span></div>
+      <div class="d3"><b id="cMaster">0</b><span>认牢了</span></div>
+      <div class="d4"><b id="cWrong">0</b><span>错过</span></div>
+    </div>
+    <p class="legend">
+      认对一次 → <b>在认</b>；隔天再来还认得出 → 往<b>「认牢了」</b>走（1 天 → 3 天 → 7 天 → 21 天）<br>
+      答错会退回起点、进错题本；<b>错题练对会自动划掉</b>。
+    </p>
+  </section>
+
+  <!-- ═══════ 学习/答题 ═══════ -->
+  <section class="sec" id="s-quiz">
+    <div class="bar">
+      <span class="no" id="barNo"></span>
+      <span class="prog"><i id="barIn"></i></span>
+      <span class="tag" id="barTag"></span>
+      <span class="ctime" id="ctime" style="display:none">60</span>
+      <span class="cscore" id="cscore" style="display:none">0</span>
+    </div>
+    <div id="qSlot"></div>
+    <div id="fbSlot"></div>
+  </section>
+
+  <!-- ═══════ 营业 ═══════ -->
+  <section class="sec" id="s-shop">
+    <div class="sbar">
+      <span class="no">第 <b id="ordNo">1</b> 单</span>
+      <span class="tm"><i id="ordTm"></i></span>
+      <span class="money">¥<span id="ordMoney">0</span></span>
+      <span class="ok" id="ordOk"></span>
+    </div>
+    <div class="qbox">
+      <div class="cust">
+        <div class="av"><img id="custAv" alt=""></div>
+        <div class="say" id="custSay"></div>
+      </div>
+      <!-- ⚠️⚠️ 这行是**题面**，上一版漏了 ⇒ 客人问"这是什么花"却没有花可看，
+           四个选项纯靠猜（探针还全绿，因为我只验了"部件在不在"，
+           没验"这道题成不成立"）。 -->
+      <div class="pic opic"><img id="ordPic" alt="客人手里的花"></div>
+      <div class="shelf-t"><span>货架 —— 认出客人手里那枝，指对的那一格</span><span id="ordHint"></span></div>
+      <div class="shelf" id="shelf"></div>
+    </div>
+    <div id="shopFb"></div>
+  </section>
+
+  <!-- ═══════ 结算 ═══════ -->
+  <section class="sec" id="s-done">
+    <div class="sum">
+      <div class="big" id="dnBig">0</div>
+      <div class="lb" id="dnLb"></div>
+      <!-- ⭐ 结算别只报数字：0 分的时候一句冷冰冰的"认对 0 个"很伤人 -->
+      <div class="tone" id="dnTone"></div>
+    </div>
+    <div class="grid3">
+      <div><b id="dnRev">0</b><span>复习答对</span></div>
+      <div><b id="dnNew">0</b><span>新认下</span></div>
+      <div><b id="dnStreak">0</b><span>最长连对</span></div>
+    </div>
+    <p class="earn" id="dnEarn"></p>
+    <div class="wl" id="wl"></div>
+    <div class="acts">
+      <button class="pri" id="again">再来一组</button>
+      <button id="back">回首页</button>
+    </div>
+    <p class="foot" style="margin-top:22px">
+      <a href="套餐配花.html" style="display:inline-block; margin-bottom:8px; padding:11px 20px;
+         border-radius:12px; background:var(--card); border:1px solid var(--line); color:var(--ink2)">
+        还想学「套餐配方」？→ 套餐配花</a><br>
+    </p>
+    <p class="foot">
+      <a href="鲜花图鉴.html">鲜花图鉴</a> · <a href="绿植图鉴.html">绿植图鉴</a> ·
+      <a href="套餐图鉴.html">套餐图鉴</a>
+    </p>
+  </section>
+
+</div>
+
+<script>
+const DATA = /*__DATA__*/null;
+/* ⭐ 选项显示用短名（用户原话：「黄玫瑰 康乃馨粉边白 这样可以看懂就行」）
+   规则：取第一段（先去掉【系列】）；撞名就多带一段，直到互不相同。
+   ⚠️ 只改显示，`data-v` 仍是全名。 */
+function shortOne(n, k){
+  const base = String(n || '').replace(/【[^】]*】/g, ' ').replace(/\s+/g, ' ').trim() || String(n || '');
+  const parts = base.split(/\s+/).filter(Boolean);
+  if(!parts.length) return String(n || '');
+  if(/^[A-Za-z]{1,4}\d/.test(parts[0]) || /^\d/.test(parts[0])) return parts.slice(0, Math.max(2, k)).join(' ');
+  return parts.slice(0, k).join(' ');
+}
+function shortOpts(list){
+  const take = list.map(() => 1);
+  for(let round = 0; round < 8; round++){
+    const cur = list.map((n, i) => shortOne(n, take[i]));
+    const seen = new Map(), dup = new Set();
+    cur.forEach((c, i) => { if(seen.has(c)){ dup.add(seen.get(c)); dup.add(i); } else seen.set(c, i); });
+    if(!dup.size) return cur;
+    let moved = false;
+    dup.forEach(i => { if(take[i] < String(list[i]).split(/\s+/).filter(Boolean).length){ take[i]++; moved = true; } });
+    if(!moved) return cur;
+  }
+  return list.map((n, i) => shortOne(n, take[i]));
+}
+
+const ROWS = DATA.rows;
+const BY = {}; ROWS.forEach(r => BY[r.n] = r);
+
+/* ⭐ 被人工标记「这张图不对」的商品（库里 pic_bad 表，匿名可读可报）
+   ------------------------------------------------------------
+   自动规则只能判断"图共用/拿成分图"，判断不了"这束花和图差得多"——
+   那只能靠人眼。点一下 → 写库 → **立刻**从这一轮和以后的题池里拿掉。 */
+var BAD = new Set();
+var CLOUD = null;              /* 页面末尾异步建（不挡首屏） */
+var PENDING_BAD = [];          /* 云 SDK 还没加载完时点的标记，就绪后补发 */
+function badOf(n){ return BAD.has(n); }
+
+/* ⭐⭐ 一张图被多个商品共用 ⇒ 它证明不了"这是哪一款"
+   ⇒ 出题池只留"独占图"的商品；**套餐例外**（用成分拼图 cv） */
+const IMG_N = {};
+ROWS.forEach(r => { if(r.i) IMG_N[r.i] = (IMG_N[r.i] || 0) + 1; });
+ROWS.forEach(r => {
+  const isCombo = r.k === '套餐' && (r.cv || []).length >= 2;
+  r.own = isCombo || (!!r.i && IMG_N[r.i] === 1);
+  r.combo = isCombo;
+});
+const QROWS = ROWS.filter(r => r.own);
+const OWN = new Set(QROWS.map(r => r.n));
+
+/* ⭐ 「只看常卖的」—— 用户原话：「一般常卖的才会显示，不常卖的知识不用一直讲」。
+   依据是**真实销量**（近 30 天销售出库单，见 `_shop-sales.py`，字段 `r.q`），
+   不是拍脑袋。默认开：先把店里真在卖的那些认全，冷门的想看再切过去。 */
+const HOT_KEY = 'onlyflowers.learn.hot';
+let HOT = true;
+try{ const v = localStorage.getItem(HOT_KEY); if(v !== null) HOT = (v === '1'); }catch(e){}
+function hotRows(){ return HOT ? ROWS.filter(r => (r.q || 0) > 0) : ROWS; }
+function setHot(v){
+  HOT = v;
+  try{ localStorage.setItem(HOT_KEY, v ? '1' : '0'); }catch(e){}
+  MODS = modules();          /* ⚠️ 必须重算 —— 不然切了开关模块还是旧的那份 */
+  renderHome(); show('s-home');
+}
+
+const esc = s => String(s==null?'':s).replace(/[&<>"]/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[m]));
+const shuffle = a => { const x=a.slice(); for(let i=x.length-1;i>0;i--){ const j=(Math.random()*(i+1))|0; [x[i],x[j]]=[x[j],x[i]]; } return x; };
+const bigUrl = u => u ? u.split('!')[0].split('?')[0] + '?imageView2/0/w/700' : '';
+const DAY = 86400000;
+/* ⚠️⚠️ 日期键必须用**本地日期**。
+   `toISOString()` 是 UTC —— 北京时间早上 8 点前算出来是"昨天"，
+   于是**早上学的 20 个不算今天**、打卡也会断。店员上班正是早上。
+   （踩过：这不是显示问题，是"今天到底算哪天"的问题。） */
+const localKey = (d) => {
+  d = d || new Date();
+  return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2);
+};
+const todayKey = () => localKey();
+
+/* ══════════════════════════════════════════════════════════
+   学习状态（本地）—— 这是"百词斩那套"的地基
+   ------------------------------------------------------------
+   ⚠️ 只存**最少的事实**，其余全部算出来（守"能算就不要存"）：
+      items[name] = { st: 掌握档 0..5, due: 下次到期时间戳, ok, bad }
+      days[]      = 打过卡的日子（用来算连续天数）
+      today       = { d: 日期, n: 今天学了几个 }
+   ⚠️ 档位 → 间隔（天）：1 → 3 → 7 → 21 → 60
+      （第一次认下 = 档 1、明天复习；之后每答对一次往后推一档）
+   ══════════════════════════════════════════════════════════ */
+const GAP = [0, 1, 3, 7, 21, 60];
+const MAXST = 5;
+const KEY = 'onlyflowers.learn.v1';
+const GOAL = 20;                      /* 每日目标（新认个数） */
+
+function loadState(){
+  let s = null;
+  try{ s = JSON.parse(localStorage.getItem(KEY) || 'null'); }catch(e){}
+  /* ⚠️⚠️ 老版本、或者写入被打断的数据，可能**只有 items、没有 today / days**。
+     原来这里直接 `if(s && s.items) return s` ⇒ 一进页面 `ST.today.d` 就抛
+     `Cannot read properties of undefined (reading 'd')`，整个学习流程用不了，
+     而且**只在老用户身上复现**（新用户是干净的初始状态）。
+     ⇒ 缺什么补什么，**绝不因为缺一个字段就把人已有的进度清掉**。 */
+  if(!s || typeof s !== 'object') s = {};
+  if(!s.items || typeof s.items !== 'object') s.items = {};
+  if(!Array.isArray(s.days)) s.days = [];
+  if(!s.today || typeof s.today !== 'object') s.today = { d: todayKey(), n: 0 };
+  if(typeof s.today.d !== 'string') s.today.d = todayKey();
+  if(typeof s.today.n !== 'number' || !isFinite(s.today.n)) s.today.n = 0;
+  if(typeof s.v !== 'number') s.v = 1;
+  /* 单条记录也照样补：st 不是数字的话，GAP[st] 会取到 undefined ⇒ due 变成 NaN */
+  Object.keys(s.items).forEach(function(k){
+    const it = s.items[k];
+    if(!it || typeof it !== 'object'){ s.items[k] = { st:0, due:0, ok:0, bad:0 }; return; }
+    ['st','due','ok','bad'].forEach(function(f){
+      if(typeof it[f] !== 'number' || !isFinite(it[f])) it[f] = 0;
+    });
+  });
+  /* ⚠️⚠️ 商品下架 / 改名后，这条记录**永远进不了复习队列**（dueList 里有 `&& BY[n]`），
+     但首页的提醒只数条数 ⇒ 会一直提示"该复习了"、点进去却一个都没有 ——
+     一个**永远清不掉的假提醒**，比不提醒更让人不信任。
+     ⇒ 认不出来的名字直接清掉（它已经无法复习了）。用 __pruned 把结果带出去，由调用处存盘。 */
+  const before = Object.keys(s.items).length;
+  Object.keys(s.items).forEach(function(k){ if(!BY[k]) delete s.items[k]; });
+  s.__pruned = before - Object.keys(s.items).length;
+  return s;
+}
+let ST = loadState();
+/* 清掉的"认不出来"的条目要落盘，否则下次进来又白清一遍 */
+if(ST.__pruned){ delete ST.__pruned; save(); } else { delete ST.__pruned; }
+function save(){ try{ localStorage.setItem(KEY, JSON.stringify(ST)); }catch(e){} }
+
+/* ============================================================
+   ⭐ 积分账户 —— 用户原话：「游玩完可以获得积分，用于兑换装扮，
+   或者其他什么礼品等等。比如真实的鲜花剪刀，奖金奖励等。」
+   ------------------------------------------------------------
+   ⚠️ 和"学习进度"**分开存**：进度是学习数据（认得怎样），积分是钱（能换什么）。
+      混在一起的话，清进度就会把钱清了。
+   ⚠️ 每次进账都写一条流水（`log`），商城那边要能显示"这钱哪来的"。
+   ============================================================ */
+const CRED_KEY = 'onlyflowers.credits.v1';
+function readCredits(){
+  try{ const c = JSON.parse(localStorage.getItem(CRED_KEY) || 'null'); if(c && typeof c.n === 'number') return c; }catch(e){}
+  return { n:0, log:[] };
+}
+function writeCredits(c){ try{ localStorage.setItem(CRED_KEY, JSON.stringify(c)); }catch(e){} }
+let CR = readCredits();
+/* 记一笔：把钱加上，并且留一条"因为什么" */
+function earn(n, why){
+  CR.n += n;
+  CR.log = (CR.log || []).slice(-300);
+  CR.log.push({ t: Date.now(), n, why });
+  writeCredits(CR);
+  return n;
+}
+
+function itemOf(name){
+  if(!ST.items[name]) ST.items[name] = { st:0, due:0, ok:0, bad:0 };
+  return ST.items[name];
+}
+/* 今天已经学过多少（过了零点自动归零） */
+function todayN(){
+  if(ST.today.d !== todayKey()){ ST.today = { d: todayKey(), n: 0 }; }
+  return ST.today.n;
+}
+function dueList(){
+  const now = Date.now();
+  return Object.keys(ST.items).filter(n => {
+    const it = ST.items[n];
+    return it.st > 0 && it.due <= now && BY[n];
+  });
+}
+function wrongList(){
+  return Object.keys(ST.items).filter(n => ST.items[n].bad > 0 && BY[n]);
+}
+function counts(){
+  let nw = 0, learn = 0, mast = 0, wr = 0;
+  /* ⚠️ 统计要跟**当前看的范围**一致 —— 模块只列常卖的（284），
+     底部四格要是还按全集（877）算，就会"模块没几条、总数却 877"，看着对不上。
+     ⇒ 跟随 `hotRows()`。 */
+  const R = hotRows();
+  R.forEach(r => {
+    const it = ST.items[r.n];
+    if(!it || it.st === 0){ nw++; return; }
+    if(it.st >= 3) mast++; else learn++;
+    if(it.bad > 0 && it.st < 3) wr++;
+  });
+  return { nw, learn, mast, wr, total: R.length };
+}
+function streakDays(){
+  const set = new Set(ST.days);
+  let n = 0, d = new Date();
+  for(;;){
+    const k = localKey(d);
+    if(set.has(k)){ n++; d = new Date(d.getTime() - DAY); }
+    else if(n === 0 && k === todayKey()){ d = new Date(d.getTime() - DAY); }  /* 今天还没打，从昨天数 */
+    else break;
+    if(n > 400) break;
+  }
+  return n;
+}
+
+/* ══════════════════════════════════════════════════════════
+   出题
+   ══════════════════════════════════════════════════════════ */
+function makeOpts(ans){
+  /* ⚠️ 干扰项优先**同子品类**（玫瑰考玫瑰）—— 随机品类一眼就分，学不到东西。
+     鲜花有真源子品类；绿植/资材真源里没有 ⇒ 退到同品类。 */
+  /* ⚠️ 干扰项也必须来自独占图/可画拼图的套餐，且排除被标记的 */
+  /* ⭐ 2026-11-08：**渲染签名去重**——答案和 3 个干扰项画出来的照片必须互不相同
+     （签名 = 独占图 URL，套餐 = cv 拼图串）。数据侧同图组当前为 0，
+     这是防御性的：未来数据漂移（共用图/同配方）也不会再出"选项两张一样的图"。 */
+  const sig = x => x.i || ('cv:' + (x.cv || []).join(','));
+  const other = QROWS.filter(x => x.n !== ans.n && !badOf(x.n) && sig(x) !== sig(ans));
+  let pool = ans.sc ? other.filter(x => x.sc === ans.sc) : [];
+  if(pool.length < 3) pool = other.filter(x => x.k === ans.k);
+  if(pool.length < 3) pool = other;
+  const picked = [];
+  const used = new Set([sig(ans)]);
+  for(const x of shuffle(pool)) {
+    const k2 = sig(x);
+    if(used.has(k2)) continue;
+    used.add(k2); picked.push(x);
+    if(picked.length >= 3) break;
+  }
+  return shuffle([ans].concat(picked));
+}
+/* 题型：0 = 看图选名（认识）  1 = 看名选图（回忆，更难） */
+function makeQ(name, kind){
+  const ans = BY[name];
+  const opts = makeOpts(ans);
+  /* 新学的第一次只考"看图选名"；复习时随机两种题型（看名选图更考记忆） */
+  let type = kind === 'new' ? 0 : (Math.random() < 0.45 ? 1 : 0);
+  return { ans, opts, type, kind, answered:false, learn:false };
+}
+
+/* ══════════════════════════════════════════════════════════
+   一轮学习
+   ══════════════════════════════════════════════════════════ */
+const G = { qs:[], i:0, streak:0, maxStreak:0, ok:0, bad:0, okNew:0, okRev:0, miss:[], mode:'learn', earned:0,
+            /* ⭐ 挑战模式：60 秒、连对加时、答错扣时 —— 有紧张感才叫游戏 */
+            chal:false, time:60, score:0, timer:null, right:0, wrong:0 };
+const CHAL_KEY = 'onlyflowers.learn.chalbest';
+const CHAL_TIME = 60;
+function readBest(){ try{ return JSON.parse(localStorage.getItem(CHAL_KEY) || 'null') || {score:0, right:0, combo:0}; }catch(e){ return {score:0, right:0, combo:0}; } }
+function writeBest(b){ try{ localStorage.setItem(CHAL_KEY, JSON.stringify(b)); }catch(e){} }
+
+function buildRound(mode, opt){
+  G.mode = mode; G.opt = opt;
+  let list = [];
+  if(mode === 'learn'){
+    /* ⭐ 先复习到期的，再学新的 —— 顺序很重要：复习是"保住已有的"，别被新词挤掉 */
+    const due = shuffle(dueList()).slice(0, 12);
+    const learned = todayN();
+    const room = Math.max(0, GOAL - learned);
+    const newPool = ROWS.filter(r => { const it = ST.items[r.n]; return !it || it.st === 0; });
+    /* ⚠️ 这里必须 `.map(r => r.n)` 取出**名字**再传 —— `newPool` 是商品对象数组，
+       直接丢给 `makeQ(name)` 会 `BY[object]` = undefined ⇒ 后面 `q.ans.n` 抛错、
+       整页停在空白（探针第一次跑就抓到了这条）。 */
+    const fresh = shuffle(newPool.map(r => r.n)).slice(0, Math.min(room || 6, 12));
+    list = due.map(n => makeQ(n, 'rev')).concat(fresh.map(n => makeQ(n, 'new')));
+  } else if(mode === 'quick'){
+    /* ⚠️「快速练一局」不该出现**学习卡**：抽到没见过的花时，一局 12 张全是
+       "先看一遍"卡片，点完一题没答 —— 用户会以为坏了（自动化测试也偶发 0 题）。
+       ⇒ 优先抽**学过的**（st>0）；一个都没有才退回全部。 */
+    const hot = hotRows();
+    const seen = hot.filter(n => { const it = ST.items[n.r ? n.r.n : n.n]; return it && it.st > 0; });
+    const pool = seen.length >= 6 ? seen : hot;
+    list = shuffle(pool).slice(0, 12).map(n => makeQ(n.r ? n.r.n : n.n, 'quick'));
+  } else if(mode === 'wrong'){
+    list = shuffle(wrongList()).slice(0, 12).map(n => makeQ(n, 'rev'));
+  } else if(mode === 'module'){
+    /* ⭐ 模块练习：**先把这个模块里没认过的学了**，剩下的名额用它认过的来复习。
+       ⚠️ 干扰项仍走 `makeOpts`（优先同子类）⇒ 在模块内天然"玫瑰考玫瑰"。 */
+    const all = opt.list;
+    /* ⭐ **常卖的先出题**（按近 30 天销量降序）—— 用户原话：
+       「一般常卖的才会显示，不常卖的知识不用一直讲」。
+       ⇒ 不 shuffle：让"先学店里真在走的货"这件事是稳定的，不是随机的。 */
+    const byQ = (a, b) => ((BY[b] && BY[b].q) || 0) - ((BY[a] && BY[a].q) || 0);
+    const fresh = all.filter(n => { const it = ST.items[n]; return !it || it.st === 0; }).sort(byQ);
+    const done = all.filter(n => { const it = ST.items[n]; return it && it.st > 0; }).sort(byQ);
+    const f = fresh.slice(0, 12);
+    const r2 = done.slice(0, Math.max(0, 12 - f.length));
+    list = f.map(n => makeQ(n, 'new')).concat(r2.map(n => makeQ(n, 'rev')));
+    if(!list.length) list = shuffle(all).slice(0, 12).map(n => makeQ(n, 'rev'));
+  }
+  list = list.filter(q => q && q.ans && OWN.has(q.ans.n) && !badOf(q.ans.n));
+  if(!list.length) return false;
+  G.qs = list; G.i = 0; G.streak = 0; G.maxStreak = 0;
+  G.ok = 0; G.bad = 0; G.okNew = 0; G.okRev = 0; G.miss = []; G.earned = 0;
+  return true;
+}
+
+/* 新词的"学习卡"：先看一遍（图 + 名字 + 规格价格），再考 */
+let LEARNED_THIS = new Set();
+
+function renderQ(){
+  const q = G.qs[G.i];
+  if(!q){ return finish(); }
+  q.answered = false;
+  const total = G.qs.length;
+  document.getElementById('barNo').textContent = (G.i + 1) + ' / ' + total;
+  document.getElementById('barIn').style.width = Math.round(100 * G.i / total) + '%';
+  const tg = document.getElementById('barTag');
+  tg.textContent = q.kind === 'rev' ? '复习' : q.kind === 'new' ? '新认' : '练习';
+  tg.className = 'tag' + (q.kind === 'rev' ? ' rev' : '');
+  document.getElementById('fbSlot').innerHTML = '';
+
+  /* 新词且这一轮还没露过面 ⇒ 先给"学习卡" */
+  if(q.kind === 'new' && !LEARNED_THIS.has(q.ans.n)){
+    LEARNED_THIS.add(q.ans.n);
+    q.learn = true;
+    const isCombo0 = q.ans.k === '套餐' && q.ans.cv && q.ans.cv.length >= 2;
+    document.getElementById('qSlot').innerHTML =
+      '<div class="qbox">' + picHtmlOf(q.ans)
+      + '<div class="learn">'
+      +   '<div class="nm">' + esc(q.ans.n) + '</div>'
+      +   '<div class="k">' + esc(q.ans.k) + (q.ans.sc ? ' · ' + esc(q.ans.sc) : '') + '</div>'
+      /* ⭐ 套餐的封面是**成分拼贴**，不是"花束的样子" —— 所以把成分名列出来，
+         让人一眼知道"这个套餐由这些花组成"（顺带把搭配也学了）。
+         ⚠️⚠️ 注释**绝不能夹在两个 `+` 之间**：注释被跳过之后，
+             剩下的 token 是「字符串 + 加号 + 加号 + 表达式」——
+             第二个加号变成**一元加号**，把字符串转成 **NaN**
+             （踩过：那一行在页面上显示成光秃秃一个 "NaN"）。
+         ⇒ 注释要么放表达式**外面**，要么紧跟它自己的那个加号。
+         ⚠️ 写这类注释时**别把注释语法本身写进去** —— 那会提前闭合注释、
+             整个页面白屏报 `Unexpected string`（本轮连踩两次）。 */
+      +   '<div class="rows">'
+      +     (isCombo0 && q.ans.ing && q.ans.ing.length
+              ? '<div class="row"><span class="kk">成分</span><span class="vv">'
+                + q.ans.ing.slice(0, 6).map(esc).join('、')
+                + (q.ans.ing.length > 6 ? ' 等 ' + q.ans.ing.length + ' 种' : '') + '</span></div>' : '')
+      +     (q.ans.s ? '<div class="row"><span class="kk">规格</span><span class="vv">' + esc(q.ans.s) + '</span></div>' : '')
+      +     (q.ans.p > 0 ? '<div class="row"><span class="kk">零售价</span><span class="vv"><b>¥' + q.ans.p + '</b></span></div>' : '')
+      +     (q.ans.c ? '<div class="row"><span class="kk">编码</span><span class="vv">' + esc(q.ans.c) + '</span></div>' : '')
+      +     (q.ans.care ? '<div class="row"><span class="kk">养护</span><span class="vv">'
+          + '<a style="color:inherit;text-decoration:underline" href="养护速查.html?q=' + encodeURIComponent(q.ans.careQ || '') + '">'
+          + esc(q.ans.care) + ' ›</a></span></div>' : '')
+      +   '</div>'
+      /* ⚠️ 别写"认花" —— 题库里除了鲜花还有绿植、花器、包装资材、套餐。
+         用户拿一张花瓶的截图来指出过这个问题：标题写着"花器"，文案却说"认花"。
+         ⚠️ 注释里**绝不能出现"斜杠星号…星号斜杠"**（写注释语法本身）——
+           那会把注释**提前闭合**，后面剩的字符变成语法错误（踩过：整个页面直接白屏，
+           报 `Unexpected string`）。要举例就用文字说，别把符号写出来。 */
+      +   '<div class="hint">先记住它的样子 —— 等一下会考你。「见过」和「认得出」差很远。</div>'
+      +   '<button class="hold" id="holdBtn">我记住了，考我 →</button>'
+      /* ⭐ 看到"图文对不上"的当场就能报 —— 不然只能忍着背下去 */
+      +   '<div class="flagrow"><button class="flagbad" data-bad="' + esc(q.ans.n) + '">这张图不对</button></div>'
+      + '</div></div>';
+    document.getElementById('holdBtn').addEventListener('click', () => {
+      q.learn = false;
+      renderQuiz(q);
+    });
+    return;
+  }
+  renderQuiz(q);
+}
+
+/* ⭐ 封面统一走这里 —— 学习卡和考题**必须用同一套**。
+   （踩过：学习卡漏判套餐，直接取了 `i`（= 成分里第一枝花），
+     于是"小雪花束"配了一枝花的图 —— 图文不符，用户一眼就看出来了。） */
+function picHtmlOf(r){
+  if(r.k === '套餐' && r.cv && r.cv.length >= 2){
+    return '<div class="cvq n' + Math.min(r.cv.length, 4) + '">'
+      + r.cv.slice(0, 4).map(u => '<img src="' + esc(u) + '" alt="">').join('') + '</div>';
+  }
+  return '<div class="pic"><img id="qImg" src="' + esc(bigUrl(r.i)) + '" alt="' + esc(r.n) + '"></div>';
+}
+
+function renderQuiz(q){
+  if(q.type === 1) return renderNamePick(q);
+  /* ⭐ 套餐题：套餐**自己没有图**，用成分花材拼 2×2 —— 看到"一格四张图"就知道是套餐题 */
+  const ans = q.ans;
+  const isCombo = ans.k === '套餐' && ans.cv && ans.cv.length >= 2;
+  const picHtml = picHtmlOf(ans);
+  document.getElementById('qSlot').innerHTML =
+    '<div class="qbox">' + picHtml
+    + '<div class="ask">' + (isCombo ? '这是<b>哪个套餐</b>？（封面是它的成分花材）' : '这是<b>哪一种</b>？') + '</div>'
+    + '<div class="opts" id="opts">' + (function(){
+        const lab = shortOpts(q.opts.map(o => o.n));   /* 显示短名，data-k 仍指向原对象 */
+        return q.opts.map((o, k) => '<button class="opt" data-k="' + k + '">' + esc(lab[k]) + '</button>').join('');
+      })() + '</div>'
+    + '<div class="flagrow"><button class="flagbad" data-bad="' + esc(ans.n) + '">这张图不对</button></div></div>';
+}
+function renderNamePick(q){
+  const imgs = q.opts;
+  document.getElementById('qSlot').innerHTML =
+    '<div class="qbox">'
+    + '<div class="ask" style="padding:18px 16px 2px">哪一张是<br><b>' + esc(q.ans.n) + '</b>？</div>'
+    + '<div class="picks" id="picks">' + shuffle(imgs.map((o, k) => ({ o, k }))).map(p =>
+        '<button class="pick" data-k="' + p.k + '">'
+        + (p.o.combo
+            ? '<div class="cvq n' + Math.min(p.o.cv.length, 4) + '">'
+              + p.o.cv.slice(0, 4).map(u => '<img src="' + esc(u) + '" alt="" loading="lazy">').join('') + '</div>'
+            : '<img src="' + esc(p.o.i) + '" alt="" loading="lazy">')
+        + '<span class="mk"></span></button>').join('') + '</div>'
+    + '<div class="ask" style="padding:0 16px 14px;font-size:12px;color:#8f7986">看清楚再点 —— 这个更难</div>'
+    + '<div class="flagrow"><button class="flagbad" data-bad="' + esc(q.ans.n) + '">这张图不对</button></div>'
+    + '</div>';
+}
+
+/* ⭐ 标记"这张图不对"：先本地生效（立刻看不到它），再写库（失败也不影响本轮）
+   ⚠️ 点击时云 SDK 可能还没加载完（70KB 异步）——先进队列，就绪后补发，别把上报丢了。 */
+function sendBad(name){
+  try{
+    if(CLOUD) CLOUD.database.from('pic_bad').insert({ item: name, by: 'learn' }).then(function(){}, function(){});
+    else PENDING_BAD.push(name);
+  }catch(e){ PENDING_BAD.push(name); }
+}
+function flagBad(name){
+  BAD.add(name);
+  sendBad(name);
+  G.qs = G.qs.filter(function(x){ return x.ans.n !== name; });
+  if(G.i >= G.qs.length) return finish();
+  renderQ();
+  try{ popScore('已标记：这张图不再出现', '#b5651d'); }catch(e){}
+}
+
+document.getElementById('qSlot').addEventListener('click', e => {
+  const fb = e.target.closest('[data-bad]');
+  if(fb){ e.preventDefault(); flagBad(fb.dataset.bad); return; }
+  const q = G.qs[G.i]; if(!q || q.answered) return;
+  const b = e.target.closest('.opt') || e.target.closest('.pick');
+  if(!b) return;
+  answer(+b.dataset.k);
+});
+
+/* ⭐ 挑战模式的计分：连对越久分越高、还给时间奖励；答错直接扣时间 */
+function popScore(txt, color){
+  const el = document.createElement('div');
+  el.className = 'pop';
+  el.textContent = txt;
+  if(color) el.style.color = color;
+  el.style.left = '50%';
+  el.style.top = '44%';
+  document.body.appendChild(el);
+  setTimeout(() => el.remove(), 1050);
+}
+function chalTick(){
+  const t = document.getElementById('ctime'), sc = document.getElementById('cscore');
+  if(t){ t.textContent = G.time + 's'; t.style.display = ''; t.classList.toggle('warn', G.time <= 10); }
+  if(sc){ sc.textContent = '✦' + G.score; sc.style.display = ''; }
+}
+function stopChal(){ if(G.timer){ clearInterval(G.timer); G.timer = null; } }
+
+function answer(k){
+  const q = G.qs[G.i];
+  if(!q || q.answered) return;
+  q.answered = true;
+  const ans = q.ans, pick = q.opts[k];
+  const ok = pick.n === ans.n;
+  const it = itemOf(ans.n);
+
+  if(ok){
+    G.ok++; G.streak++; G.maxStreak = Math.max(G.maxStreak, G.streak);
+    if(window.__sfx) __sfx.ok();
+    /* ⭐ 挑战模式：连对越高倍率越大（封顶 5 倍），还给时间奖励 —— 越连越爽 */
+    if(G.chal){
+      G.right++;
+      const mult = Math.min(5, 1 + Math.floor(G.streak / 3));
+      const gain = 10 * mult;
+      G.score += gain;
+      const addT = G.streak >= 3 ? 2 : 1;
+      G.time = Math.min(99, G.time + addT);
+      popScore('+' + gain + (mult > 1 ? ' ×' + mult : '') + '  +' + addT + 's');
+      chalTick();
+    }
+    if(it.st === 0){                       /* 第一次认下 */
+      it.st = 1; it.due = Date.now() + GAP[1] * DAY;
+      ST.today = { d: todayKey(), n: todayN() + 1 };
+      G.okNew++;
+      q.pts = earn(5, '认下「' + ans.n + '」');
+    } else {                               /* 复习答对 ⇒ 往后推一档 */
+      it.st = Math.min(MAXST, it.st + 1);
+      it.due = Date.now() + GAP[it.st] * DAY;
+      G.okRev++;
+      /* ⭐ 复习比新认给得多 —— 想让人多回来复习（保住学过的比多学新的值钱） */
+      q.pts = earn(8, '复习住「' + ans.n + '」');
+    }
+    if(G.streak >= 5 && G.streak % 5 === 0){ q.bonus = earn(10, '连对 ' + G.streak + ' 的奖励'); if(window.__sfx) __sfx.combo(); }
+    else q.bonus = 0;
+    it.ok++;
+    if(it.st >= 2) it.bad = 0;             /* 连续答对就把"错过"标记清掉 */
+  } else {
+    G.bad++; G.streak = 0;
+    if(window.__sfx) __sfx.bad();
+    it.bad++;
+    it.st = 0; it.due = 0;                 /* ⚠️ 答错退回起点：明天要重新认 */
+    if(G.chal){                            /* 挑战模式：答错扣 3 秒 —— 有代价才紧张 */
+      G.wrong++;
+      G.time = Math.max(0, G.time - 3);
+      popScore('-3s', '#d64545');
+      chalTick();
+      if(G.time <= 0) setTimeout(endChal, 500);
+    }
+    if(q.kind === 'new') ST.today = { d: todayKey(), n: todayN() + 1 };
+    G.miss.push(ans);
+  }
+  save();
+
+  /* 标对错 */
+  if(q.type === 1){
+    [...document.querySelectorAll('#picks .pick')].forEach((b, i) => {
+      const o = q.opts[+b.dataset.k];
+      b.disabled = true;
+      if(o.n === ans.n){ b.classList.add('ok'); b.querySelector('.mk').textContent = '✓'; }
+      else if(+b.dataset.k === k){ b.classList.add('no'); b.querySelector('.mk').textContent = '✕'; }
+    });
+  } else {
+    [...document.querySelectorAll('#opts .opt')].forEach((b, i) => {
+      b.disabled = true;
+      if(q.opts[i].n === ans.n) b.classList.add('ok');
+      else if(i === k) b.classList.add('no');
+    });
+  }
+  renderFb(q, ok, pick);
+}
+
+function renderFb(q, ok, pick){
+  const ans = q.ans;
+  const it = itemOf(ans.n);
+  const stepTxt = ['', '明天再考你', '3 天后再考', '7 天后再考', '21 天后再考', '以后随缘'][it.st] || '';
+  let h = '<div class="fb ' + (ok ? 'good' : 'bad') + '">';
+  h += '<div class="fb-hd">' + (ok ? (q.kind === 'new' ? '✓ 认下了' : '✓ 还认得出') : '✗ 认错了')
+     + (ok && G.streak >= 3 ? '<span class="sl">🔥 连对 ' + G.streak + '</span>' : '') + '</div>';
+  const got = (q.pts || 0) + (q.bonus || 0);
+  G.earned += got;
+  h += '<div class="fb-sub">' + (ok
+      ? '这是 <b>' + esc(ans.n) + '</b>　<span style="color:#8f7986">' + stepTxt + '</span>'
+        + (got ? '　<span style="color:#b8791b;font-weight:600">+' + got + ' 积分</span>'
+               + (q.bonus ? '　<span style="color:#8f7986;font-size:12px">（含连对奖励）</span>' : '') : '')
+      : '这是 <b>' + esc(ans.n) + '</b>，你选的是「' + esc(pick.n) + '」<br><span style="font-size:12px;color:#8f7986">已退回起点 —— 明天重新认一次</span>')
+     + '</div>';
+  h += '<div class="meta-line"><span>' + esc(ans.k) + (ans.sc ? ' · ' + esc(ans.sc) : '') + '</span>'
+    + (ans.s ? '<span>' + esc(ans.s) + '</span>' : '')
+    + (ans.p > 0 ? '<span>零售 ¥' + ans.p + '</span>' : '')
+    + (ans.c ? '<span>编码 ' + esc(ans.c) + '</span>' : '') + '</div>';
+  /* ⭐ 答错就把"你选的"和"正确的"并排摆出来 —— 这一屏就是"教" */
+  if(!ok){
+    h += '<div class="cmp">'
+      + '<figure><div class="im"><img src="' + esc(pick.i) + '" alt=""></div>'
+      +   '<figcaption><span class="tag">你选的</span><b>' + esc(pick.n) + '</b>'
+      +   '<i>' + esc(pick.k) + (pick.p > 0 ? ' · ¥' + pick.p : '') + '</i></figcaption></figure>'
+      + '<figure class="win"><div class="im"><img src="' + esc(ans.i) + '" alt=""></div>'
+      +   '<figcaption><span class="tag">正确</span><b>' + esc(ans.n) + '</b>'
+      +   '<i>' + esc(ans.k) + (ans.p > 0 ? ' · ¥' + ans.p : '') + '</i></figcaption></figure>'
+      + '</div>';
+  }
+  const last = G.i >= G.qs.length - 1;
+  h += '<button class="next" id="nextBtn">'
+    + (G.chal ? '下一个（回车）' : (last ? '看这一组的结果 →' : '下一个 →')) + '</button></div>';
+  document.getElementById('fbSlot').innerHTML = h;
+  document.getElementById('nextBtn').addEventListener('click', () => { G.i++; renderQ(); });
+  document.getElementById('nextBtn').focus();
+}
+
+/* ══════════════════════════════════════════════════════════
+   结算
+   ══════════════════════════════════════════════════════════ */
+function finish(){
+  const wasLearn = G.mode === 'learn';
+  const n = todayN();
+  if(wasLearn && n > 0){
+    const k = todayKey();
+    if(ST.days.indexOf(k) < 0) ST.days.push(k);
+    save();
+  }
+  /* 一组做完的"出场费"：只在学习的正经模式下给（快速练习不给，免得刷） */
+  let bonus = 0;
+  if(wasLearn && G.ok > 0 && G.ok + G.bad >= 6){ bonus = earn(20, '完成一组学习'); G.earned += bonus; }
+  const e = document.getElementById('dnEarn');
+  if(e) e.innerHTML = G.earned > 0
+    ? '这一组赚了 <b>✦' + G.earned + '</b> 积分' + (bonus ? '（含完成奖励 +20）' : '')
+      + '　·　现在共 <b>✦' + readCredits().n + '</b>'
+    : '';
+  const c = counts();
+  document.getElementById('dnBig').textContent = G.ok;
+  document.getElementById('dnLb').textContent = '这一组 ' + G.qs.length + ' 题，认对 ' + G.ok + ' 个'
+    + (G.bad ? '（错 ' + G.bad + '）' : '，一次没错');
+  /* ⭐ 说句人话 —— 按成绩分三档，**不吹也不踩**：
+     全对是"可以放心卖"，半数以上是"明天还会来考"，全错是"第一遍都这样"。 */
+  (function(){
+    var el = document.getElementById('dnTone');
+    if(!el) return;
+    var tot = G.qs.length || 1, rate = G.ok / tot;
+    /* ⚠️ 用 G.miss（错题列表）判"全对"，和下面那行"一次没错"用**同一个依据** ——
+       两句话挨着显示，依据不同就可能自相矛盾（造数据时踩到过）。 */
+    var miss = (G.miss || []).length;
+    var msg;
+    if(G.bad === 0 && !miss) msg = '全对 —— 这几款可以放心给客人报了。';
+    else if(rate >= 0.6) msg = '记住了一大半。错的这几款明天还会来考你。';
+    else if(G.ok > 0) msg = '刚过半。这几款本来就容易混，明天再看一次就分得开。';
+    else msg = '第一遍都这样，别急 —— 这几款明天会再来，两三次就记住了。';
+    el.textContent = msg;
+  })();
+
+  document.getElementById('dnRev').textContent = G.okRev;
+  document.getElementById('dnNew').textContent = G.okNew;
+  document.getElementById('dnStreak').textContent = G.maxStreak;
+  const sl = streakDays();
+  document.getElementById('wl').innerHTML =
+      (wasLearn ? '<h4 style="margin-bottom:12px">📅 今天已认下 <b>' + n + '</b> 个 · 连续打卡 <b>' + sl + '</b> 天'
+        + (n >= GOAL ? '　🎉 今天的目标完成了' : '') + '</h4>' : '')
+    + (G.miss.length
+      ? '<h4>这一组认错的（已进错题本，练对会划掉）</h4>' + G.miss.map(r =>
+          '<div class="row"><div class="th"><img src="' + esc(r.i) + '" alt=""></div>'
+          + '<div class="tx"><b>' + esc(r.n) + '</b><i>' + esc(r.k) + (r.sc ? ' · ' + esc(r.sc) : '')
+          + (r.p > 0 ? ' · ¥' + r.p : '') + '</i></div></div>').join('')
+      : '<h4>一次没错 —— 这一组你全认得出</h4>');
+  show('s-done');
+}
+
+/* ══════════════════════════════════════════════════════════
+   首页
+   ══════════════════════════════════════════════════════════ */
+function renderHome(){
+  const n = todayN(), c = counts(), sl = streakDays();
+  const due = dueList().length;
+  document.getElementById('tdN').innerHTML = n + '<small>/ ' + GOAL + '</small>';
+  document.getElementById('tdBar').style.width = Math.min(100, Math.round(100 * n / GOAL)) + '%';
+  document.getElementById('tdSub').innerHTML =
+    (due > 0 ? '要复习 <b style="color:#b8791b">' + due + '</b> 个' : '没有要复习的')
+    + ' · 还有 <b>' + Math.max(0, GOAL - n) + '</b> 个新认名额';
+  const st = document.getElementById('streak');
+  st.textContent = sl > 0 ? ('🔥 已连续 ' + sl + ' 天') : (n >= GOAL ? '今天已完成' : '今天还没开始');
+  const go = document.getElementById('go');
+  const empty = due === 0 && c.nw === 0;
+  go.disabled = empty;
+  go.textContent = empty ? '全部认完了' : (n >= GOAL && due === 0 ? '今天够了，还想练就再来一组' : '开始学习');
+  go.classList.toggle('done', n >= GOAL);
+  document.getElementById('cNew').textContent = c.nw;
+  document.getElementById('cLearn').textContent = c.learn;
+  document.getElementById('cMaster').textContent = c.mast;
+  document.getElementById('cWrong').textContent = wrongList().length;
+  document.getElementById('drill').disabled = wrongList().length < 4;
+  const sb = readShopBest();
+  const sr = document.getElementById('shopRec');
+  if(sr) sr.textContent = (sb.money > 0 ? ('最高营业额 ¥' + sb.money.toFixed(0)) : '还没开过门');
+  const bp = readBest();
+  const bb = document.getElementById('bestBtn');
+  if(bb) bb.textContent = bp.score > 0 ? ('最高分 ✦' + bp.score + ' · 连对 ' + bp.combo) : '最高分 ——';
+  document.getElementById('crN').textContent = readCredits().n;
+  const hb = document.getElementById('hotbtn');
+  if(hb){
+    const hn = ROWS.filter(r => (r.q || 0) > 0).length;
+    hb.textContent = HOT ? ('只看常卖的 · ' + hn) : ('全部 ' + ROWS.length);
+    hb.classList.toggle('on', HOT);
+  }
+  renderMods();
+  document.getElementById('quick').disabled = ROWS.length < 4;
+}
+function show(id){
+  document.querySelectorAll('.sec').forEach(s => s.classList.toggle('on', s.id === id));
+  window.scrollTo(0, 0);
+  /* ⚠️ 离开答题页就停表 —— 否则计时器在后台一直跑，回来时间已经没了 */
+  if(id !== 's-quiz' && G.chal){ G.chal = false; stopChal(); }
+  const t = document.getElementById('ctime'), sc = document.getElementById('cscore');
+  if(t) t.style.display = (id === 's-quiz' && G.chal) ? '' : 'none';
+  if(sc) sc.style.display = (id === 's-quiz' && G.chal) ? '' : 'none';
+}
+
+/* ============================================================
+   ⭐ 按品种的"模块" —— 用户原话：「也可以有专门的分类模块测试…
+   今天认识玫瑰，明天认识康乃馨，后天桔梗等等」
+   ------------------------------------------------------------
+   ⚠️ 模块**算出来、不另存**（守"能算就不要存"）：按 `k`（品类）+ `sc`（品种）分组。
+   ⚠️ 顺序是设计过的：**鲜花 → 资材 → 绿植**（先学最常用的），
+      组内按**条数多的在前**（先把招牌品种拿下）。
+   ⭐「今日」= 第一个还没学完的模块 ⇒ 学完了它自然就推到下一个，
+      这就是"今天玫瑰、明天康乃馨"。
+   ============================================================ */
+function modules(){
+  const m = {};
+  hotRows().forEach(r => {
+    const key = r.k + '|' + (r.sc || r.k);
+    if(!m[key]) m[key] = { k:r.k, sc:r.sc || r.k, list:[] };
+    m[key].list.push(r.n);
+  });
+  /* ⚠️ 用户原话：「绿植也是很重要的学习东西」⇒ 绿植提到第二位（原来排最后）。
+     套餐放最后：它是"成品"，先认花材再认搭配更合理。 */
+  const ord = { '鲜花':0, '绿植':1, '资材':2, '套餐':3 };
+  /* ⚠️ 兜底桶（`xx · 综合`）必须排到**该品类最后** ——
+     它是个"名字里看不出品种"的杂桶，拿它当"今日"等于第一天就让人啃一坨没重点的。
+     排序：先按品类（鲜花→资材→绿植），再"综合桶沉底"，再按条数多的在前。 */
+  /* 兜底桶：`xx · 综合` 和 `套餐 · 其他` 都算 —— 它们是"名字里看不出品种"的杂桶 */
+  const isBucket = x => /·\s*(综合|其他)$/.test(x.sc);
+  return Object.values(m).sort((a, b) =>
+    (ord[a.k] - ord[b.k]) || (isBucket(a) - isBucket(b))
+    || (b.list.length - a.list.length) || a.sc.localeCompare(b.sc, 'zh'));
+}
+let MODS = modules();   /* ⚠️ 用 let —— 切「只看常卖」时要重算 */
+function modDone(m){
+  let n = 0;
+  m.list.forEach(x => { const it = ST.items[x]; if(it && it.st > 0) n++; });
+  return n;
+}
+function todayMod(){
+  return MODS.find(m => modDone(m) < m.list.length) || null;
+}
+function renderMods(){
+  const tm = todayMod();
+  document.getElementById('mods').innerHTML = MODS.map((m, i) => {
+    const d = modDone(m), t = m.list.length, pct = Math.round(100 * d / t);
+    const isToday = tm && tm.k === m.k && tm.sc === m.sc;
+    const tint = m.k === '绿植' ? '#2f8f72' : m.k === '资材' ? '#b8791b'
+               : m.k === '套餐' ? '#8a6bd0' : '#d93f7c';
+    return '<button class="mod' + (isToday ? ' today' : '') + (d >= t ? ' full' : '') + '"'
+      + ' data-i="' + i + '" data-k="' + esc(m.k) + '">'
+      + (isToday ? '<em>今日</em>' : '')
+      + '<span class="mhd"><span class="mi" style="background:' + tint + '1f;color:' + tint + '">'
+      +   esc(m.sc.slice(0, 1)) + '</span>'
+      +   '<span class="mt"><b>' + esc(m.sc) + '</b><i>' + esc(m.k) + '</i></span></span>'
+      + '<span class="pb"><i style="width:' + pct + '%"></i></span>'
+      + '<span class="n">' + d + ' / ' + t + (d >= t ? ' ✓ 认完了' : '') + '</span>'
+      + '</button>';
+  }).join('');
+}
+document.getElementById('hotbtn').addEventListener('click', () => setHot(!HOT));
+document.getElementById('mods').addEventListener('click', e => {
+  const b = e.target.closest('.mod'); if(!b) return;
+  start('module', MODS[+b.dataset.i]);
+});
+
+/* ══════════════════════════════════════════════════════════
+   入口
+   ══════════════════════════════════════════════════════════ */
+function start(mode, opt){
+  LEARNED_THIS = new Set();
+  if(!buildRound(mode, opt)){ alert(mode === 'wrong' ? '错题本还不够出题（至少 4 个）' : '没有可出的题'); return; }
+  show('s-quiz');
+  renderQ();
+}
+/* ══════════════════════════════════════════════════════════
+   ⭐ 60 秒挑战 —— 用户原话：「做成游戏，好玩些」
+   ------------------------------------------------------------
+   为什么加它：原来的玩法**没有紧张感、不会输、也没有重玩的理由**
+   （慢慢选也能全对）。挑战模式给三样游戏该有的东西：
+     ① 时间压力  ② 连对加时（越连越快）  ③ 最高分（想再破一次）
+   ⚠️ 和学习模式分开：挑战**可以**答错，学习模式不行（那边要看完对比才走）。
+   ══════════════════════════════════════════════════════════ */
+/* ══════════════════════════════════════════════════════════
+   ⭐ 开门营业 —— 把"认花"从题目变成"活儿"
+   ------------------------------------------------------------
+   ⚠️ 和"练功房"（按品种练）的分工：
+      营业模式**有目标**（今天赚多少、好评率多少）⇒ 它是游戏；
+      按品种练**没有目标**（只是练）⇒ 它是训练。
+      两个都要有，但首页上**营业摆在最前面**。
+   ⚠️ 出题仍用同一套 `makeQ`（干扰项同子类）—— 游戏的"难"必须在题目质量上，
+      不能靠乱出题制造难度。
+   ══════════════════════════════════════════════════════════ */
+const CUSTS = ['c1-mint','c2-rose','c3-blue','c4-yellow','c5-lavender','c6-coral'];
+const ORD_N = 8;      /* 一轮接 8 单（一局大概 2 分钟） */
+const ORD_T = 15;     /* 每单 15 秒：够看清，但有压力 */
+const SHP = { list:[], i:0, money:0, ok:0, bad:0, timer:null, t:0, fast:0, cust:'', best:0 };
+const SHOP_KEY = 'onlyflowers.shop.v1';
+function readShopBest(){ try{ return JSON.parse(localStorage.getItem(SHOP_KEY) || 'null') || {money:0, ok:0}; }catch(e){ return {money:0, ok:0}; } }
+function writeShopBest(b){ try{ localStorage.setItem(SHOP_KEY, JSON.stringify(b)); }catch(e){} }
+
+/* ⚠️ 这四句都是"指着手里那枝"说 —— **不能写花名**（会泄露答案） */
+const SAY = [
+  '老板，<b>这枝</b>多少钱？',
+  '再给我来一枝<b>这个</b>。',
+  '麻烦看下，<b>这个</b>是什么花？',
+  '帮我查下<b>这枝</b>的编号？',
+];
+
+function openShop(){
+  /* ⚠️ 营业模式**只卖单品**，不放套餐：
+     套餐在数据里没有自己的图（封面是成分拼的），摆在"客人举着一枝花问价"
+     的场景里会自相矛盾（举着一枝黄玫瑰，答案却是"青绿套餐"）。
+     ⇒ 没价的报不了价、套餐不适合这个场景，两个都剔。 */
+  const pool = hotRows().filter(r => r.p > 0 && r.k !== '套餐');
+  if(pool.length < 4){ alert('货架上可卖的还不够'); return; }
+  SHP.list = shuffle(pool).slice(0, ORD_N).map(r => ({ r, opts: makeOpts(r), cust: CUSTS[(Math.random()*CUSTS.length)|0], say: SAY[(Math.random()*SAY.length)|0] }));
+  SHP.i = 0; SHP.money = 0; SHP.ok = 0; SHP.bad = 0; SHP.fast = 0;
+  G.mode = 'shop'; G.opt = null;
+  show('s-shop');
+  renderOrder();
+}
+function stopShop(){ if(SHP.timer){ clearInterval(SHP.timer); SHP.timer = null; } }
+
+function renderOrder(){
+  stopShop();
+  const o = SHP.list[SHP.i];
+  if(!o) return closeShop();
+  SHP.t = ORD_T;
+  document.getElementById('ordNo').textContent = SHP.i + 1;
+  document.getElementById('ordMoney').textContent = SHP.money.toFixed(1);
+  document.getElementById('ordOk').textContent = SHP.ok > 0 ? ('好评 ' + SHP.ok) : '';
+  const av = document.getElementById('custAv');
+  av.src = 'chars/' + o.cust + '.webp';
+  /* ⚠️ 客人的话里**绝不能出现答案**（那是把答案写在题面上）——
+     统一用"这个 / 这枝 / 这花"指代客人手里那枝，答案由**图**给。 */
+  document.getElementById('custSay').innerHTML = o.say;
+  /* ⭐ 题面：客人手里举着的那枝花 */
+  const op = document.getElementById('ordPic');
+  op.src = bigUrl(o.r.i);
+  op.alt = '客人手里的花';
+  document.getElementById('ordHint').textContent = '';
+  /* 货架 = 4 格，每格一个名字 + 价 */
+  document.getElementById('shelf').innerHTML = o.opts.map((x, k) =>
+    '<button class="sh" data-k="' + k + '"><span class="nm">' + esc(x.n) + '</span>'
+    + '<span class="pr">' + (x.p > 0 ? '¥' + x.p : '—') + '</span></button>').join('');
+  document.getElementById('shopFb').innerHTML = '';
+  paintTm();
+  SHP.timer = setInterval(() => {
+    SHP.t -= 0.5;
+    paintTm();
+    if(SHP.t <= 0){ clearInterval(SHP.timer); SHP.timer = null; missOrder(); }
+  }, 500);
+}
+function paintTm(){
+  const el = document.getElementById('ordTm');
+  const p = Math.max(0, SHP.t / ORD_T);
+  el.style.width = (p * 100) + '%';
+  el.style.background = p > 0.5 ? 'var(--grad-leaf)' : (p > 0.25 ? 'var(--grad-gold)' : 'linear-gradient(135deg,#e06a5c,#d64545)');
+}
+function missOrder(){
+  const o = SHP.list[SHP.i];
+  document.querySelectorAll('#shelf .sh').forEach(b => {
+    b.disabled = true;
+    if(o.opts[+b.dataset.k].n === o.r.n) b.classList.add('ok');
+  });
+  SHP.bad++;
+  document.getElementById('shopFb').innerHTML =
+    '<div class="fb bad"><div class="fb-hd">客人等急了</div>'
+    + '<div class="fb-sub">这是 <b>' + esc(o.r.n) + '</b> —— 记住它的样子，下一单别认错。</div></div>'
+    + '<button class="next" id="nextOrder">下一位客人 →</button>';
+  document.getElementById('nextOrder').addEventListener('click', () => { SHP.i++; renderOrder(); });
+}
+document.getElementById('shelf').addEventListener('click', e => {
+  const b = e.target.closest('.sh'); if(!b || b.disabled) return;
+  serve(+b.dataset.k);
+});
+function serve(k){
+  stopShop();
+  const o = SHP.list[SHP.i];
+  const pick = o.opts[k];
+  const good = pick.n === o.r.n;
+  const used = ORD_T - SHP.t;
+  document.querySelectorAll('#shelf .sh').forEach((b, i) => {
+    b.disabled = true;
+    if(o.opts[i].n === o.r.n) b.classList.add('ok');
+    else if(i === k) b.classList.add('no');
+  });
+  let gain = 0;
+  if(good){
+    SHP.ok++;
+    gain = o.r.p;
+    SHP.money += gain;
+    const fast = used <= 5;
+    if(fast){ SHP.fast++; gain = Math.round(gain * 1.35 * 10) / 10; SHP.money += (gain - o.r.p); }
+    document.getElementById('shopFb').innerHTML =
+      '<div class="fb good"><div class="fb-hd">做成了这一单' + (fast ? '　⚡ 手快！+35%' : '') + '</div>'
+      + '<div class="fb-sub">这是 <b>' + esc(o.r.n) + '</b>　进账 <b>¥' + gain.toFixed(1) + '</b></div>'
+      + '<div class="meta-line"><span>' + esc(o.r.k) + (o.r.sc ? ' · ' + esc(o.r.sc) : '') + '</span>'
+      + (o.r.s ? '<span>' + esc(o.r.s) + '</span>' : '') + (o.r.c ? '<span>编码 ' + esc(o.r.c) + '</span>' : '') + '</div></div>'
+      + '<button class="next" id="nextOrder">下一位客人 →</button>';
+  } else {
+    SHP.bad++;
+    document.getElementById('shopFb').innerHTML =
+      '<div class="fb bad"><div class="fb-hd">拿错了 —— 客人要的是这个</div>'
+      + '<div class="fb-sub">正确：<b>' + esc(o.r.n) + '</b>，你拿的是「' + esc(pick.n) + '」</div>'
+      + '<div class="cmp">'
+      + '<figure><div class="im"><img src="' + esc(pick.i) + '" alt=""></div>'
+      +   '<figcaption><span class="tag">你拿的</span><b>' + esc(pick.n) + '</b><i>' + (pick.p > 0 ? '¥' + pick.p : '') + '</i></figcaption></figure>'
+      + '<figure class="win"><div class="im"><img src="' + esc(o.r.i) + '" alt=""></div>'
+      +   '<figcaption><span class="tag">客人要的</span><b>' + esc(o.r.n) + '</b><i>¥' + o.r.p + '</i></figcaption></figure>'
+      + '</div></div>'
+      + '<button class="next" id="nextOrder">下一位客人 →</button>';
+  }
+  document.getElementById('ordMoney').textContent = SHP.money.toFixed(1);
+  document.getElementById('ordOk').textContent = SHP.ok > 0 ? ('好评 ' + SHP.ok) : '';
+  if(SHP.i >= SHP.list.length - 1) {
+    const nb = document.getElementById('nextOrder');
+    if(nb) nb.textContent = '打烊，看今天的账 →';
+  }
+  document.getElementById('nextOrder').addEventListener('click', () => { SHP.i++; renderOrder(); });
+}
+function closeShop(){
+  stopShop();
+  const best = readShopBest();
+  const isRec = SHP.money > (best.money || 0);
+  if(isRec){ best.money = SHP.money; best.ok = SHP.ok; writeShopBest(best); }
+  const rate = Math.round(100 * SHP.ok / Math.max(1, SHP.ok + SHP.bad));
+  document.getElementById('dnBig').textContent = '¥' + SHP.money.toFixed(1);
+  document.getElementById('dnLb').innerHTML = '今天做了 <b>' + SHP.ok + '</b> 单 · 砸了 <b>' + SHP.bad + '</b> 单'
+    + '　好评率 <b>' + rate + '%</b>' + (isRec ? '　<span style="color:#b8791b">🎉 营业额新高！</span>' : '');
+  const eb = document.querySelector('.grid3');
+  if(eb) eb.innerHTML =
+      '<div><b>' + SHP.ok + '</b><span>做成</span></div>'
+    + '<div><b>' + SHP.fast + '</b><span>手快单</span></div>'
+    + '<div><b>¥' + (best.money || 0).toFixed(0) + '</b><span>历史最高</span></div>';
+  const pts = Math.round(SHP.money / 2);
+  document.getElementById('dnEarn').innerHTML = pts > 0
+    ? '今天赚了 <b>✦' + pts + '</b> 积分（营业额 ÷ 2）'
+    : '';
+  if(pts > 0) earn(pts, '开门营业 ¥' + SHP.money.toFixed(1));
+  const wl = document.getElementById('wl');
+  if(wl) wl.innerHTML = '<h4>打烊了 —— 明天再来开门，客人会更多</h4>';
+  const ag = document.getElementById('again');
+  if(ag) ag.textContent = '再开一天（' + ORD_N + ' 单）';
+  show('s-done');
+}
+document.getElementById('openShop').addEventListener('click', openShop);
+
+function startChallenge(){
+  const pool = hotRows();
+  if(pool.length < 4){ alert('可练的还不够'); return; }
+  LEARNED_THIS = new Set();
+  const qs = [];
+  let last = null;
+  for(let i = 0; i < 60; i++){
+    let r = pool[Math.floor(Math.random() * pool.length)];
+    let guard = 0;
+    while(last && r.n === last && guard++ < 8) r = pool[Math.floor(Math.random() * pool.length)];
+    last = r.n;
+    /* ⚠️ 挑战模式**只用"看图选名"**（type=0）：
+       "看名选图"要同时加载 4 张图，在 60 秒倒计时下根本来不及 ——
+       限时模式要的是"一眼认出"的节奏，不是阅读比对。 */
+    const qq = makeQ(r.n, 'quick');
+    qq.type = 0;
+    qs.push(qq);
+  }
+  G.qs = qs; G.i = 0; G.streak = 0; G.maxStreak = 0; G.ok = 0; G.bad = 0;
+  G.okNew = 0; G.okRev = 0; G.miss = []; G.earned = 0;
+  G.chal = true; G.time = CHAL_TIME; G.score = 0; G.right = 0; G.wrong = 0;
+  G.mode = 'challenge'; G.opt = null;
+  stopChal();
+  G.timer = setInterval(() => {
+    if(!G.chal) return;
+    G.time--;
+    chalTick();
+    if(G.time <= 0) endChal();
+  }, 1000);
+  show('s-quiz');
+  renderQ(); chalTick();
+}
+function endChal(){
+  if(!G.chal) return;
+  G.chal = false;
+  stopChal();
+  const best = readBest();
+  const isRec = G.score > (best.score || 0);
+  if(isRec){ best.score = G.score; best.right = G.right; best.combo = G.maxStreak; writeBest(best); }
+  document.getElementById('dnBig').textContent = G.score;
+  document.getElementById('dnLb').innerHTML = '⚡ 60 秒 · 认对 <b>' + G.right + '</b> 个、错 <b>' + G.wrong
+    + '</b> 个' + (isRec ? '　<span style="color:#b8791b">🎉 新纪录！</span>' : '');
+  document.getElementById('dnRev').textContent = G.right;
+  document.getElementById('dnNew').textContent = G.maxStreak;
+  document.getElementById('dnStreak').textContent = best.score || 0;
+  const eb = document.querySelector('.grid3');
+  if(eb) eb.innerHTML =
+      '<div><b>' + G.right + '</b><span>认对</span></div>'
+    + '<div><b>' + G.maxStreak + '</b><span>最长连对</span></div>'
+    + '<div><b>' + (best.score || 0) + '</b><span>历史最高</span></div>';
+  document.getElementById('dnEarn').innerHTML = G.score > 0
+    ? '这局赚了 <b>✦' + Math.round(G.score / 2) + '</b> 积分（挑战模式按 50% 折算）'
+    : '';
+  if(G.score > 0) earn(Math.round(G.score / 2), '60 秒挑战 ' + G.score + ' 分');
+  const wl = document.getElementById('wl');
+  if(wl) wl.innerHTML = '<h4>挑战结束 —— 「再来一局」还能刷新纪录</h4>';
+  const ag = document.getElementById('again');
+  if(ag) ag.textContent = '再来一局（60 秒）';
+  show('s-done');
+}
+
+document.getElementById('go').addEventListener('click', () => start('learn'));
+
+/* ⭐ 深链 `?go=1`：首页「今天还没开始」/「该复习了」、学习档案「去复习」都带它过来，
+   落地就该在第一题，不该再点一次「开始学习」。
+   ⚠️⚠️ 这段必须写在**模板**里：上次加在生成物 `识花训练.html` 上，
+      重新生成一次就被冲掉，深链静默失效（测试 `_deeplink` 抓到了）。
+   ⚠️ 只在按钮可点时自动开：全部认完 / 没配额时按钮是 disabled，硬开会出现空卡。 */
+(function(){
+  try{
+    if(!/[?&]go=1(&|$)/.test(location.search)) return;
+    const g = document.getElementById('go');
+    if(g && !g.disabled) setTimeout(() => { if(!g.disabled) g.click(); }, 60);
+  }catch(e){}
+})();
+document.getElementById('challenge').addEventListener('click', startChallenge);
+document.getElementById('quick').addEventListener('click', () => start('quick'));
+document.getElementById('drill').addEventListener('click', () => start('wrong'));
+document.getElementById('again').addEventListener('click', () => {
+  if(G.mode === 'shop'){ openShop(); return; }
+  start(G.mode, G.opt);
+});
+document.getElementById('back').addEventListener('click', () => { renderHome(); show('s-home'); });
+
+/* 键盘：1-4 选 / 回车下一题 */
+document.addEventListener('keydown', e => {
+  if(!document.getElementById('s-quiz').classList.contains('on')) return;
+  const q = G.qs[G.i]; if(!q) return;
+  if(!q.answered){
+    if(e.key === 'Enter' && document.getElementById('holdBtn')){ e.preventDefault(); document.getElementById('holdBtn').click(); return; }
+    if(/^[1-4]$/.test(e.key)){
+      const b = document.querySelectorAll('#opts .opt')[+e.key - 1] || document.querySelectorAll('#picks .pick')[+e.key - 1];
+      if(b) b.click();
+    }
+  } else if(e.key === 'Enter' || e.key === ' '){
+    const n = document.getElementById('nextBtn'); if(n){ e.preventDefault(); n.click(); }
+  }
+});
+
+renderHome();
+</script>
+<script>
+/* ⭐ 异步加载云 SDK，拉「图不对」清单（失败不影响练习，题库是嵌在页面里的） */
+(function(){
+  var sc = document.createElement('script');
+  sc.src = 'chars/wbcloud.js'; sc.async = true;
+  sc.onload = function(){
+    try{
+      var WBCFG = { endpoint: 'https://onlyflowers.app.workbuddy.host',
+        oauthRelayBaseUrl: 'https://www.workbuddy.cn/v2/as/genie-baas/oauth',
+        publishableKey: 'wbpk_1Cs9r5PmFjA8STaea6PG52_SeZHZ0BZCbrJR11M3sHjUnYQR9dEhj1B' };
+      CLOUD = WorkBuddyCloud.createWorkBuddyCloud(WBCFG);
+      PENDING_BAD.splice(0).forEach(sendBad);
+      CLOUD.database.from('pic_bad').select('item').limit(500).then(function(r){
+        ((r && r.data) || []).forEach(function(x){ if(x && x.item) BAD.add(x.item); });
+        window.__BAD_N = BAD.size;
+      }, function(){});
+    }catch(e){}
+  };
+  sc.onerror = function(){};
+  document.body.appendChild(sc);
+})();
+</script>
+
+<button id="sfxBtn" aria-label="音效开关" title="音效开关">🔊</button>
+<style>#sfxBtn{position:fixed; right:12px; bottom:calc(env(safe-area-inset-bottom) + 62px); z-index:96;
+  min-width:40px; min-height:40px; border-radius:999px; border:1px solid var(--line,#eee);
+  background:rgba(255,255,255,.94); font-size:16px; box-shadow:0 2px 8px rgba(60,50,40,.14)}
+#sfxBtn:active{transform:scale(.92)}</style>
+<script>(function(){
+  var b = document.getElementById('sfxBtn');
+  function paint(){ try{ b.textContent = window.__sfx.on() ? '🔊' : '🔇'; }catch(e){} }
+  b.onclick = function(){ window.__sfx.toggle(); paint(); };
+  paint();
+})();</script>
+</body>
+</html>

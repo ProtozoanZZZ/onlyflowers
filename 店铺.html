@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#fff8fb">
+<title>我的花店 · 只和花</title>
+<style>
+:root{
+  /* 全站统一：奶油底 + 玫瑰粉主色 + 薄荷点缀
+     ⚠️ 文字用的 --rose 不能太浅（#ff6f9c 在白底只有 2.9:1，12px 小字看不清）⇒ 用 #d93f7c */
+  --bg:#fff8fb; --card:#fff; --ink:#43343f; --ink2:#7a6874; --ink3:#8f7986;
+  --line:#ffe3ef; --rose:#d93f7c; --rose-l:#f04e85; --leaf:#2f8f72;
+  --gold:#b8791b; --purple:#8a6bd0; --r:22px;
+  --grad:linear-gradient(135deg,#f04e85 0%,#d93f7c 100%);
+  --sh:0 2px 10px rgba(199,120,160,.08), 0 12px 28px rgba(199,120,160,.10);
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{
+  background:
+    radial-gradient(900px 420px at 18% -120px, #ffe3ef 0%, rgba(255,227,239,0) 60%),
+    radial-gradient(760px 380px at 88% -60px, #e6f8f0 0%, rgba(230,248,240,0) 62%),
+    linear-gradient(180deg,#fff8fb 0%,#fdf3f8 55%,#f7f1fb 100%);
+  background-attachment:fixed; color:var(--ink); min-height:100vh;
+  font:15px/1.55 -apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+  -webkit-tap-highlight-color:transparent;
+}
+.wrap{max-width:520px; margin:0 auto; padding:14px 14px calc(28px + env(safe-area-inset-bottom))}
+h1{margin:2px 0 2px; font-size:20px; letter-spacing:.5px}
+h1 em{font-style:normal; color:var(--rose)}
+.sub{margin:0 0 14px; font-size:12.5px; color:var(--ink3)}
+
+/* 店铺主卡：招牌 + 装饰位 */
+.shop{position:relative; background:#fff; border-radius:24px; box-shadow:var(--sh);
+  padding:16px 16px 14px; overflow:hidden}
+.shop::before{content:''; position:absolute; inset:0 0 auto 0; height:54px;
+  background:var(--awn, repeating-linear-gradient(135deg,#ffd9e8 0 12px,#fff 12px 24px)); opacity:.9}
+.sign{position:relative; text-align:center; padding:6px 0 2px}
+.sign b{display:inline-block; background:#fff; border:2px solid #ffd3e5; border-radius:14px;
+  padding:5px 16px; font-size:16px; letter-spacing:2px; box-shadow:0 4px 12px rgba(217,63,124,.12)}
+.sign i{display:block; margin-top:6px; font-style:normal; font-size:11.5px; color:#8a6377}
+
+.slots{position:relative; display:grid; grid-template-columns:repeat(4,1fr); gap:8px; margin:12px 0 2px}
+.slot{background:#fff9fc; border:1px dashed #ffd3e5; border-radius:16px; padding:10px 6px; text-align:center;
+  min-height:78px; cursor:pointer}
+.slot .em{font-size:26px; line-height:1.2; filter:saturate(1.05)}
+.slot .nm{font-size:10.5px; color:var(--ink3); margin-top:3px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+.slot.locked{opacity:.55}
+
+.stats{display:grid; grid-template-columns:repeat(3,1fr); gap:8px; margin:14px 0 0}
+.stat{background:#fff9fc; border:1px solid var(--line); border-radius:14px; padding:9px 10px}
+.stat b{display:block; font-size:19px; color:var(--rose); letter-spacing:-.3px}
+.stat span{font-size:11px; color:var(--ink3)}
+.shopfoot{margin-top:10px; font-size:11.5px; color:var(--ink3); text-align:center}
+
+/* 装修选择 */
+.card{background:#fff; border-radius:var(--r); box-shadow:var(--sh); padding:14px; margin-top:14px}
+.card h2{margin:0 0 4px; font-size:15px}
+.card p{margin:0 0 10px; font-size:12px; color:var(--ink3)}
+.opt{display:flex; align-items:center; gap:10px; padding:9px 2px; border-top:1px dashed #ffeaf3}
+.opt:first-of-type{border-top:0}
+.opt .em{font-size:22px; width:30px; text-align:center}
+.opt .nm{flex:1; min-width:0; font-size:14px}
+.opt .nm small{display:block; font-size:11px; color:var(--ink3)}
+.opt button{flex:none; border:0; border-radius:99px; min-height:40px; padding:0 16px; font-size:13px;
+  background:var(--grad); color:#fff}
+.opt button.own{background:#f4fbf8; color:#2c8567; border:1px solid #cdeee1}
+.opt button.on{background:#eef7ff; color:#2e6a9e; border:1px solid #cfe4f5}
+.opt button:disabled{background:#f6eef3; color:#a88193}
+.foot{margin-top:14px; text-align:center; font-size:12px; color:var(--ink3)}
+.foot a{color:var(--rose); text-decoration:none}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>我的<em>花店</em></h1>
+  <p class="sub" id="sub">—</p>
+
+  <div class="shop" id="shop">
+    <div class="sign"><b id="shopName">只和花</b><i id="shopLv">Lv.1</i></div>
+    <div class="slots" id="slots"></div>
+    <div class="stats">
+      <div class="stat"><b id="stFlow">0</b><span>今日客流</span></div>
+      <div class="stat"><b id="stMoney">¥0</b><span>今日营业额</span></div>
+      <div class="stat"><b id="stRate">0%</b><span>好评率</span></div>
+    </div>
+    <div class="shopfoot" id="shopTip"></div>
+  </div>
+
+  <div class="card">
+    <h2>店面装修</h2>
+    <p>解锁靠<b>店员等级</b>（就是你的养成等级），选定后立刻生效</p>
+    <div id="deco"></div>
+  </div>
+
+  <div class="foot">
+    数字由你的学习进度推算 · <a href="教学关卡.html">去练两关 →</a>
+  </div>
+</div>
+
+<script>
+/* ══════════════════════════════════════════════════════════
+   🏪 我的花店（店铺养成）
+   ------------------------------------------------------------
+   ⭐ 两条原则：
+   ① **经营数字全部算出来**（店员等级 / 连续天数 → 客流 → 营业额），不存。
+      存了就会"挂机也能涨"或"清缓存掉光"，两头都不像养成。
+   ② **装修才存**（那是玩家的选择，算不出来）—— `onlyflowers.shop.v1`。
+
+   ⚠️ 装修的解锁条件用**店员等级**，不要用积分：积分是"钱"，
+      装修是"资历"，混在一起会变成"氪金改命"，和"学习"这条主线打架。
+   ══════════════════════════════════════════════════════════ */
+const K = {
+  me:'onlyflowers.me.v1', learn:'onlyflowers.learn.v1',
+  dq:'onlyflowers.dailyquiz.v1', best:'onlyflowers.minigame.v1',
+  shop:'onlyflowers.shop.v1'
+};
+function read(k){ try{ return JSON.parse(localStorage.getItem(k)||'null')||null; }catch(e){ return null; } }
+function save(k,v){ try{ localStorage.setItem(k, JSON.stringify(v)); }catch(e){} }
+function ymd(d){ return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); }
+
+/* —— 店员等级（和首页同一套：20×L×(L−1)） —— */
+function heroLv(){
+  const s = read(K.learn) || {}; const items = s.items || {};
+  let exp = 0;
+  Object.keys(items).forEach(function(n){
+    const it = items[n] || {};
+    if((it.st||0) > 0) exp += 10;
+    exp += (it.ok||0) * 2;
+  });
+  const dq = read(K.dq) || {};
+  exp += (dq.streak||0) * 15;
+  let lv = 1; while(exp >= 20*(lv+1)*lv && lv < 99) lv++;
+  return lv;
+}
+const LIT = function(){ const b = read(K.best)||{}; return Object.keys(b).length; };
+
+/* —— 经营数字：全部由店员等级推出来 —— */
+function biz(){
+  const lv = heroLv();
+  const dq = read(K.dq) || {};
+  const streak = Math.min(dq.streak||0, 7);
+  const shopLv = 1 + Math.floor((lv-1)/2);
+  const flow = 6 + shopLv*2 + streak;
+  /* 客单价固定 298（店里套餐的中位价档），每天一个稳定的浮动系数 ——
+     ⚠️ 用日期做种子：同一天刷新不变，第二天才变，不然像随机跳数字。 */
+  const seed = (function(s){ let h=0; for(let i=0;i<s.length;i++) h=(h*31+s.charCodeAt(i))>>>0; return h; })(ymd(new Date()));
+  const k = 0.72 + (seed % 28) / 100;          /* 0.72 ~ 0.99 */
+  const money = Math.round(flow * 298 * k / 10) * 10;
+  const rate = Math.min(99, 88 + Math.min(11, lv));
+  return { lv:lv, shopLv:shopLv, flow:flow, money:money, rate:rate, streak:streak };
+}
+
+/* —— 装修：4 个槽位，每槽 3 款 —— */
+const SLOTS = [
+  { id:'sign', nm:'招牌', opts:[
+    { id:'s1', em:'🌸', nm:'木牌花字', lv:1, awn:'repeating-linear-gradient(135deg,#ffd9e8 0 12px,#fff 12px 24px)' },
+    { id:'s2', em:'🍬', nm:'糖果霓虹', lv:4, awn:'repeating-linear-gradient(135deg,#ffe0a8 0 12px,#fff6e6 12px 24px)' },
+    { id:'s3', em:'🌿', nm:'花环门头', lv:8, awn:'repeating-linear-gradient(135deg,#cdeee1 0 12px,#f2fbf7 12px 24px)' }
+  ]},
+  { id:'door', nm:'门头', opts:[
+    { id:'d1', em:'🚪', nm:'原木门', lv:1 },
+    { id:'d2', em:'🎀', nm:'缎带门把', lv:3 },
+    { id:'d3', em:'🐰', nm:'兔子迎宾', lv:6 }
+  ]},
+  { id:'win', nm:'窗台', opts:[
+    { id:'w1', em:'🪟', nm:'空窗', lv:1 },
+    { id:'w2', em:'🌼', nm:'小花箱', lv:2 },
+    { id:'w3', em:'🕯️', nm:'小夜灯', lv:5 }
+  ]},
+  { id:'desk', nm:'收银台', opts:[
+    { id:'k1', em:'🧾', nm:'木台', lv:1 },
+    { id:'k2', em:'💐', nm:'当日花束', lv:7 },
+    { id:'k3', em:'🐈', nm:'店里的小猫', lv:10 }
+  ]}
+];
+
+function shopState(){
+  const s = read(K.shop) || {};
+  if(!s.deco || typeof s.deco !== 'object') s.deco = {};
+  SLOTS.forEach(function(sl){ if(!s.deco[sl.id]) s.deco[sl.id] = sl.opts[0].id; });
+  return s;
+}
+function optOf(slot, st){ return slot.opts.filter(function(o){ return o.id === st.deco[slot.id]; })[0] || slot.opts[0]; }
+
+function render(){
+  const b = biz();
+  const st = shopState();
+  const lv = b.lv;
+
+  document.getElementById('sub').textContent = '店员 Lv.' + lv + ' · 店铺 Lv.' + b.shopLv
+    + (b.streak ? ' · 连着开 ' + b.streak + ' 天门' : '');
+
+  const sign = optOf(SLOTS[0], st);
+  document.getElementById('shop').style.setProperty('--awn', sign.awn ||
+    'repeating-linear-gradient(135deg,#ffd9e8 0 12px,#fff 12px 24px)');
+  document.getElementById('shopLv').textContent = '店铺 Lv.' + b.shopLv + ' · ' + sign.nm;
+
+  document.getElementById('slots').innerHTML = SLOTS.map(function(sl){
+    const o = optOf(sl, st);
+    return '<div class="slot" data-slot="' + sl.id + '">'
+      + '<div class="em">' + o.em + '</div><div class="nm">' + o.nm + '</div></div>';
+  }).join('');
+
+  document.getElementById('stFlow').textContent = b.flow;
+  document.getElementById('stMoney').textContent = '¥' + b.money.toLocaleString('zh-CN');
+  document.getElementById('stRate').textContent = b.rate + '%';
+  document.getElementById('shopTip').textContent = b.flow <= 8
+    ? '店里还冷清 —— 多认几款花，客人会多起来'
+    : (b.streak >= 5 ? '连着开门，熟客越来越多了' : '生意在慢慢起来');
+
+  /* 装修列表 */
+  let h = '';
+  SLOTS.forEach(function(sl){
+    h += '<div style="margin:8px 0 2px;font-size:12.5px;color:var(--ink2);font-weight:600">' + sl.nm + '</div>';
+    sl.opts.forEach(function(o){
+      const own = lv >= o.lv;
+      const on = st.deco[sl.id] === o.id;
+      h += '<div class="opt"><span class="em">' + o.em + '</span>'
+        + '<span class="nm">' + o.nm + (o.lv > 1 ? '<small>' + (own ? '已解锁' : '店员 Lv.' + o.lv + ' 解锁') + '</small>' : '<small>默认</small>') + '</span>'
+        + (on
+            ? '<button class="on" disabled>使用中</button>'
+            : (own
+                ? '<button data-set="' + sl.id + '" data-opt="' + o.id + '">换上</button>'
+                : '<button disabled>未解锁</button>'))
+        + '</div>';
+    });
+  });
+  document.getElementById('deco').innerHTML = h;
+
+  document.getElementById('deco').onclick = function(e){
+    const b2 = e.target.closest('button[data-set]');
+    if(!b2) return;
+    const st2 = shopState();
+    st2.deco[b2.dataset.set] = b2.dataset.opt;
+    save(K.shop, st2);
+    render();
+  };
+}
+
+render();
+</script>
+<style>
+/* ⭐ 统一底部导航（_nav-build.py 注入） */
+.bnav{position:fixed; left:0; right:0; bottom:0; z-index:70; display:flex;
+  background:rgba(255,255,255,.96); backdrop-filter:blur(6px);
+  border-top:1px solid var(--line,#eee); padding-bottom:env(safe-area-inset-bottom)}
+.bnav a{flex:1; display:flex; flex-direction:column; align-items:center; gap:1px;
+  padding:7px 0 5px; text-decoration:none; color:var(--ink3,#999); font-size:10.5px; min-height:44px}
+.bnav a .bi{font-size:17px; line-height:1}
+.bnav a.on{color:var(--rose,#d66073); font-weight:600}
+body.hasbnav{padding-bottom:calc(62px + env(safe-area-inset-bottom))}
+</style><nav class="bnav"><a class="bn" href="index.html"><span class="bi">🏠</span>首页</a><a class="bn" href="识花训练.html"><span class="bi">🌷</span>认花</a><a class="bn" href="index.html#qk"><span class="bi">🔎</span>查价</a><a class="bn" href="在售图鉴.html"><span class="bi">🛒</span>图鉴</a><a class="bn" href="小游戏.html"><span class="bi">🎮</span>游戏</a></nav>
+<script>(function(){document.body.classList.add("hasbnav");var gh=document.getElementById("goHome");if(gh)gh.remove();var b=document.querySelector(".bnav a[href='店铺.html']");if(b)b.classList.add("on");})();</script></body>
+</html>

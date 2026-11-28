@@ -1,0 +1,659 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="只和花">
+<meta name="mobile-web-app-capable" content="yes">
+<link rel="apple-touch-icon" href="chars/c1-mint.webp">
+<title>鲜花图鉴 · 只和花</title>
+<style>
+:root{
+  --bg:#fff8fb; --card:#fff; --ink:#43343f; --ink2:#7a6874; --ink3:#8f7986;
+  --line:#ffe3ef; --rose:#d93f7c; --rose-soft:#fceef3; --gold:#b8791b;
+  --r:14px; --sh:0 1px 2px rgba(60,50,40,.05), 0 4px 16px rgba(60,50,40,.05);
+  --col:126px;   /* 卡片最小宽，由密度开关改 */
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{
+  background:var(--bg); color:var(--ink);
+  font:400 14px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+  -webkit-font-smoothing:antialiased;
+}
+/* 三档密度 */
+body[data-dens=sm]{ --col:104px }
+body[data-dens=lg]{ --col:186px }
+a{color:inherit}
+button{font:inherit}
+
+/* ---------- 顶栏 ---------- */
+header{
+  position:sticky; top:0; z-index:20; background:rgba(250,248,244,.94);
+  backdrop-filter:saturate(1.6) blur(12px); border-bottom:1px solid var(--line);
+}
+.hd{max-width:1440px; margin:0 auto; padding:13px 20px 0}
+.hd-top{display:flex; align-items:baseline; gap:12px; flex-wrap:wrap}
+h1{margin:0; font-size:21px; font-weight:600; letter-spacing:.5px}
+h1 em{font-style:normal; color:var(--rose)}
+.sub{font-size:12.5px; color:var(--ink3)}
+.hd-bar{display:flex; gap:9px; align-items:center; margin:11px 0 9px; flex-wrap:wrap}
+input[type=search],select{
+  font:inherit; color:var(--ink); background:var(--card);
+  border:1px solid var(--line); border-radius:10px; padding:9px 12px; outline:none;
+  /* ⚠️ 原来靠 padding 撑，实测 41px（9×2 + 边框 2 + 行高 21）—— 差 1px 就落到
+     "点三次中一次"那一档。写死 min-height，别再靠 padding 碰运气。 */
+  min-height:42px;
+}
+input[type=search]{flex:1; min-width:170px}
+input[type=search]:focus,select:focus{border-color:var(--rose)}
+.count{font-size:12.5px; color:var(--ink3); white-space:nowrap}
+/* ⭐ 工具组：随机 / 分组 / 密度 —— 都做成一键，别藏进菜单 */
+.tools{display:flex; gap:6px; align-items:center; flex:none}
+.tbtn{
+  background:var(--card); border:1px solid var(--line); border-radius:10px;
+  padding:8px 11px; cursor:pointer; color:var(--ink2); font-size:12.5px;
+  transition:.15s; white-space:nowrap;
+  /* 实测 37px。文案要居中，所以用 inline-flex 而不是加 padding（加 padding 会把
+     这一行撑高、把 chips 挤下去）。 */
+  min-height:42px; display:inline-flex; align-items:center; justify-content:center;
+}
+.tbtn:hover{border-color:var(--rose); color:var(--rose)}
+.tbtn.on{background:var(--rose); border-color:var(--rose); color:#fff}
+.tbtn.dice:hover{transform:rotate(-12deg)}
+
+/* ---------- 品种 chips ---------- */
+.cats{display:flex; gap:7px; overflow-x:auto; padding:0 20px 12px; max-width:1440px; margin:0 auto;
+  scrollbar-width:none}
+.cats::-webkit-scrollbar{display:none}
+.chip{
+  flex:none; font:inherit; font-size:12.5px; cursor:pointer;
+  background:var(--card); color:var(--ink2); border:1px solid var(--line);
+  border-radius:999px; padding:6px 13px; white-space:nowrap; transition:.15s;
+}
+.chip:hover{border-color:var(--rose); color:var(--rose)}
+.chip.on{background:var(--rose); border-color:var(--rose); color:#fff}
+.chip i{font-style:normal; opacity:.6; margin-left:5px; font-size:11.5px}
+.chip.only{border-style:dashed; margin-right:6px}
+.chip.only.on{background:var(--gold); border-color:var(--gold); border-style:solid}
+
+/* ---------- 网格 ---------- */
+main{max-width:1440px; margin:0 auto; padding:16px 20px 60px}
+.grid{display:grid; gap:12px; grid-template-columns:repeat(auto-fill,minmax(var(--col),1fr))}
+
+/* ⭐ 分组标题：让"442 条一坨"变成"按品种分类的画册" */
+.gs{
+  grid-column:1/-1; display:flex; align-items:center; gap:10px;
+  margin:14px 0 -2px; padding-top:6px;
+}
+.gs:first-child{margin-top:0}
+.gs b{font-size:15px; font-weight:600; letter-spacing:.3px}
+.gs .bar{width:4px; height:16px; border-radius:2px; background:var(--rose)}
+.gs i{font-style:normal; font-size:12px; color:var(--ink3)}
+.gs .ln{flex:1; height:1px; background:var(--line)}
+
+.card{
+  background:var(--card); border:1px solid var(--line); border-radius:var(--r);
+  overflow:hidden; box-shadow:var(--sh); display:flex; flex-direction:column;
+  cursor:pointer; transition:transform .14s, box-shadow .14s;
+}
+/* ⭐ 熟练度徽章（图鉴点亮）*/
+.card .mstar{position:absolute; left:6px; bottom:6px; z-index:2;
+  background:rgba(255,255,255,.94); color:#b8791b; font-size:11px; line-height:1;
+  padding:3px 7px; border-radius:99px; letter-spacing:-1px;
+  box-shadow:0 1px 4px rgba(60,50,40,.18)}
+.mline{margin:10px 0 0; padding:10px 14px; border-radius:12px; background:#f7f3ec;
+  font-size:12.5px; color:var(--ink2); line-height:1.7}
+.mline b{color:#2f8f72; font-size:16px; font-weight:700; margin:0 2px}
+.mline .g{color:#b8791b}
+.card:hover{transform:translateY(-2px); box-shadow:0 2px 4px rgba(60,50,40,.06), 0 10px 26px rgba(60,50,40,.1)}
+.card:hover .pic img{transform:scale(1.05)}
+.pic{position:relative; aspect-ratio:1/1; background:#f4f0e9; overflow:hidden}
+/* 共用图角标（图鉴里不撤图，但别让人以为这就是它） */
+.cvRef{position:absolute; left:6px; top:6px; z-index:2; font-size:10.5px; padding:2px 7px;
+  border-radius:5px; background:rgba(255,255,255,.92); color:#8a6a4a; pointer-events:none;
+  box-shadow:0 1px 3px rgba(0,0,0,.06)}
+.pic img{width:100%; height:100%; object-fit:cover; display:block;
+  transition:transform .35s cubic-bezier(.2,.7,.3,1), opacity .3s; opacity:0}
+.pic img.in{opacity:1}
+.pic .ph{width:100%; height:100%; display:grid; place-items:center}
+.pic .ph svg{width:44%; height:44%; opacity:.34}
+.pic .zoom{
+  position:absolute; right:8px; bottom:8px; width:26px; height:26px; border-radius:50%;
+  background:rgba(255,255,255,.92); border:1px solid var(--line);
+  display:none; place-items:center; font-size:12px; color:var(--ink2);
+}
+.card:hover .zoom{display:grid}
+.body{padding:10px 12px 12px; display:flex; flex-direction:column; gap:6px; flex:1}
+.nm{word-break:break-all;font-size:13.5px; font-weight:500; line-height:1.42;
+  display:-webkit-box; -webkit-line-clamp:3; -webkit-box-orient:vertical; overflow:hidden;
+  /* ⚠️ 11-16：新款花名更长（染色洋桔梗 龙胆花咖啡色 115/122px），2 行装不下 ⇒ 3 行 */
+  min-height:2.84em}
+.nm mark{background:#ffe9a8; color:inherit; border-radius:3px; padding:0 1px}
+.meta{font-size:11.5px; color:var(--ink3); display:flex; gap:8px; flex-wrap:wrap}
+.meta b{font-weight:400; color:var(--ink2)}
+.price{margin-top:auto; display:flex; align-items:baseline; gap:7px; flex-wrap:wrap}
+.price .now{font-size:17px; font-weight:600; color:var(--rose); letter-spacing:-.2px}
+.price .now s{font-size:12px; font-weight:400; margin-right:1px; text-decoration:none}
+.price .min{font-size:11.5px; color:var(--ink3)}
+.price .none{font-size:13px; color:var(--ink3)}
+body[data-dens=sm] .nm{font-size:12.5px}
+body[data-dens=sm] .price .now{font-size:15px}
+body[data-dens=sm] .meta{display:none}
+
+/* ---------- 空态 ---------- */
+.empty{text-align:center; padding:70px 20px; color:var(--ink3); grid-column:1/-1}
+.empty b{display:block; font-size:15px; color:var(--ink2); font-weight:500; margin-bottom:6px}
+
+/* ============================================================
+   ⭐ 详情面板 —— "方便查看"的核心：不关掉就能连着看下一张
+   ------------------------------------------------------------
+   ⚠️ 键盘 ← → 翻、Esc 关；手机左右滑。判据是"按一下真的换了内容"。
+   ============================================================ */
+.dt{position:fixed; inset:0; z-index:100; background:rgba(30,26,22,.72);
+  display:none; align-items:center; justify-content:center; padding:26px;
+  backdrop-filter:blur(3px)}
+.dt.on{display:flex}
+.dt-in{
+  background:var(--bg); border-radius:20px; overflow:hidden; position:relative;
+  width:min(920px,100%); max-height:92vh; display:flex;
+  box-shadow:0 24px 70px rgba(30,20,10,.36);
+}
+.dt-pic{flex:none; width:46%; background:#f4efe7; position:relative; min-height:340px}
+/* ⚠️ 详情里用 `contain` 不用 `cover` —— 列表里裁成方形好看，
+   但"查看商品"要把花看全（尤其向日葵/绣球这种竖构图的）。 */
+.dt-pic img{position:absolute; inset:0; width:100%; height:100%; object-fit:contain; display:block}
+.dt-pic .ph{position:absolute; inset:0; display:grid; place-items:center}
+.dt-pic .ph svg{width:38%; height:38%; opacity:.32}
+.dt-info{flex:1; min-width:0; padding:26px 26px 20px; display:flex; flex-direction:column; overflow:auto}
+.dt-cat{display:inline-flex; align-self:flex-start; font-size:11.5px; color:#fff;
+  background:var(--rose); border-radius:999px; padding:3px 11px; margin-bottom:12px}
+.dt-info h2{margin:0 0 4px; font-size:22px; font-weight:600; line-height:1.32; letter-spacing:.2px}
+.dt-code{font-size:12.5px; color:var(--ink3); margin-bottom:16px}
+.dt-rows{display:flex; flex-direction:column; gap:0; margin-bottom:16px}
+.dt-row{display:flex; gap:12px; padding:8px 0; border-top:1px solid var(--line); font-size:13px}
+.dt-row:first-child{border-top:0}
+.dt-k{flex:none; width:60px; color:var(--ink3); font-size:12.5px}
+.dt-v{flex:1; color:var(--ink)}
+.dt-v b{font-weight:600; color:var(--rose)}
+.dt-lab{font-size:11.5px; color:var(--ink3); letter-spacing:.4px; margin-bottom:1px}
+.dt-big{font-size:30px; font-weight:600; color:var(--rose); letter-spacing:-.5px; line-height:1.1}
+.dt-big s{font-size:15px; font-weight:400; text-decoration:none}
+.dt-big .sub{font-size:13px; color:var(--ink3); font-weight:400; margin-left:10px}
+.dt-sp{flex:1; min-height:14px}
+.dt-ft{display:flex; align-items:center; justify-content:space-between; gap:12px;
+  padding-top:14px; border-top:1px solid var(--line); margin-top:auto}
+.dt-pos{font-size:12.5px; color:var(--ink3); font-variant-numeric:tabular-nums}
+.dt-arrows{display:flex; gap:7px}
+.dt-ar{width:38px; height:38px; border-radius:10px; border:1px solid var(--line);
+  background:var(--card); color:var(--ink2); cursor:pointer; font-size:16px; transition:.15s}
+.dt-ar:hover{border-color:var(--rose); color:var(--rose)}
+.dt-ar:disabled{opacity:.35; cursor:default}
+.dt-ar:disabled:hover{border-color:var(--line); color:var(--ink2)}
+.dt-x{position:absolute; top:14px; right:14px; width:34px; height:34px; border-radius:50%;
+  border:0; background:rgba(255,255,255,.9); color:var(--ink2); font-size:16px;
+  cursor:pointer; z-index:2}
+.dt-x:hover{background:#fff; color:var(--rose)}
+.kbd{display:inline-block; font-size:10.5px; color:var(--ink3); border:1px solid var(--line);
+  border-bottom-width:2px; border-radius:4px; padding:0 4px; margin:0 1px; background:var(--card)}
+
+/* ---------- 页脚 ---------- */
+footer{max-width:1440px; margin:0 auto; padding:0 20px 40px; color:var(--ink3); font-size:12px;
+  line-height:1.9}
+
+@media(max-width:760px){
+  .dt{padding:0; align-items:stretch}
+  .dt-in{width:100%; max-height:100vh; border-radius:0; flex-direction:column}
+  .dt-pic{width:100%; height:44vh; min-height:0; flex:none}
+  .dt-info{padding:18px 18px 22px}
+  .dt-info h2{font-size:19px}
+  .dt-big{font-size:26px}
+}
+@media(max-width:560px){
+  .hd{padding:11px 14px 0}
+  .cats{padding:0 14px 10px}
+  main{padding:12px 14px 50px}
+  .grid{gap:10px; grid-template-columns:repeat(2,1fr)}
+  body[data-dens=lg] .grid{grid-template-columns:1fr}
+  h1{font-size:18px}
+  .hd-bar{gap:7px}
+  .tools{width:100%; justify-content:space-between}
+}
+
+/* M-PATCH —— 手机上加高筛选按钮（>=40px 才点得准）。
+   改在**模板**里，不然重新生成图鉴就丢了。 */
+@media (max-width:520px){
+.chip{padding:11px 14px; min-height:42px}
+}
+/*__iostap__*/
+/* iOS 手感：点按不闪灰块；按钮上的连点不触发双击缩放（双指缩放仍然可用） */
+*{-webkit-tap-highlight-color:transparent}
+button,a,input,select,textarea,label,[role="button"]{touch-action:manipulation}
+</style>
+</head>
+<body data-dens="md">
+<!-- ⭐ 回首页：这几个页面原来**没有任何入口回首页**，只能靠浏览器返回。
+     手机上从二维码/分享点进来时，返回键可能直接退出 ⇒ 滚过一屏就浮出一个小药丸。 -->
+<a id="goHome" href="index.html" aria-label="回首页">← 首页</a>
+<style>
+/* ⚠️ 放**左下角**：这些页面的左上角是粘性标题栏，放上面会盖住标题。
+   底部只有隐藏的灯箱和后台的居中提示，不冲突。 */
+#goHome{position:fixed; right:12px; bottom:calc(env(safe-area-inset-bottom) + 16px); z-index:95;
+  min-height:44px; min-width:64px; padding:0 13px; box-sizing:border-box;
+  display:flex; align-items:center; justify-content:center;
+  border-radius:999px; background:rgba(255,255,255,.94);
+  border:1px solid var(--line); box-shadow:0 3px 12px rgba(60,50,40,.16);
+  font-size:13px; color:var(--ink2); text-decoration:none; font-weight:600;
+  opacity:0; pointer-events:none; transition:opacity .18s}
+#goHome.on{opacity:1; pointer-events:auto}
+/* 底部留出药丸的高度：否则滚到底时它会压住最后一行的文字 */
+body{padding-bottom:84px}
+</style>
+<script>
+(function(){
+  var a=document.getElementById('goHome'); if(!a) return;
+  function upd(){ a.classList.toggle('on', (window.scrollY||0) > 420); }
+  addEventListener('scroll', upd, {passive:true}); upd();
+})();
+</script>
+
+
+<header>
+  <div class="hd">
+    <div class="hd-top">
+      <h1>鲜花<em>图鉴</em></h1>
+      <span class="sub" id="sub"></span>
+    </div>
+    <div class="hd-bar">
+      <input type="search" id="q" placeholder="搜花名 / 编码，例如 玫瑰、康乃馨、ZHHMG" autocomplete="off">
+      <select id="sort">
+        <option value="cat">按品种排</option>
+        <option value="plo">价格 低 → 高</option>
+        <option value="phi">价格 高 → 低</option>
+        <option value="nm">按名称</option>
+      </select>
+      <select id="band">
+        <option value="">不限价位</option>
+        <option value="a">50 元以下</option>
+        <option value="b">50 – 100 元</option>
+        <option value="c">100 – 300 元</option>
+        <option value="d">300 元以上</option>
+      </select>
+      <span class="count" id="cnt"></span>
+      <div class="tools">
+        <button class="tbtn dice" id="dice" title="随机挑一个看看">🎲 随便看看</button>
+        <button class="tbtn on" id="grp" title="按品种分组 / 平铺">分组</button>
+        <select id="dens" title="卡片大小" style="padding:8px 10px;border-radius:10px">
+          <option value="sm">小图</option>
+          <option value="md" selected>中图</option>
+          <option value="lg">大图</option>
+        </select>
+      </div>
+    </div>
+  </div>
+  <div class="cats" id="cats"></div>
+</header>
+
+<main><div class="grid" id="grid"></div></main>
+
+<footer>
+  数据来自 <b>管家婆</b> · 商品目录与售价接口，共 <span id="fTotal"></span> <span id="fUnit"></span> ·
+  生成于 <span id="fBuilt"></span>。<br>
+  没有商品图的（有图的约占 <span id="fPic"></span>）用花朵图标占位 ——
+  补图请到管家婆里给该商品上传图片，重新生成即可显示。<br>
+  操作：点卡片看详情 · <span class="kbd">←</span><span class="kbd">→</span> 翻上一个/下一个 ·
+  <span class="kbd">Esc</span> 关闭。
+</footer>
+
+<div class="dt" id="dt">
+  <div class="dt-in">
+    <button class="dt-x" id="dtx" aria-label="关闭">✕</button>
+    <div class="dt-pic" id="dtpic"></div>
+    <div class="dt-info">
+      <span class="dt-cat" id="dtcat"></span>
+      <h2 id="dtn"></h2>
+      <div class="dt-code" id="dtcode"></div>
+      <div class="dt-rows" id="dtrows"></div>
+      <div id="dtprice"></div>
+      <div class="dt-sp"></div>
+      <div class="dt-ft">
+        <span class="dt-pos" id="dtpos"></span>
+        <div class="dt-arrows">
+          <button class="dt-ar" id="dtprev" title="上一个（←）">‹</button>
+          <button class="dt-ar" id="dtnext" title="下一个（→）">›</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+const DATA = {"rows":[{"n":"向日葵 奶油白","c":"XRKNYB","s":"5枝/扎","p":19.9,"m":19.9,"i":"","k":"向日葵"},{"n":"向日葵 橘色绿心","c":"XRKJSLX","s":"10枝/扎","p":9.9,"m":9.9,"i":"","k":"向日葵"},{"n":"向日葵 橘黄黑心","c":"XRKJHHX","s":"5枝/扎","p":9.9,"m":9.9,"i":"img/eaae4f538c607d61.jpg","k":"向日葵"},{"n":"向日葵 琉璃酒红","c":"XRKLLJH","s":"5枝/扎","p":19.9,"m":19.9,"i":"img/3d4bf8734e05e329.jpg","k":"向日葵"},{"n":"重瓣向日葵 泰迪","c":"ZBXRKTD","s":"1枝/扎","p":19.9,"m":19.9,"i":"img/f5533f017f67e6bc.jpg","k":"向日葵"},{"n":"多头康乃馨 浅粉太子","c":"DTKNXZGQF","s":"20枝/扎","p":9.9,"m":9.0,"i":"img/126d9590cdf4b437.jpg","k":"康乃馨"},{"n":"多头康乃馨染色 蓝色（公主吸染）","c":"DTKNXRSLSGZXR","s":"20枝/扎","p":9.9,"m":9.9,"i":"","k":"康乃馨"},{"n":"多头康乃馨橙色","c":"DTKNXCS","s":"20枝/扎","p":9.9,"m":9.9,"i":"","k":"康乃馨"},{"n":"多头康乃馨白色 公主","c":"DTKNXBSGZ","s":"20枝/扎","p":9.9,"m":9.9,"i":"","k":"康乃馨"},{"n":"多头康乃馨粉色 诺言","c":"DTKNXFSNY","s":"20枝/扎","p":9.9,"m":9.9,"i":"","k":"康乃馨"},{"n":"多头康乃馨红色","c":"DTKNXHS","s":"20枝/扎","p":9.9,"m":9.9,"i":"","k":"康乃馨"},{"n":"多头康乃馨绿色","c":"DTKNXLS","s":"20枝/扎","p":9.9,"m":9.9,"i":"","k":"康乃馨"},{"n":"康乃馨 可可西里","c":"KNXKKXL","s":"20枝/扎","p":4.9,"m":4.9,"i":"img/c32adab776ad006a.jpg","k":"康乃馨"},{"n":"康乃馨 奶油浅黄","c":"KNXNYQH","s":"20枝/扎","p":4.9,"m":4.9,"i":"","k":"康乃馨"},{"n":"康乃馨复古色 雷格马龙","c":"KNXFGSLGML","s":"20枝/扎","p":4.9,"m":4.9,"i":"","k":"康乃馨"},{"n":"康乃馨桃色 拜特","c":"KNXTSBT","s":"20枝/扎","p":4.9,"m":4.9,"i":"","k":"康乃馨"},{"n":"康乃馨橙色 香槟 蒙娜丽莎","c":"KNXCSXBMNLS","s":"20枝/扎","p":4.9,"m":4.9,"i":"","k":"康乃馨"},{"n":"康乃馨橙边黄 狂欢","c":"KNXCBHKH","s":"20枝/扎","p":4.9,"m":4.9,"i":"","k":"康乃馨"},{"n":"康乃馨浅粉色 流光","c":"KNXQFSLG","s":"20枝/扎","p":4.9,"m":4.9,"i":"","k":"康乃馨"},{"n":"康乃馨浅紫 蓝姬","c":"KNXQZLJ","s":"20枝/扎","p":4.9,"m":4.9,"i":"img/a735638aacabfcd3.jpg","k":"康乃馨"},{"n":"康乃馨白色 白雪公主","c":"KNXBSBXGZ","s":"20枝/扎","p":4.9,"m":4.9,"i":"","k":"康乃馨"},{"n":"康乃馨粉色 粉佳人","c":"KNXFSFJR","s":"20枝/扎","p":4.9,"m":4.9,"i":"","k":"康乃馨"},{"n":"康乃馨粉边白 小天使 卡特琳","c":"KNXFBBXTSKTL","s":"20枝/扎","p":4.9,"m":4.9,"i":"","k":"康乃馨"},{"n":"康乃馨紫帛 野马","c":"KNXZBYM","s":"20枝/扎","p":4.9,"m":4.9,"i":"","k":"康乃馨"},{"n":"康乃馨紫色 紫水晶","c":"KNXZSZSJ","s":"20枝/扎","p":4.9,"m":4.9,"i":"","k":"康乃馨"},{"n":"康乃馨紫边白 紫精灵","c":"KNXZBBZJL","s":"20枝/扎","p":4.9,"m":4.9,"i":"","k":"康乃馨"},{"n":"康乃馨红色 洪福","c":"KNXHSHF","s":"20枝/扎","p":4.9,"m":4.9,"i":"","k":"康乃馨"},{"n":"康乃馨绿色 海贝","c":"KNXLSHB","s":"20枝/扎","p":4.9,"m":4.9,"i":"","k":"康乃馨"},{"n":"康乃馨黄色 喜欢","c":"KNXHSXH","s":"20枝/扎","p":4.9,"m":4.9,"i":"","k":"康乃馨"},{"n":"康乃馨黑红 红绸 王冠","c":"KNXHHHCWG","s":"20枝/扎","p":4.9,"m":4.9,"i":"","k":"康乃馨"},{"n":"染色康乃馨午夜蓝（粉佳人吸染）","c":"RSKNXWYL","s":"20枝/扎","p":9.9,"m":9.9,"i":"","k":"康乃馨"},{"n":"染色康乃馨咖啡色（雪影吸染）","c":"RSKNXKFS","s":"20枝/扎","p":9.9,"m":9.9,"i":"","k":"康乃馨"},{"n":"染色康乃馨紫色","c":"RSKNXZS","s":"20枝/扎","p":9.9,"m":9.9,"i":"img/5111a67ea30f81e4.jpg","k":"康乃馨"},{"n":"染色康乃馨薄荷绿（雪影吸染）","c":"RSKNXBHLXYXR","s":"20枝/扎","p":9.9,"m":9.9,"i":"","k":"康乃馨"},{"n":"墨西哥桔叶","c":"MXGJY","s":"5枝/扎","p":29.9,"m":29.9,"i":"img/1c5b4094c67af9f3.jpg","k":"果子"},{"n":"彩叶墨西哥桔叶","c":"CYMXGJY","s":"10枝/扎","p":19.9,"m":19.9,"i":"img/57008121563bf064.jpg","k":"果子"},{"n":"桔叶绿色","c":"JYLS","s":"5枝/扎","p":19.9,"m":19.9,"i":"","k":"果子"},{"n":"火龙珠红色","c":"HLZHS","s":"8枝/扎","p":9.9,"m":9.9,"i":"","k":"果子"},{"n":"火龙珠绿色","c":"HLZLS","s":"8枝/扎","p":9.9,"m":9.9,"i":"","k":"果子"},{"n":"玫瑰果 大果子","c":"MGGDGZ","s":"5枝/扎","p":9.9,"m":9.9,"i":"","k":"果子"},{"n":"蔷薇果 红色果实","c":"QWGHSGSZ","s":"5枝/扎","p":9.9,"m":9.9,"i":"img/381895b19219f846.jpg","k":"果子"},{"n":"风车果","c":"FCG","s":"5枝/扎","p":19.9,"m":19.9,"i":"","k":"果子"},{"n":"黄金球 金槌花","c":"HJQJCH","s":"10枝/扎","p":4.9,"m":4.9,"i":"","k":"果子"},{"n":"九星叶","c":"JXY","s":"10枝/扎","p":9.9,"m":9.9,"i":"","k":"枝叶"},{"n":"凤尾蕨叶","c":"FWJY","s":"10枝/扎","p":19.9,"m":19.9,"i":"img/e3cc597657d39fbb.jpg","k":"枝叶"},{"n":"小天使切叶","c":"XTSQY","s":"10枝/扎","p":9.9,"m":9.9,"i":"","k":"枝叶"},{"n":"朱丽叶","c":"ZLY","s":"10枝/扎","p":19.9,"m":19.9,"i":"img/9a9cc556461730e3.jpg","k":"枝叶"},{"n":"栀子叶 切枝","c":"ZZYQZ","s":"5枝/扎","p":9.9,"m":9.9,"i":"img/25492850d601764f.jpg","k":"枝叶"},{"n":"秋海棠叶","c":"QHTY","s":"10枝/扎","p":19.9,"m":0.0,"i":"img/28ecdfedd582fc32.jpg","k":"枝叶"},{"n":"竹芋叶","c":"ZYY","s":"10枝/扎","p":19.9,"m":9.9,"i":"","k":"枝叶"},{"n":"紫苏叶","c":"ZSY","s":"5枝/扎","p":9.9,"m":9.9,"i":"","k":"枝叶"},{"n":"红叶 红叶李 紫叶李","c":"HYHYLZYL","s":"5枝/扎","p":9.9,"m":9.9,"i":"","k":"枝叶"},{"n":"绿枫叶 风箱叶绿色","c":"LFYFXYLS","s":"5枝/扎","p":9.9,"m":9.9,"i":"","k":"枝叶"},{"n":"网红叶 贯众蕨 蓝星蕨","c":"WHYGZJLXJY","s":"10枝/扎","p":19.9,"m":19.9,"i":"","k":"枝叶"},{"n":"芒叶 高山羊齿","c":"MYGSYC","s":"10枝/扎","p":9.9,"m":9.9,"i":"","k":"枝叶"},{"n":"金边春兰叶","c":"JBCLY","s":"5枝/扎","p":19.9,"m":9.9,"i":"","k":"枝叶"},{"n":"铁树叶","c":"TSY","s":"5枝/扎","p":19.9,"m":19.9,"i":"","k":"枝叶"},{"n":"染色洋桔梗 龙胆花咖啡色（白色吸染）","c":"RSYJGLDHKFS","s":"10枝/扎","p":9.9,"m":9.9,"i":"","k":"洋桔梗"},{"n":"洋桔梗 龙胆花农民浅紫","c":"YJGLDHQZ","s":"10枝/扎","p":9.9,"m":9.9,"i":"","k":"洋桔梗"},{"n":"洋桔梗 龙胆花波浪浅绿","c":"YJGLDHBLQL","s":"10枝/扎","p":9.9,"m":9.9,"i":"","k":"洋桔梗"},{"n":"洋桔梗 龙胆花白色","c":"YJGLDHBS","s":"10枝/扎","p":9.9,"m":9.9,"i":"","k":"洋桔梗"},{"n":"洋桔梗 龙胆花紫色","c":"YJGLDHZS","s":"10枝/扎","p":9.9,"m":9.9,"i":"","k":"洋桔梗"},{"n":"洋桔梗 龙胆花紫边白","c":"YJGLDHZBB","s":"10枝/扎","p":9.9,"m":9.9,"i":"","k":"洋桔梗"},{"n":"洋桔梗 龙胆花翠绿色","c":"YJGLDHCLS","s":"10枝/扎","p":9.9,"m":9.9,"i":"","k":"洋桔梗"},{"n":"洋桔梗 龙胆花肉粉","c":"YJGLDHYHF","s":"10枝/扎","p":9.9,"m":9.9,"i":"","k":"洋桔梗"},{"n":"洋桔梗 龙胆花茶色","c":"YJGLDHCS","s":"10枝/扎","p":9.9,"m":9.9,"i":"","k":"洋桔梗"},{"n":"洋桔梗 龙胆花香槟","c":"YJGLDHXB","s":"10枝/扎","p":9.9,"m":9.9,"i":"","k":"洋桔梗"},{"n":"只和花玫瑰","c":"ZHHMG","s":"10枝/扎","p":19.9,"m":19.0,"i":"img/ae8d233f3ddac034.jpg","k":"玫瑰"},{"n":"多头玫瑰 果汁阳台","c":"DTMGGZYT","s":"10枝/扎","p":19.9,"m":19.9,"i":"img/1e7ade075397dbad.jpg","k":"玫瑰"},{"n":"多头玫瑰 黄蝴蝶多头","c":"DTMGHHD","s":"10枝/扎","p":19.9,"m":19.9,"i":"","k":"玫瑰"},{"n":"多头玫瑰棕色 巧克力泡泡","c":"DTMGZSQKLPP","s":"10枝/扎","p":19.9,"m":19.9,"i":"","k":"玫瑰"},{"n":"多头玫瑰橙色 橙色芭比","c":"DTMGCSCSBB","s":"10枝/扎","p":19.9,"m":19.9,"i":"","k":"玫瑰"},{"n":"多头玫瑰浅紫 燕巢舒芙蕾","c":"DTMGQZYCSFL","s":"10枝/扎","p":19.9,"m":19.9,"i":"","k":"玫瑰"},{"n":"多头玫瑰白色 落雪","c":"DTMGBSLX","s":"10枝/扎","p":19.9,"m":19.9,"i":"","k":"玫瑰"},{"n":"多头玫瑰粉色 仙子之吻","c":"DTMGFS","s":"10枝/扎","p":19.9,"m":19.9,"i":"","k":"玫瑰"},{"n":"多头玫瑰红色 红蕾丝","c":"DTMGHS2","s":"10枝/扎","p":19.9,"m":19.9,"i":"","k":"玫瑰"},{"n":"多头玫瑰花色 折射","c":"DTMGHSZS","s":"10枝/扎","p":19.9,"m":19.9,"i":"","k":"玫瑰"},{"n":"多头玫瑰黄色 梦幻芭比","c":"DTMGHSMHBB","s":"10枝/扎","p":19.9,"m":19.9,"i":"","k":"玫瑰"},{"n":"桃玫瑰 弗洛伊德","c":"TMGFLYD","s":"10枝/扎","p":19.9,"m":19.9,"i":"img/dca30696ababee30.jpg","k":"玫瑰"},{"n":"橙玫瑰 国王日 埃及艳后","c":"CMGGWRAJYH","s":"10枝/扎","p":19.9,"m":19.9,"i":"img/205f41926139b758.jpg","k":"玫瑰"},{"n":"浅紫玫瑰 海洋之歌","c":"QZMGHYZG","s":"10枝/扎","p":9.9,"m":9.9,"i":"img/309e447639a132bb.jpg","k":"玫瑰"},{"n":"白玫瑰 白雪山 白色双鱼座白沙","c":"BMGBXSJA","s":"10枝/扎","p":9.9,"m":9.9,"i":"img/ea8457e189e66922.jpg","k":"玫瑰"},{"n":"紫玫瑰 气场","c":"ZMGQC","s":"10枝/扎","p":19.9,"m":19.9,"i":"img/1cacebd78d77e829.jpg","k":"玫瑰"},{"n":"红玫瑰 娜欧米","c":"HMGNOM","s":"10枝/扎","p":9.9,"m":9.9,"i":"img/155f8b48b52dfdfa.jpg","k":"玫瑰"},{"n":"红边绿玫瑰 苹果杰克","c":"HBLMGPGJK","s":"10枝/扎","p":19.9,"m":19.9,"i":"img/c6d77b5e46743a05.jpg","k":"玫瑰"},{"n":"绿玫瑰 小乔","c":"LMGXQ","s":"10枝/扎","p":9.9,"m":9.9,"i":"img/274bc8cb2b3b5fe6.jpg","k":"玫瑰"},{"n":"艾莎玫瑰","c":"ASMG","s":"10枝/扎","p":9.9,"m":9.9,"i":"img/943716e7a0a97ee3.jpg","k":"玫瑰"},{"n":"花园玫瑰 映君","c":"HYMGYJ","s":"10枝/扎","p":19.0,"m":19.0,"i":"img/24729f4ff3548d0c.jpg","k":"玫瑰"},{"n":"香槟玫瑰 蜜桃雪山","c":"XBMGMTXS","s":"10枝/扎","p":9.9,"m":9.9,"i":"img/48a08ea80bc6d228.jpg","k":"玫瑰"},{"n":"黄玫瑰 月光漫步 金枝玉叶","c":"HMGYGMBJZYY","s":"10枝/扎","p":9.9,"m":9.9,"i":"img/71959af34d3dff46.jpg","k":"玫瑰"},{"n":"黄蝴蝶 单头玫瑰","c":"HHDDT","s":"10枝/扎","p":9.9,"m":9.9,"i":"","k":"玫瑰"},{"n":"朱顶红切枝","c":"ZDHQZ","s":"10枝/扎","p":69.0,"m":69.0,"i":"","k":"球根"},{"n":"郁金香 染色 蓝色","c":"YJXRSLS","s":"10枝/扎","p":19.9,"m":19.9,"i":"","k":"球根"},{"n":"郁金香橙色","c":"YJXCS","s":"10枝/扎","p":9.9,"m":9.9,"i":"","k":"球根"},{"n":"郁金香白色","c":"YJXBS","s":"10枝/扎","p":19.9,"m":19.9,"i":"","k":"球根"},{"n":"郁金香粉色 王朝粉","c":"YJXFSWCF","s":"10枝/扎","p":19.9,"m":19.9,"i":"","k":"球根"},{"n":"郁金香紫色","c":"YJXZS","s":"10枝/扎","p":9.9,"m":9.9,"i":"","k":"球根"},{"n":"郁金香红色","c":"YJXHS2","s":"10枝/扎","p":9.9,"m":9.9,"i":"","k":"球根"},{"n":"郁金香黄色","c":"YJXHS","s":"10枝/扎","p":9.9,"m":9.9,"i":"","k":"球根"},{"n":"亚洲百合红色 多头黑暗王国","c":"YZBHHSDTHAWG","s":"10枝/扎","p":9.9,"m":9.9,"i":"","k":"百合"},{"n":"圣心百合 雀梅 白色","c":"SXBHQMBS","s":"10枝/扎","p":9.9,"m":8.0,"i":"img/3f3db84c01f79499.jpg","k":"百合"},{"n":"多头百合白色 西伯利亚","c":"DTBHBSXBLY","s":"10枝/扎","p":19.9,"m":19.9,"i":"","k":"百合"},{"n":"多头百合粉色 索尔邦","c":"DTBHFSSEB","s":"10枝/扎","p":19.9,"m":19.9,"i":"","k":"百合"},{"n":"宫灯百合","c":"GDBH","s":"10枝/扎","p":39.9,"m":39.9,"i":"img/9df5e6421dc7850c.jpg","k":"百合"},{"n":"木百合","c":"MBH","s":"5枝/扎","p":19.9,"m":19.9,"i":"img/d524460817fc9d48.jpg","k":"百合"},{"n":"水仙百合 六出花白色","c":"SXBHLCHBS","s":"10枝/扎","p":9.9,"m":9.9,"i":"","k":"百合"},{"n":"水仙百合 六出花紫色","c":"SXBHLCHZS","s":"10枝/扎","p":9.9,"m":9.9,"i":"","k":"百合"},{"n":"水仙百合 六出花红色","c":"SXBHLCHHS","s":"10枝/扎","p":9.9,"m":9.9,"i":"","k":"百合"},{"n":"重瓣百合白色 单头","c":"CBBHBSDT","s":"10枝/扎","p":19.9,"m":19.9,"i":"","k":"百合"},{"n":"重瓣百合白色 多头 冰美人 爱莎","c":"ZBBHBSBMRAS","s":"10枝/扎","p":29.9,"m":29.9,"i":"img/0348ac4d82f22035.jpg","k":"百合"},{"n":"重瓣百合粉色 多头 伊莎贝拉","c":"ZBBHFSYSBL","s":"10枝/扎","p":29.9,"m":29.9,"i":"img/b8f2ac21dfbaf501.jpg","k":"百合"},{"n":"金百合竹 切枝","c":"JBHZQZ","s":"5枝/扎","p":29.9,"m":29.9,"i":"img/8a49c7040941efa3.jpg","k":"百合"},{"n":"铁炮百合 单头 白色","c":"TPBHDTBS","s":"10枝/扎","p":9.9,"m":9.9,"i":"","k":"百合"},{"n":"绣球 油画莫奈","c":"XQYHMN","s":"1枝/扎","p":49.0,"m":49.0,"i":"","k":"绣球"},{"n":"绣球 浅粉色 甜蜜璀璨","c":"XQQFS","s":"1枝/扎","p":49.0,"m":49.0,"i":"img/37fc2f99e357e485.jpg","k":"绣球"},{"n":"绣球 浅紫 初恋（紫/粉紫/蓝紫）","c":"XQQZ","s":"1枝/扎","p":49.0,"m":49.0,"i":"img/6989baadfb288884.jpg","k":"绣球"},{"n":"绣球 浅蓝","c":"XQQL","s":"1枝/扎","p":49.0,"m":49.0,"i":"","k":"绣球"},{"n":"绣球 浅蓝 初恋蓝","c":"XQQLCLL","s":"1枝/扎","p":49.0,"m":49.0,"i":"","k":"绣球"},{"n":"绣球 海蓝","c":"XQHL","s":"1枝/扎","p":49.0,"m":49.0,"i":"","k":"绣球"},{"n":"绣球 白色","c":"XQBS","s":"1枝/扎","p":49.0,"m":49.0,"i":"img/9650e768c0894fae.jpg","k":"绣球"},{"n":"绣球 粉紫","c":"XQFZ","s":"1枝/扎","p":49.0,"m":49.0,"i":"img/730055d9ca77798b.jpg","k":"绣球"},{"n":"绣球 粉色 初恋粉","c":"XQFS","s":"1枝/扎","p":49.0,"m":49.0,"i":"img/5b1c66c8bde70285.jpg","k":"绣球"},{"n":"绣球 紫色","c":"XQZS","s":"1枝/扎","p":49.0,"m":49.0,"i":"","k":"绣球"},{"n":"绣球 绿秋","c":"XQLQ","s":"1枝/扎","p":49.0,"m":49.0,"i":"","k":"绣球"},{"n":"绣球 翠绿","c":"XQCL","s":"1枝/扎","p":49.0,"m":49.0,"i":"img/e80a6f179a212acd.jpg","k":"绣球"},{"n":"绣球 蓝色白边 孔雀","c":"XQLSBBKQ","s":"1枝/扎","p":49.0,"m":49.0,"i":"img/785c2e9195f4e16b.jpg","k":"绣球"},{"n":"绣球 蓝铃 重瓣","c":"XQLLCB","s":"1枝/扎","p":49.0,"m":49.0,"i":"img/b6c5205023e061c1.jpg","k":"绣球"},{"n":"绣球荚蒾 木绣球","c":"XQJMMXQ","s":"5枝/扎","p":29.9,"m":29.9,"i":"","k":"绣球"},{"n":"锥形绣球 宝塔绣球 浅绿色","c":"ZXXQBTXQ","s":"3枝/扎","p":29.9,"m":29.9,"i":"img/9351b61425a099fc.jpg","k":"绣球"},{"n":"乒乓球菊 全圆乒乓菊橙色","c":"PPQJQYPPJCS","s":"10枝/扎","p":9.9,"m":9.9,"i":"","k":"艺菊"},{"n":"乒乓球菊 全圆乒乓菊白色","c":"PPQJQYPPJBS","s":"10枝/扎","p":9.9,"m":9.9,"i":"","k":"艺菊"},{"n":"乒乓球菊 全圆乒乓菊粉色","c":"PPQJQYPPJFS","s":"10枝/扎","p":9.9,"m":9.9,"i":"","k":"艺菊"},{"n":"乒乓球菊 全圆乒乓菊红色","c":"PPQJQYPPJHS2","s":"10枝/扎","p":9.9,"m":9.9,"i":"","k":"艺菊"},{"n":"乒乓球菊 全圆乒乓菊绿色","c":"PPQJQYPPJLS","s":"10枝/扎","p":9.9,"m":9.9,"i":"","k":"艺菊"},{"n":"乒乓球菊 全圆乒乓菊黄色","c":"PPQJQYPPJHS","s":"10枝/扎","p":9.9,"m":9.9,"i":"","k":"艺菊"},{"n":"单头菊 安娜菊白色","c":"DTJANJBS","s":"10枝/扎","p":9.9,"m":9.9,"i":"","k":"艺菊"},{"n":"单头菊 安娜菊黄色","c":"DTJANJHS","s":"10枝/扎","p":9.9,"m":9.9,"i":"","k":"艺菊"},{"n":"单头菊 烟花菊 紫色","c":"DTJYHJZS","s":"10枝/扎","p":9.9,"m":9.9,"i":"","k":"艺菊"},{"n":"单头菊 烟花菊橙色","c":"DTJYHJCS","s":"10枝/扎","p":9.9,"m":9.9,"i":"","k":"艺菊"},{"n":"单头菊 烟花菊绿色","c":"DTJYHJLS","s":"10枝/扎","p":9.9,"m":9.9,"i":"","k":"艺菊"},{"n":"单头菊花 烟花菊粉色","c":"DTJHYHJFS","s":"10枝/扎","p":9.9,"m":9.9,"i":"","k":"艺菊"},{"n":"大菊白色","c":"DJHBS","s":"5枝/扎","p":29.0,"m":29.0,"i":"img/678547350641b4cf.jpg","k":"艺菊"},{"n":"大菊粉色","c":"DJHFS","s":"5枝/扎","p":29.0,"m":29.0,"i":"img/ba27ed613245527d.jpg","k":"艺菊"},{"n":"大菊金色","c":"DJHJS","s":"5枝/扎","p":29.0,"m":29.0,"i":"img/df4fd0e83408f9d0.jpg","k":"艺菊"},{"n":"洋甘菊单瓣","c":"YGJDB","s":"10枝/扎","p":9.9,"m":9.9,"i":"","k":"艺菊"},{"n":"牡丹菊晶蓝 宝蓝天蓝","c":"MDJJL","s":"5枝/扎","p":19.9,"m":19.9,"i":"","k":"艺菊"},{"n":"牡丹菊果绿","c":"MDJGL","s":"5枝/扎","p":19.9,"m":19.9,"i":"","k":"艺菊"},{"n":"牡丹菊桃红色","c":"MDJTHS","s":"5枝/扎","p":19.9,"m":19.9,"i":"","k":"艺菊"},{"n":"牡丹菊梦幻浅紫 极光","c":"MDJMHQZJG","s":"5枝/扎","p":19.9,"m":19.9,"i":"img/c33fe3d154b6eed3.jpg","k":"艺菊"},{"n":"牡丹菊橙色","c":"MDJCS","s":"5枝/扎","p":19.9,"m":19.9,"i":"","k":"艺菊"},{"n":"牡丹菊浅咖","c":"MDJQK","s":"5枝/扎","p":19.9,"m":19.9,"i":"","k":"艺菊"},{"n":"牡丹菊紫红色","c":"MDJZHS","s":"5枝/扎","p":19.9,"m":19.9,"i":"","k":"艺菊"},{"n":"牡丹菊芙蓉粉","c":"MDJFRF","s":"5枝/扎","p":19.9,"m":19.9,"i":"","k":"艺菊"},{"n":"牡丹菊葡萄紫","c":"MDJPTZ","s":"5枝/扎","p":19.9,"m":19.9,"i":"img/0c42349d389c9568.jpg","k":"艺菊"},{"n":"牡丹菊雨墨蓝","c":"MDJYML","s":"5枝/扎","p":19.9,"m":19.9,"i":"","k":"艺菊"},{"n":"牡丹菊青花瓷","c":"MDJQHC","s":"5枝/扎","p":19.9,"m":19.9,"i":"","k":"艺菊"},{"n":"玛格丽特菊 圆瓣粉色","c":"MGLTJFS","s":"5枝/扎","p":9.9,"m":9.9,"i":"","k":"艺菊"},{"n":"玛格丽特菊白色 茼蒿菊","c":"MGLTJTHJ","s":"5枝/扎","p":9.9,"m":9.9,"i":"img/266f11ca4cc7f4c2.jpg","k":"艺菊"},{"n":"瓜叶菊（紫色）","c":"GYJZS","s":"10枝/扎","p":9.9,"m":8.0,"i":"img/02eec94b6f891184.jpg","k":"艺菊"},{"n":"绣线菊 手球花小","c":"XXJSQHX","s":"5枝/扎","p":9.9,"m":9.9,"i":"","k":"艺菊"},{"n":"金光菊","c":"JGJ","s":"10枝/扎","p":9.9,"m":9.9,"i":"","k":"艺菊"},{"n":"银叶菊","c":"YYJ","s":"10枝/扎","p":4.9,"m":4.9,"i":"","k":"艺菊"},{"n":"雏菊 小扣菊橙色 布鲁诺橙","c":"CJXKJCS","s":"10枝/扎","p":9.9,"m":9.9,"i":"","k":"艺菊"},{"n":"雏菊 小扣菊白色 瑞多斯特白","c":"CJXKJBSRDSTB","s":"10枝/扎","p":9.9,"m":9.9,"i":"","k":"艺菊"},{"n":"雏菊 小扣菊粉色","c":"CJXKJFS","s":"10枝/扎","p":9.9,"m":9.9,"i":"","k":"艺菊"},{"n":"雏菊 小扣菊紫色","c":"CJXKJZS","s":"10枝/扎","p":9.9,"m":9.9,"i":"","k":"艺菊"},{"n":"雏菊 小扣菊红色","c":"CJXKJHS2","s":"10枝/扎","p":9.9,"m":9.9,"i":"","k":"艺菊"},{"n":"雏菊 小扣菊绿色","c":"CJXKJLS","s":"10枝/扎","p":9.9,"m":9.9,"i":"","k":"艺菊"},{"n":"雏菊 小扣菊马蒂斯(粉白）","c":"CJXKJMDSFB","s":"10枝/扎","p":9.9,"m":9.9,"i":"","k":"艺菊"},{"n":"雏菊 小扣菊黄色","c":"CJXKJHS","s":"10枝/扎","p":9.9,"m":9.9,"i":"","k":"艺菊"},{"n":"单头单瓣芍药淡粉黄芯 樱草 普利梅尔","c":"DTDBSYDFHXYCPLME","s":"5枝/扎","p":29.9,"m":29.9,"i":"img/318e33bdd94fb64c.jpg","k":"芍药"},{"n":"单头芍药大头浅粉 枕边语","c":"DTCBSYDTQFZBY","s":"5枝/扎","p":69.0,"m":69.0,"i":"img/4375100e3c07fe47.jpg","k":"芍药"},{"n":"单头重瓣芍药复古色","c":"DTZBSYFGS","s":"5枝/扎","p":69.0,"m":69.0,"i":"","k":"芍药"},{"n":"单头重瓣芍药浅粉色 沙拉","c":"DTZBSYQFSSL","s":"5枝/扎","p":69.0,"m":69.0,"i":"","k":"芍药"},{"n":"单头重瓣芍药深粉色","c":"DTZBSYSFS","s":"5枝/扎","p":69.0,"m":69.0,"i":"","k":"芍药"},{"n":"单头重瓣芍药白色 奶油碗","c":"DTZBSYBSNYW","s":"5枝/扎","p":69.0,"m":69.0,"i":"","k":"芍药"},{"n":"单头重瓣芍药紫红色","c":"DTZBSYZHS","s":"5枝/扎","p":69.0,"m":69.0,"i":"","k":"芍药"},{"n":"单头重瓣芍药肉色 落日珊瑚","c":"DTZBSYLRSHRS","s":"5枝/扎","p":69.0,"m":69.0,"i":"","k":"芍药"},{"n":"单头重瓣芍药黄色","c":"DTZBSYHS","s":"5枝/扎","p":69.0,"m":69.0,"i":"","k":"芍药"},{"n":"多头重瓣芍药浅粉","c":"DTZBSYQF","s":"5枝/扎","p":69.0,"m":69.0,"i":"","k":"芍药"},{"n":"进口玫瑰 小粉彩 Boulevard 厄瓜多尔玫瑰","c":"Boulevard","s":"10枝/扎","p":29.0,"m":39.0,"i":"img/d1a572fdd1322810.jpg","k":"进口玫瑰"},{"n":"进口玫瑰 抹茶灰 EUCAL YPTUS ROSE","c":"JKMMCH","s":"10枝/扎","p":39.0,"m":39.0,"i":"img/e411ca3071790775.jpg","k":"进口玫瑰"},{"n":"进口玫瑰 暮色秋 DUSK AUTUMN","c":"JKMGMSQ","s":"10枝/扎","p":39.0,"m":29.0,"i":"img/ce54ef5f539ec956.jpg","k":"进口玫瑰"},{"n":"进口玫瑰 柠檬酒 LEMONADE","c":"NMJ","s":"10枝/扎","p":29.0,"m":39.0,"i":"img/8985aa1aade67d10.jpg","k":"进口玫瑰"},{"n":"进口玫瑰 欧若拉 AURORA BOREAL","c":"JKMGORL","s":"10枝/扎","p":39.9,"m":39.9,"i":"img/cbc18ed138069882.jpg","k":"进口玫瑰"},{"n":"进口玫瑰 红玫瑰Exploer","c":"JKMGHMG","s":"10枝/扎","p":29.9,"m":39.9,"i":"img/6da9394644550926.jpg","k":"进口玫瑰"},{"n":"进口玫瑰 苹果绿 POWDER GREEN","c":"JKMGPG","s":"10枝/扎","p":29.0,"m":39.0,"i":"img/24613e7c4ae52282.jpg","k":"进口玫瑰"},{"n":"进口玫瑰 蓝色沙子 Sweet Sand Blue","c":"JKMGLSSZ","s":"10枝/扎","p":39.9,"m":39.9,"i":"img/bf4bbfb68b4bd557.jpg","k":"进口玫瑰"},{"n":"进口玫瑰 蓝薰衣草 BLUE LAVANDER","c":"JKMGLXYC","s":"10枝/扎","p":39.0,"m":39.0,"i":"img/c49ce3b3e8938f45.jpg","k":"进口玫瑰"},{"n":"进口玫瑰甜蜜欧若拉 SWEET AURORA BORE","c":"JKMGTMORL","s":"10枝/扎","p":39.0,"m":39.0,"i":"img/d2cad526d963aa0c.jpg","k":"进口玫瑰"},{"n":"进口玫瑰蓝色白心 LAUREL","c":"JKMGLSBX","s":"10枝/扎","p":39.0,"m":39.0,"i":"img/2cd74ba6fcaec609.jpg","k":"进口玫瑰"},{"n":"土人参 卢兰","c":"TRSLL","s":"10枝/扎","p":9.9,"m":9.9,"i":"","k":"配花"},{"n":"大飞燕 浅紫","c":"DFYQZ","s":"5枝/扎","p":39.9,"m":39.9,"i":"","k":"配花"},{"n":"大飞燕 浅蓝","c":"DFYQL","s":"5枝/扎","p":39.9,"m":39.9,"i":"","k":"配花"},{"n":"大飞燕 白","c":"DFYB","s":"5枝/扎","p":39.9,"m":39.9,"i":"","k":"配花"},{"n":"大飞燕 粉","c":"DFYF","s":"5枝/扎","p":39.9,"m":39.9,"i":"","k":"配花"},{"n":"大飞燕 紫","c":"DFYZ","s":"5枝/扎","p":39.9,"m":39.9,"i":"","k":"配花"},{"n":"大飞燕 蓝","c":"DFYL","s":"5枝/扎","p":39.9,"m":39.9,"i":"","k":"配花"},{"n":"小米花 石碱花 肥皂花 粉色","c":"XMHFZHFS","s":"10枝/扎","p":9.9,"m":8.0,"i":"img/078732f164a91efa.jpg","k":"配花"},{"n":"小细叶尤加利","c":"XXYYJL","s":"5枝/扎","p":9.9,"m":9.9,"i":"","k":"配花"},{"n":"小飞燕草浅蓝色","c":"XFYCQLS","s":"5枝/扎","p":9.9,"m":9.9,"i":"img/b5e7904c5e425e50.jpg","k":"配花"},{"n":"小飞燕草粉色","c":"XFYCFS","s":"5枝/扎","p":9.9,"m":9.9,"i":"img/e32db4f416fceee3.jpg","k":"配花"},{"n":"小飞燕草紫色","c":"XFYCZS","s":"5枝/扎","p":9.9,"m":9.9,"i":"img/c8daf324e34d1dd4.jpg","k":"配花"},{"n":"小飞燕草蓝色","c":"XFYCLS","s":"5枝/扎","p":9.9,"m":9.9,"i":"img/2ac53dca9f63713f.jpg","k":"配花"},{"n":"尤加利串叶","c":"YJLCY","s":"5枝/扎","p":9.9,"m":9.9,"i":"img/7b0922d22872458b.jpg","k":"配花"},{"n":"尤加利圆叶 苹果叶","c":"YJLYYPGY","s":"5枝/扎","p":9.9,"m":9.9,"i":"img/83b7ce75a785bfd1.jpg","k":"配花"},{"n":"尤加利大叶","c":"YJLDY","s":"5枝/扎","p":9.9,"m":9.9,"i":"","k":"配花"},{"n":"尤加利果","c":"YJLG","s":"5枝/扎","p":9.9,"m":9.9,"i":"","k":"配花"},{"n":"带果尤加利叶 小米杨果","c":"YJLYDG","s":"5枝/扎","p":9.9,"m":9.9,"i":"","k":"配花"},{"n":"满天星白色","c":"MTXBS","s":"10枝/扎","p":9.9,"m":9.9,"i":"","k":"配花"},{"n":"福禄考 白色","c":"FLKBS","s":"10支/扎","p":9.9,"m":9.9,"i":"","k":"配花"},{"n":"福禄考 粉色","c":"FLKFS","s":"10支/扎","p":9.9,"m":9.9,"i":"img/7a092b2c42c6c5c0.jpg","k":"配花"},{"n":"福禄考 紫色","c":"FLKZS","s":"10支/扎","p":9.9,"m":9.9,"i":"","k":"配花"},{"n":"绿石竹 绿毛球","c":"LSZLMQ","s":"10枝/扎","p":9.9,"m":9.9,"i":"","k":"配花"},{"n":"蓝星球 蓝刺头","c":"LXQLCT","s":"5枝/扎","p":19.9,"m":19.9,"i":"","k":"配花"},{"n":"蕾丝花白色 白飞香 雪珠","c":"LSHBSBFXXZ","s":"10枝/扎","p":9.9,"m":9.9,"i":"img/a2bf4171d63c906a.jpg","k":"配花"},{"n":"蜘蛛太阳花 拉丝非洲菊桃色","c":"ZZTYHLSFZJTS","s":"10枝/扎","p":9.9,"m":9.9,"i":"","k":"非洲菊"},{"n":"蜘蛛太阳花 拉丝非洲菊橙红","c":"ZZTYHLSFZJCH","s":"10枝/扎","p":9.9,"m":9.9,"i":"","k":"非洲菊"},{"n":"蜘蛛太阳花 拉丝非洲菊白色","c":"ZZTYHLSFZJBS","s":"10枝/扎","p":9.9,"m":9.9,"i":"","k":"非洲菊"},{"n":"蜘蛛太阳花 拉丝非洲菊黄色","c":"ZZTYHLSFZJHS","s":"10枝/扎","p":9.9,"m":9.9,"i":"","k":"非洲菊"},{"n":"非洲菊 卷边 空气卷奶白 瑞典","c":"FZJJBKQJNBRD","s":"10枝/扎","p":9.9,"m":9.9,"i":"","k":"非洲菊"},{"n":"非洲菊 卷边 空气卷嫣粉 雅加达 亚丁","c":"FZJJBKQJNBYJDYD","s":"10枝/扎","p":9.9,"m":9.9,"i":"","k":"非洲菊"},{"n":"非洲菊 卷边 空气卷赭黄","c":"FZJJBKQJZH","s":"10枝/扎","p":9.9,"m":9.9,"i":"","k":"非洲菊"},{"n":"非洲菊 弗朗花 粉色 爱琴海","c":"FZJFLHFSAQH","s":"10枝/扎","p":9.9,"m":9.9,"i":"","k":"非洲菊"},{"n":"非洲菊 重瓣白色 爱尔兰","c":"FZJZBBSAEL","s":"10枝/扎","p":9.9,"m":9.9,"i":"","k":"非洲菊"},{"n":"非洲菊 重瓣绿色","c":"FZJZBLS","s":"10枝/扎","p":9.9,"m":9.9,"i":"","k":"非洲菊"},{"n":"丁香花白色","c":"DXBS","s":"5枝/扎","p":39.9,"m":39.9,"i":"img/21c26a08dcc3e381.jpg","k":"其他"},{"n":"丁香花紫色","c":"DXZS","s":"5枝/扎","p":39.9,"m":39.9,"i":"","k":"其他"},{"n":"三公紫 蓝莓","c":"SGZLM","s":"10枝/扎","p":9.9,"m":9.9,"i":"img/55141b00f208fcbd.jpg","k":"其他"},{"n":"中国桔梗浅紫色","c":"ZGJGQZS","s":"10枝/扎","p":9.9,"m":9.9,"i":"","k":"其他"},{"n":"中国桔梗白色","c":"ZGJGBS","s":"10枝/扎","p":9.9,"m":9.9,"i":"img/7fcc17371862a1d4.jpg","k":"其他"},{"n":"中国腊梅 黄金梅 中国蜡梅","c":"ZGLMHJMZGLM","s":"5枝/扎","p":19.9,"m":19.9,"i":"img/e92447d141342a01.jpg","k":"其他"},{"n":"乳茄 黄金果 五代果","c":"RQHJGWDG","s":"1枝/扎","p":139.0,"m":139.0,"i":"","k":"其他"},{"n":"佛塔 斑克木原色","c":"FTBKMYS","s":"1枝/扎","p":69.0,"m":69.0,"i":"","k":"其他"},{"n":"兔尾草 切花","c":"TWCQH","s":"20枝/盆","p":9.0,"m":9.0,"i":"img/9979c7722156e5ad.jpg","k":"其他"},{"n":"兔葵 菟葵 铁筷子","c":"TKTKTKZ","s":"5枝/扎","p":19.9,"m":19.9,"i":"img/bbad815804b16f83.jpg","k":"其他"},{"n":"入梦 特蕾莎","c":"RMTLS","s":"10枝/扎","p":19.9,"m":19.9,"i":"","k":"其他"},{"n":"八角果","c":"BJG","s":"5枝/扎","p":9.9,"m":9.9,"i":"","k":"其他"},{"n":"公主花","c":"GZH","s":"1枝/扎","p":79.0,"m":79.0,"i":"","k":"其他"},{"n":"冬青果 橙黄色 海棠果","c":"DQGCHSHTG","s":"5枝/扎","p":69.0,"m":69.0,"i":"","k":"其他"},{"n":"凯拉","c":"KL","s":"10枝/扎","p":19.9,"m":19.9,"i":"","k":"其他"},{"n":"凯瑟琳","c":"CSFKSL","s":"10枝/扎","p":19.9,"m":19.9,"i":"","k":"其他"},{"n":"剑兰 浅紫色","c":"JLQZS","s":"10枝/扎","p":19.9,"m":19.9,"i":"","k":"其他"},{"n":"剑兰 白色","c":"JLBS","s":"10枝/扎","p":19.9,"m":19.9,"i":"","k":"其他"},{"n":"剑兰 粉色","c":"JLFS","s":"10枝/扎","p":19.9,"m":19.9,"i":"","k":"其他"},{"n":"北美冬青果 红色","c":"BMDQGHS","s":"5枝/扎","p":69.0,"m":69.0,"i":"","k":"其他"},{"n":"北美诺贝松与老人须奢华圣诞花环","c":"SDHH","s":"","p":399.0,"m":399.0,"i":"img/3c11d8af2976ced4.jpg","k":"其他"},{"n":"南天竺切枝 红色","c":"NTZQZHS","s":"3枝/扎","p":19.9,"m":19.9,"i":"","k":"其他"},{"n":"南天竺切枝 绿色","c":"NTZQZLS","s":"3枝/扎","p":19.9,"m":19.9,"i":"","k":"其他"},{"n":"卡布奇诺","c":"KBQN","s":"10枝/扎","p":9.9,"m":9.9,"i":"img/c1c42e789570ffa3.jpg","k":"其他"},{"n":"原色千层金大","c":"YSQCJD","s":"3枝/扎","p":19.9,"m":19.9,"i":"","k":"其他"},{"n":"原色千层金小","c":"YSQCJX","s":"3枝/扎","p":19.9,"m":19.9,"i":"","k":"其他"},{"n":"只和花鲜花包月 自然风混搭订阅鲜花繁花版","c":"BM61814471695","s":"","p":299.0,"m":299.0,"i":"","k":"其他"},{"n":"可爱瓷","c":"KAC","s":"10枝/扎","p":0.0,"m":0.0,"i":"img/56336950cd4e7f33.jpg","k":"其他"},{"n":"吊米 山里红 红小米","c":"DMSLHHXM","s":"5枝/扎","p":9.9,"m":9.9,"i":"img/3f953447fbbe40d1.jpg","k":"其他"},{"n":"咖喱花","c":"KLH","s":"10枝/扎","p":9.9,"m":9.9,"i":"","k":"其他"},{"n":"商陆","c":"SL","s":"5枝/扎","p":19.9,"m":19.9,"i":"","k":"其他"},{"n":"喜树果","c":"XSG","s":"5枝/扎","p":19.9,"m":19.9,"i":"","k":"其他"},{"n":"喷泉草","c":"PQC","s":"10枝/扎","p":9.9,"m":9.9,"i":"","k":"其他"},{"n":"嘉兰 变色兰","c":"JLBSL","s":"5枝/扎","p":39.9,"m":39.9,"i":"","k":"其他"},{"n":"地榆","c":"DY","s":"10枝/扎","p":9.9,"m":9.9,"i":"","k":"其他"},{"n":"地芙","c":"DF","s":"5枝/扎","p":9.9,"m":9.9,"i":"","k":"其他"},{"n":"大丽花 小丽花 浅粉色 奶油泡芙","c":"DLHXLHFSMG","s":"5枝/扎","p":9.9,"m":9.9,"i":"","k":"其他"},{"n":"大丽花 小丽花 米白色","c":"DLHXLHMBS","s":"5枝/扎","p":9.9,"m":9.9,"i":"","k":"其他"},{"n":"大丽花 小丽花 紫红色","c":"DLHXLHZHS","s":"5枝/扎","p":9.9,"m":9.9,"i":"","k":"其他"},{"n":"大丽花 小丽花 紫边 银年","c":"DLHXLHZBYN","s":"5枝/扎","p":19.9,"m":19.9,"i":"","k":"其他"},{"n":"大丽花 小丽花 肉橙色 奶油桃子","c":"DLHXLHRCSNYTZ","s":"5枝/扎","p":9.9,"m":9.9,"i":"","k":"其他"},{"n":"大丽花 小丽花 黄色","c":"DLHXLHHS","s":"5枝/扎","p":9.9,"m":9.9,"i":"","k":"其他"},{"n":"大刺芹","c":"DCQ","s":"10枝/扎","p":29.9,"m":29.9,"i":"","k":"其他"},{"n":"大喷泉","c":"DPQ","s":"10枝/扎","p":9.9,"m":9.9,"i":"","k":"其他"},{"n":"大头洋牡丹 樱花粉","c":"DTYMDYHF","s":"5枝/扎","p":19.9,"m":19.9,"i":"img/076d40e27556343b.jpg","k":"其他"},{"n":"大头洋牡丹 河内粉","c":"DTYMDHNF","s":"5枝/扎","p":29.9,"m":29.9,"i":"img/0470b98363d13517.jpg","k":"其他"},{"n":"大头洋牡丹 瑞香","c":"YMDRX","s":"10枝/扎","p":19.9,"m":19.9,"i":"img/74c539a718444b38.jpg","k":"其他"},{"n":"大花蕙兰切枝咖啡色 漫月","c":"DHHLQZKFSMY","s":"1枝/扎","p":269.0,"m":269.0,"i":"","k":"其他"},{"n":"大花蕙兰切枝橙色","c":"DHHLQZCS","s":"1枝/扎","p":269.0,"m":269.0,"i":"","k":"其他"},{"n":"大花蕙兰切枝白色","c":"DHHLQZBS","s":"1枝/扎","p":269.0,"m":269.0,"i":"","k":"其他"},{"n":"大花蕙兰切枝粉色","c":"DHHLQZFS","s":"1枝/扎","p":269.0,"m":269.0,"i":"","k":"其他"},{"n":"大花蕙兰切枝红色 红宝石","c":"DHHLQZHSHBS","s":"1枝/扎","p":269.0,"m":269.0,"i":"","k":"其他"},{"n":"大花蕙兰切枝绿色","c":"DHHLQZLS","s":"1枝/扎","p":269.0,"m":269.0,"i":"","k":"其他"},{"n":"大花蕙兰切枝黄色 杨贵妃","c":"DHHLQZHSYGF","s":"1枝/扎","p":269.0,"m":269.0,"i":"","k":"其他"},{"n":"大葱花 大花葱 紫色","c":"DCHDHCZS","s":"1枝/扎","p":69.0,"m":69.0,"i":"","k":"其他"},{"n":"大麦鲜切枝","c":"DMXQZ","s":"10枝/扎","p":4.9,"m":4.9,"i":"","k":"其他"},{"n":"天堂鸟","c":"TTN","s":"5枝/扎","p":19.9,"m":19.9,"i":"","k":"其他"},{"n":"天竺少女","c":"TZSN","s":"3枝/扎","p":9.9,"m":9.9,"i":"","k":"其他"},{"n":"天鹅绒 伯利恒之星","c":"TERBLHZX","s":"10枝/扎","p":19.9,"m":19.9,"i":"","k":"其他"},{"n":"奶油杯","c":"NYB","s":"10枝/扎","p":19.9,"m":19.9,"i":"","k":"其他"},{"n":"姜荷花粉色","c":"JHHFS","s":"5枝/扎","p":19.9,"m":19.9,"i":"img/2204a46de274ffe1.jpg","k":"其他"},{"n":"孔雀草白色","c":"KQCBS","s":"5枝/扎","p":9.9,"m":9.9,"i":"","k":"其他"},{"n":"富贵鸟蕉 蟹钳","c":"FGNJXQ","s":"1枝/扎","p":69.0,"m":69.0,"i":"img/26eb04310745eb81.jpg","k":"其他"},{"n":"寸寸金","c":"CCJ","s":"5枝/扎","p":9.0,"m":9.0,"i":"","k":"其他"},{"n":"小南瓜 旋花茄 （扎）","c":"XNGXHQZ","s":"1扎/扎","p":49.0,"m":49.0,"i":"img/ca1f39a98e8a3b0b.jpg","k":"其他"},{"n":"小盼草 绿色","c":"XPCLS","s":"10枝/扎","p":9.9,"m":9.9,"i":"","k":"其他"},{"n":"小米杨果 小米果","c":"XMYGXMG","s":"10枝/扎","p":9.9,"m":9.9,"i":"","k":"其他"},{"n":"小苍兰 香雪兰白色","c":"XCLXXLBS","s":"10枝/扎","p":9.9,"m":9.9,"i":"","k":"其他"},{"n":"小苍兰 香雪兰紫色","c":"XCLXXLZS","s":"10枝/扎","p":9.9,"m":9.9,"i":"","k":"其他"},{"n":"小苍兰 香雪兰黄色","c":"XCLXXLHS","s":"10枝/扎","p":9.9,"m":9.9,"i":"","k":"其他"},{"n":"小葱花 小弯葱","c":"XCHXWC","s":"10枝/扎","p":9.9,"m":9.0,"i":"img/201f6a47b98b8ae4.jpg","k":"其他"},{"n":"小葱花 小花葱 紫色","c":"XCHXHCZS","s":"1枝/扎","p":39.9,"m":39.9,"i":"","k":"其他"},{"n":"巧克力朱蕉","c":"QKLZJ","s":"5枝/扎","p":19.9,"m":19.9,"i":"img/609bf5d5b08c91c6.jpg","k":"其他"},{"n":"巧克力秋英","c":"BSJQY","s":"10支/扎","p":9.9,"m":9.9,"i":"img/d3d61c3779b82381.jpg","k":"其他"},{"n":"布鲁斯果 珊瑚果","c":"BLSGSHG","s":"10枝/扎","p":19.9,"m":19.9,"i":"","k":"其他"},{"n":"帝王花粉色","c":"DWHFS","s":"1枝/扎","p":199.0,"m":199.0,"i":"","k":"其他"},{"n":"帝王花红色","c":"DWHHS","s":"1枝/扎","p":199.0,"m":199.0,"i":"","k":"其他"},{"n":"彼岸花 石蒜","c":"BAHSS","s":"10枝/扎","p":39.9,"m":39.9,"i":"img/5bb8c153da543f97.jpg","k":"其他"},{"n":"情人果","c":"QRG","s":"10枝/扎","p":9.9,"m":9.9,"i":"","k":"其他"},{"n":"情人泪 橙色","c":"QRLCS","s":"5枝/扎","p":19.9,"m":19.9,"i":"img/6bf103156cd565b7.jpg","k":"其他"},{"n":"掌花马耳他蓝+薰衣草紫（绿掌染色）","c":"ZHMETLRS","s":"1枝/扎","p":19.9,"m":19.9,"i":"","k":"其他"},{"n":"掌花（切枝）桃色","c":"ZHQZTS","s":"1枝/扎","p":19.9,"m":19.9,"i":"","k":"其他"},{"n":"掌花（切枝）橙色","c":"ZHQZCS","s":"1枝/扎","p":19.9,"m":19.9,"i":"","k":"其他"},{"n":"掌花（切枝）浅绿 鲁米娜","c":"ZHQZQLLMN","s":"1枝/扎","p":19.9,"m":19.9,"i":"","k":"其他"},{"n":"掌花（切枝）白色 那一刻","c":"ZHQZBS","s":"1枝/扎","p":19.9,"m":19.9,"i":"","k":"其他"},{"n":"掌花（切枝）粉色 干杯","c":"ZHQZFSGB","s":"1枝/扎","p":19.9,"m":19.9,"i":"","k":"其他"},{"n":"掌花（切枝）紫色 普利维亚","c":"ZHQZZSPLWY","s":"1枝/扎","p":19.9,"m":19.9,"i":"","k":"其他"},{"n":"掌花（切枝）红绿","c":"ZHQZHL","s":"1枝/扎","p":19.9,"m":19.9,"i":"","k":"其他"},{"n":"掌花（切枝）红色","c":"ZHQZHS","s":"1枝/扎","p":19.9,"m":19.9,"i":"","k":"其他"},{"n":"掌花（切枝）绿色 米多蕊 大满贯","c":"ZHQZLSMDRDMG","s":"1枝/扎","p":19.9,"m":19.9,"i":"","k":"其他"},{"n":"掌花（切枝）黄绿","c":"ZHQZHL2","s":"1枝/扎","p":19.9,"m":19.9,"i":"","k":"其他"},{"n":"掌花（切枝）黑色 尼诺","c":"ZHQZHSNN","s":"1枝/扎","p":19.9,"m":19.9,"i":"","k":"其他"},{"n":"新娘花","c":"XNH","s":"5枝/扎","p":29.9,"m":29.9,"i":"","k":"其他"},{"n":"星芹 红色","c":"XQHS","s":"5枝/扎","p":19.9,"m":19.9,"i":"img/ac19cc4dce2a0f31.jpg","k":"其他"},{"n":"曼塔","c":"MT","s":"10枝/扎","p":9.9,"m":9.9,"i":"img/6638fa5292a9eedd.jpg","k":"其他"},{"n":"朱丽叶塔","c":"ZLYT","s":"10枝/扎","p":9.9,"m":9.9,"i":"","k":"其他"},{"n":"杏仁奶糖","c":"XRNT","s":"10枝/扎","p":9.9,"m":9.9,"i":"img/6d7cc94cc454edbb.jpg","k":"其他"},{"n":"松虫草浅粉色 浅浅粉","c":"SCCQFS","s":"8枝/扎","p":9.9,"m":9.9,"i":"img/c950f346a8756338.jpg","k":"其他"},{"n":"松虫草白色 珍珠劲浪","c":"SCCBSZZJL","s":"8枝/扎","p":9.9,"m":9.9,"i":"","k":"其他"},{"n":"松虫草粉色 草莓琥珀","c":"SCCFSCMHP","s":"8枝/扎","p":9.9,"m":9.9,"i":"","k":"其他"},{"n":"松虫草蓝色 清新劲浪","c":"SCCLSQXJL","s":"8枝/扎","p":9.9,"m":9.9,"i":"","k":"其他"},{"n":"松虫草黑红 甜樱桃","c":"SCCHHTYT","s":"8枝/扎","p":9.9,"m":9.9,"i":"","k":"其他"},{"n":"染色九星叶红色","c":"RSJXYHS","s":"10枝/扎","p":9.9,"m":9.9,"i":"","k":"其他"},{"n":"染色千层金 橘色","c":"RSQCJJS","s":"3枝/扎","p":19.9,"m":19.9,"i":"","k":"其他"},{"n":"染色洋牡丹 毛茛咖啡色（白色吸染）","c":"RSYMDMGKFS","s":"10枝/扎","p":9.9,"m":9.9,"i":"","k":"其他"},{"n":"桃花枝","c":"TH","s":"5枝/扎","p":9.0,"m":9.0,"i":"img/7eab4a306ca795f1.jpg","k":"其他"},{"n":"沙柳 沙漠柳杉","c":"SLSMLS","s":"5枝/扎","p":19.9,"m":19.9,"i":"","k":"其他"},{"n":"油菜花","c":"ych","s":"10枝/扎","p":9.0,"m":9.0,"i":"img/3961f93531362665.jpg","k":"其他"},{"n":"洋牡丹 毛茛橙色","c":"YMDMGCS","s":"10枝/扎","p":9.9,"m":9.9,"i":"","k":"其他"},{"n":"洋牡丹 毛茛白色","c":"YMDMGBS","s":"10枝/扎","p":9.9,"m":9.9,"i":"","k":"其他"},{"n":"洋牡丹 毛茛粉色","c":"YMDMGFS","s":"10枝/扎","p":9.9,"m":9.9,"i":"","k":"其他"},{"n":"洋牡丹 毛茛紫色","c":"YMDMGZS","s":"10枝/扎","p":9.9,"m":9.9,"i":"","k":"其他"},{"n":"洋牡丹 毛茛红色","c":"YMDMGHS2","s":"10枝/扎","p":9.9,"m":9.9,"i":"","k":"其他"},{"n":"洋牡丹 毛茛香槟","c":"YMDMGXB","s":"10枝/扎","p":9.9,"m":9.9,"i":"","k":"其他"},{"n":"洋牡丹 毛茛黄色","c":"YMDMGHS","s":"10枝/扎","p":9.9,"m":9.9,"i":"","k":"其他"},{"n":"洋牡丹奶油黄浅黄","c":"YMDNYHS","s":"10枝/扎","p":9.9,"m":9.9,"i":"","k":"其他"},{"n":"洛神","c":"LS","s":"10枝/扎","p":19.9,"m":19.9,"i":"img/bc52b32176e94c45.jpg","k":"其他"},{"n":"流沙 银溪","c":"LS2","s":"10枝/扎","p":9.9,"m":9.9,"i":"img/a4c2fd1ca4a4ccdb.jpg","k":"其他"},{"n":"清香木切枝","c":"QXMQZ","s":"5枝/扎","p":9.9,"m":9.9,"i":"","k":"其他"},{"n":"澳洲米花大","c":"AZMHD","s":"10枝/扎","p":9.9,"m":9.9,"i":"","k":"其他"},{"n":"澳洲米花小","c":"AZMHX","s":"10枝/扎","p":9.9,"m":9.9,"i":"","k":"其他"},{"n":"火焰兰","c":"HYL","s":"10枝/扎","p":19.9,"m":19.9,"i":"img/d9f7a3160de8ac5e.jpg","k":"其他"},{"n":"火焰兰果","c":"HYLG","s":"10枝/扎","p":9.9,"m":9.9,"i":"","k":"其他"},{"n":"灯台树果","c":"DTSG","s":"5枝/扎","p":19.9,"m":19.9,"i":"","k":"其他"},{"n":"猪小姐 心火","c":"ZXJZXJ","s":"10枝/扎","p":9.9,"m":9.9,"i":"img/6fd1fb8758e26666.jpg","k":"其他"},{"n":"猫眼","c":"MY","s":"5枝/扎","p":9.9,"m":9.9,"i":"","k":"其他"},{"n":"珍珠梅","c":"ZZM","s":"5枝/扎","p":19.9,"m":19.9,"i":"","k":"其他"},{"n":"珍珠项链 双鱼座","c":"ZZXLSYZ","s":"10枝/扎","p":19.9,"m":19.9,"i":"img/34620e196b038165.jpg","k":"其他"},{"n":"白廖草白色","c":"BLCBS","s":"5枝/扎","p":9.9,"m":9.9,"i":"img/da41a755ff835e12.jpg","k":"其他"},{"n":"白星花 圆瓣","c":"BXHYB","s":"10枝/扎","p":9.9,"m":9.9,"i":"","k":"其他"},{"n":"白荔枝 贝拉","c":"BLZBL","s":"10枝/扎","p":9.9,"m":9.9,"i":"","k":"其他"},{"n":"白荷花","c":"BHH","s":"10枝/扎","p":9.9,"m":9.9,"i":"","k":"其他"},{"n":"百子莲","c":"BZL","s":"10枝/扎","p":19.9,"m":19.9,"i":"img/4522e56655d36622.jpg","k":"其他"},{"n":"皇后 白色","c":"HHBS","s":"1枝/扎","p":149.0,"m":149.0,"i":"","k":"其他"},{"n":"盲草","c":"MC","s":"20枝/扎","p":4.9,"m":4.9,"i":"","k":"其他"},{"n":"稠李 枝","c":"CLZ","s":"5枝/扎","p":19.9,"m":19.9,"i":"img/b85484864a2258b8.jpg","k":"其他"},{"n":"粉红雪山","c":"FHXS","s":"10枝/扎","p":9.9,"m":9.9,"i":"img/9783b5dff70cf070.jpg","k":"其他"},{"n":"粉荔枝","c":"FLZ","s":"10枝/扎","p":9.9,"m":9.9,"i":"","k":"其他"},{"n":"粉荷花","c":"FHH","s":"10枝/扎","p":9.9,"m":9.9,"i":"","k":"其他"},{"n":"紫罗兰浅紫","c":"ZLLQZ","s":"10枝/扎","p":9.9,"m":9.9,"i":"","k":"其他"},{"n":"紫罗兰深紫","c":"ZLLSZ","s":"10枝/扎","p":9.9,"m":9.9,"i":"","k":"其他"},{"n":"紫罗兰白色","c":"ZLLBS","s":"10枝/扎","p":9.9,"m":9.9,"i":"","k":"其他"},{"n":"紫罗兰粉色","c":"ZLLFS","s":"10枝/扎","p":9.9,"m":9.9,"i":"","k":"其他"},{"n":"紫罗兰黄色","c":"ZLLHS","s":"10枝/扎","p":9.9,"m":9.9,"i":"","k":"其他"},{"n":"红满堂果 野海棠","c":"HMTGYHT","s":"10枝/扎","p":19.9,"m":19.9,"i":"img/9106438b0425472f.jpg","k":"其他"},{"n":"红辣椒果 苹果椒","c":"HLJGPGJ","s":"5枝/扎","p":19.9,"m":19.9,"i":"img/42b95e0da23573cf.jpg","k":"其他"},{"n":"络新妇切花","c":"LXFQH","s":"10枝/扎","p":29.9,"m":29.9,"i":"img/c048015ee09190a8.png","k":"其他"},{"n":"绿铃草","c":"LLC","s":"10枝/扎","p":9.9,"m":9.9,"i":"img/da22be33c5d52079.jpg","k":"其他"},{"n":"翠珠白色","c":"CZBS","s":"10枝/扎","p":9.9,"m":9.9,"i":"","k":"其他"},{"n":"耐心 泰勒","c":"NXTL","s":"10枝/扎","p":19.9,"m":19.9,"i":"img/efe18c92a530239d.jpg","k":"其他"},{"n":"胡姬花紫色 万代兰紫色","c":"HJHZSWDLZS","s":"1枝/扎","p":69.0,"m":69.0,"i":"img/a1191dd5efa3c6c1.jpg","k":"其他"},{"n":"腊梅棕色","c":"LMZS","s":"5枝/扎","p":9.9,"m":9.9,"i":"","k":"其他"},{"n":"腊梅橙色","c":"LMCS","s":"5枝/扎","p":9.9,"m":9.9,"i":"","k":"其他"},{"n":"腊梅白色","c":"LMBS","s":"5枝/扎","p":9.9,"m":9.9,"i":"","k":"其他"},{"n":"腊梅粉色","c":"LMFS","s":"5枝/扎","p":9.9,"m":9.9,"i":"","k":"其他"},{"n":"腊梅红色","c":"LMHS2","s":"5枝/扎","p":9.9,"m":9.9,"i":"","k":"其他"},{"n":"腊梅蓝色","c":"LMLS","s":"5枝/扎","p":9.9,"m":9.9,"i":"","k":"其他"},{"n":"腊梅黄色","c":"LMHS","s":"5枝/扎","p":9.9,"m":9.9,"i":"","k":"其他"},{"n":"艾洛尔","c":"CSXBALE","s":"10枝/扎","p":19.9,"m":19.9,"i":"","k":"其他"},{"n":"艾草","c":"AC","s":"5枝/扎","p":4.9,"m":4.9,"i":"","k":"其他"},{"n":"芦苇草鲜切","c":"LWCXQ","s":"20支/扎","p":9.9,"m":9.9,"i":"","k":"其他"},{"n":"荚米果","c":"JMG","s":"5枝/扎","p":9.9,"m":9.9,"i":"","k":"其他"},{"n":"荷包牡丹","c":"HBMD","s":"10枝/扎","p":9.9,"m":9.9,"i":"img/c1bf93b19ea28b72.jpg","k":"其他"},{"n":"莲蓬","c":"LP","s":"10枝/扎","p":9.9,"m":9.9,"i":"","k":"其他"},{"n":"蓝星花 圆瓣","c":"LXHYB","s":"10枝/扎","p":19.9,"m":19.9,"i":"","k":"其他"},{"n":"薄荷切枝 清香翠绿的切叶花材","c":"BHQZQXCLDQYHC","s":"5枝/扎","p":4.9,"m":4.9,"i":"img/31d6dd3f51eb2585.jpg","k":"其他"},{"n":"蝴蝶兰切枝白色","c":"HDLQZBS","s":"1枝/扎","p":39.9,"m":39.9,"i":"","k":"其他"},{"n":"蝴蝶洋牡丹 白色","c":"HDYMDBS","s":"10枝/扎","p":9.9,"m":9.9,"i":"","k":"其他"},{"n":"袋鼠爪 黄色","c":"DSZHS","s":"10枝/扎","p":9.9,"m":9.9,"i":"","k":"其他"},{"n":"观赏小凤梨 日本小菠萝","c":"GSXFLRBXBL","s":"1枝/扎","p":79.0,"m":79.0,"i":"","k":"其他"},{"n":"诺贝松 进口花材","c":"NBSJKHC","s":"3枝/扎","p":69.0,"m":69.0,"i":"","k":"其他"},{"n":"贝壳草","c":"BKC","s":"10枝/扎","p":19.9,"m":19.9,"i":"","k":"其他"},{"n":"跳舞兰 柠檬黄","c":"TWLNMH","s":"10枝/扎","p":19.9,"m":19.9,"i":"","k":"其他"},{"n":"迎客豆","c":"YKD","s":"5枝/扎","p":9.9,"m":9.9,"i":"","k":"其他"},{"n":"迷你花环","c":"","s":"","p":0.0,"m":299.0,"i":"img/64e2b041debf8a57.jpg","k":"其他"},{"n":"酸浆果 灯笼果","c":"SJG","s":"5枝/扎","p":19.9,"m":19.9,"i":"img/df55f5b66fd8cf09.jpg","k":"其他"},{"n":"金合欢 圣诞花苞","c":"JHHSDHB","s":"5枝/扎","p":19.9,"m":19.9,"i":"img/0e54a6d0948f601b.jpg","k":"其他"},{"n":"金鹅绒","c":"JER","s":"5枝/扎","p":19.9,"m":19.9,"i":"img/178d4005d80ef5f8.jpg","k":"其他"},{"n":"针垫橙色","c":"ZDCS","s":"1枝/扎","p":39.9,"m":39.9,"i":"","k":"其他"},{"n":"针垫红色","c":"ZDHS","s":"1枝/扎","p":39.9,"m":39.9,"i":"","k":"其他"},{"n":"铁线莲","c":"TXL","s":"10枝/扎","p":19.9,"m":19.9,"i":"","k":"其他"},{"n":"银莲花 秋牡丹红色","c":"YLHQMDHS","s":"10枝/扎","p":9.9,"m":9.9,"i":"","k":"其他"},{"n":"锦鲤洋牡丹粉色","c":"JLYMDFS","s":"10枝/扎","p":9.9,"m":9.9,"i":"","k":"其他"},{"n":"闺蜜","c":"GM","s":"10枝/扎","p":9.9,"m":9.9,"i":"","k":"其他"},{"n":"雪果 毛核木 粉色圆果果","c":"XGMHMFSYGG","s":"5枝/扎","p":9.9,"m":9.9,"i":"img/2c36e8d95b65f899.jpg","k":"其他"},{"n":"雪柳 雪柳花 殊胜 丰收","c":"XLXLHSSFS","s":"5枝/扎","p":9.9,"m":9.9,"i":"","k":"其他"},{"n":"雪柳叶红色","c":"XLYHS","s":"5枝/扎","p":9.9,"m":9.9,"i":"","k":"其他"},{"n":"雪柳叶绿色","c":"XLYLS","s":"5枝/扎","p":9.9,"m":9.9,"i":"","k":"其他"},{"n":"雪花松","c":"XHS","s":"3枝/扎","p":9.9,"m":9.9,"i":"","k":"其他"},{"n":"霓裳","c":"NC","s":"10枝/扎","p":9.9,"m":9.9,"i":"","k":"其他"},{"n":"风铃椒 铃铛椒","c":"FLJLDJ","s":"10枝/扎","p":19.9,"m":19.9,"i":"img/e4e7ad3d5b560af6.jpg","k":"其他"},{"n":"风铃草切花浅紫","c":"FLCQHQZ","s":"5枝/扎","p":9.9,"m":9.9,"i":"","k":"其他"},{"n":"风铃草切花白色","c":"FLCQHBS","s":"5枝/扎","p":9.9,"m":9.9,"i":"","k":"其他"},{"n":"风铃草切花粉色","c":"FLCQHFS","s":"5枝/扎","p":9.9,"m":9.9,"i":"","k":"其他"},{"n":"香樟果 繁星花","c":"XZGFXH","s":"5枝/扎","p":9.9,"m":9.9,"i":"","k":"其他"},{"n":"马蹄莲切枝橙色 布鲁内洛","c":"MTLQZCSBLNL","s":"5枝/扎","p":39.9,"m":39.9,"i":"","k":"其他"},{"n":"马蹄莲切枝白色 白色艺术","c":"MTLQZBSBSYS","s":"5枝/扎","p":39.9,"m":39.9,"i":"","k":"其他"},{"n":"马蹄莲切枝粉色 丹佛","c":"MTLQZFSDF","s":"5枝/扎","p":39.9,"m":39.9,"i":"","k":"其他"},{"n":"马蹄莲切枝紫色 指挥官","c":"MTLQZZSZHG","s":"5枝/扎","p":39.9,"m":39.9,"i":"","k":"其他"},{"n":"马蹄莲切枝红色 红色魅力","c":"MTLQZHSHSML","s":"5枝/扎","p":39.9,"m":39.9,"i":"","k":"其他"},{"n":"马蹄莲切枝黄色 蒙特卡洛","c":"MTLQZHSMTKL","s":"5枝/扎","p":39.9,"m":39.9,"i":"","k":"其他"},{"n":"马醉木 日本进口切枝","c":"MZMRBJKQZ","s":"1枝/扎","p":269.0,"m":269.0,"i":"","k":"其他"},{"n":"魔术先生","c":"MKTFTMSXS","s":"10枝/扎","p":9.9,"m":9.9,"i":"img/fda1107f44c0192b.jpg","k":"其他"},{"n":"鲁冰花桃红","c":"LBHTH","s":"5枝/扎","p":9.0,"m":9.0,"i":"img/d0ffa05465351801.jpg","k":"其他"},{"n":"鲁冰花紫色","c":"LBHZS","s":"5枝/扎","p":9.0,"m":9.0,"i":"img/66858fd2ab2f9ec2.jpg","k":"其他"},{"n":"鲁冰花黄色","c":"LBHHS","s":"5枝/扎","p":9.0,"m":9.0,"i":"img/4818fd8269c01aef.jpg","k":"其他"},{"n":"鸡冠花橙色","c":"JGHCS","s":"5枝/扎","p":9.9,"m":9.9,"i":"","k":"其他"},{"n":"鸡冠花红色","c":"JGHHS2","s":"5枝/扎","p":9.9,"m":9.9,"i":"","k":"其他"},{"n":"鸡冠花黄色","c":"JGHHS","s":"5枝/扎","p":9.9,"m":9.9,"i":"","k":"其他"},{"n":"鸢尾浅紫色","c":"YWQZS","s":"10枝/扎","p":19.9,"m":19.9,"i":"","k":"其他"},{"n":"鸢尾蓝紫色","c":"YWLZS","s":"10枝/扎","p":19.9,"m":19.9,"i":"","k":"其他"},{"n":"黑种草","c":"HZC","s":"5枝/扎","p":9.9,"m":9.9,"i":"","k":"其他"},{"n":"鼠刺 白色","c":"SCBS","s":"10枝/扎","p":9.9,"m":9.9,"i":"","k":"其他"},{"n":"鼠尾草 白色","c":"SWCBS","s":"10枝/扎","p":9.9,"m":9.9,"i":"","k":"其他"},{"n":"鼠尾草 紫色","c":"SWCZS","s":"10枝/扎","p":9.9,"m":9.9,"i":"","k":"其他"},{"n":"龙柳枝原色","c":"LLZYS","s":"5枝/扎","p":9.9,"m":9.9,"i":"","k":"其他"}],"meta":{"total":442,"pics":126,"cats":["向日葵","康乃馨","果子","枝叶","洋桔梗","玫瑰","球根","百合","绣球","艺菊","芍药","进口玫瑰","配花","非洲菊","其他"],"pricelo":4.9,"pricehi":399.0,"built":"2026-11-16 20:45","ui":{"title":"鲜花图鉴","h1":"鲜花<em>图鉴</em>","subkind":"门店花材目录","unit":"种","catword":"品种","file":"鲜花图鉴.html","ph":"搜花名 / 编码，例如 玫瑰、康乃馨、ZHHMG","empty":"没找到这样的花","icon":"花朵图标"}}};
+const KC = {'玫瑰':'#e0889a','进口玫瑰':'#cf7488','康乃馨':'#e8a4b8','绣球':'#93aed4',
+  '百合':'#ddc98e','洋桔梗':'#bb9ed0','向日葵':'#dfbc42','非洲菊':'#dd8a5c',
+  '艺菊':'#c9a862','芍药':'#df9cc0','球根':'#9dbf80','配花':'#a8ccbb',
+  '枝叶':'#7fae6e','果子':'#cf8465','其他':'#c2b8ac',
+  '50 元以下':'#9dbf80','50–100 元':'#7fae6e','100–300 元':'#c9a862',
+  '300 元以上':'#dd8a5c','未标价':'#c2b8ac','未分类':'#c2b8ac'};
+
+function ph(k){
+  const c = KC[k] || '#c2b8ac';
+  let p = '';
+  for(let i=0;i<5;i++) p += '<ellipse cx="0" cy="-19" rx="11.5" ry="17.5" transform="rotate('+(i*72)+')"/>';
+  return '<svg viewBox="0 0 100 100" aria-hidden="true"><g transform="translate(50,44)" fill="'+c+'">'
+    + p + '<circle cx="0" cy="0" r="8.5" fill="#fff" opacity=".62"/></g>'
+    + '<path d="M50 62 L50 88" stroke="'+c+'" stroke-width="3" stroke-linecap="round" opacity=".55"/>'
+    + '<path d="M50 74 q-13 -5 -17 -14 q13 0 17 14z" fill="'+c+'" opacity=".45"/></svg>';
+}
+/* 占位底：按品种给一层极淡的色（8 位 hex 的末两位 = alpha），让"没图"也分得出品类 */
+const tint = k => (KC[k] || '#c2b8ac') + '1f';
+const esc = s => String(s==null?'':s).replace(/[&<>"]/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[m]));
+/* ⭐ 搜索高亮：搜"玫瑰"时把名称里的"玫瑰"标出来（方便确认命中在哪） */
+function hl(s, q){
+  const t = esc(s);
+  if(!q) return t;
+  try{
+    return t.replace(new RegExp('(' + esc(q).replace(/[.*+?^${}()|[\]\\]/g,'\\$&') + ')', 'gi'), '<mark>$1</mark>');
+  }catch(e){ return t; }
+}
+
+/* 七牛：列表用 !200x200（约 10 KB）；大图按需换 ?imageView2/0/w/1000
+   ⚠️ 图有**两种 CDN**（七牛 `!200x200` / yzcdn `?imageView2/1/w/200/h/200`）
+      ⇒ 先按 `!` 与 `?` 各切一刀拿到裸 URL，再统一贴 imageView2。 */
+function big(u){
+  if(!u) return '';
+  return u.split('!')[0].split('?')[0] + '?imageView2/0/w/1000';
+}
+
+const S = { q:'', cat:'', sort:'cat', onlyPic:false, band:'', grp:true };
+const ROWS = DATA.rows, META = DATA.meta;
+/* ⭐ 共用图 = 同类参考（见在售图鉴同款注释）：图鉴不撤图，但标清楚 */
+const IMG_N = {};
+ROWS.forEach(r => { if(r.i) IMG_N[r.i] = (IMG_N[r.i] || 0) + 1; });
+const refImg = r => !!r.i && IMG_N[r.i] > 1;
+let GVIEW = [];                                /* 当前视图（详情按它翻页） */
+
+document.getElementById('sub').textContent =
+  '《只和花》' + META.ui.subkind + ' · ' + META.total + ' ' + META.ui.unit + ' · ' + META.cats.length + ' 个' + META.ui.catword + ' · '
+  + META.pics + ' ' + META.ui.unit + '有图';
+document.getElementById('fTotal').textContent = META.total;
+document.getElementById('fUnit').textContent = META.ui.unit;
+document.getElementById('fBuilt').textContent = META.built || '—';
+document.getElementById('fPic').textContent = Math.round(100*META.pics/META.total) + '%';
+
+/* 品种 chips */
+(function(){
+  const box = document.getElementById('cats');
+  const cnt = {};
+  ROWS.forEach(r => cnt[r.k] = (cnt[r.k]||0)+1);
+  const list = ['', ...META.cats];
+  box.innerHTML = '<button class="chip only" data-only="1">只看有图<i>' + META.pics + '</i></button>'
+    + list.map(k =>
+      '<button class="chip' + (k===''?' on':'') + '" data-k="' + esc(k) + '">'
+      + (k==='' ? '全部' : esc(k)) + '<i>' + (k===''?ROWS.length:cnt[k]) + '</i></button>').join('');
+  box.addEventListener('click', e => {
+    const b = e.target.closest('.chip'); if(!b) return;
+    if(b.dataset.only){
+      S.onlyPic = !S.onlyPic;
+      b.classList.toggle('on', S.onlyPic);
+      return render();
+    }
+    S.cat = b.dataset.k;
+    box.querySelectorAll('.chip:not(.only)').forEach(c => c.classList.toggle('on', c===b));
+    render();
+  });
+})();
+
+/* 价位档（方便"我要 100 以内的"这种问法） */
+const BANDS = { a:[0,50], b:[50,100], c:[100,300], d:[300,1e9] };
+function inBand(p){
+  if(!S.band) return true;
+  const b = BANDS[S.band];
+  return (p || 0) >= b[0] && (p || 0) < b[1];
+}
+
+function view(){
+  const q = S.q.trim().toLowerCase();
+  let a = ROWS.filter(r => {
+    if(S.onlyPic && !r.i) return false;
+    if(S.cat && r.k !== S.cat) return false;
+    if(!inBand(r.p)) return false;
+    if(!q) return true;
+    return (r.n||'').toLowerCase().includes(q) || (r.c||'').toLowerCase().includes(q);
+  });
+  if(S.sort === 'plo') a.sort((x,y)=>(x.p||1e9)-(y.p||1e9));
+  else if(S.sort === 'phi') a.sort((x,y)=>(y.p||-1)-(x.p||-1));
+  else if(S.sort === 'nm') a.sort((x,y)=>x.n.localeCompare(y.n,'zh'));
+  return a;
+}
+
+/* ══════════════════════════════════════════════════════════
+   ⭐ 熟练度徽章 —— 「通过学习来获取图鉴」
+   ------------------------------------------------------------
+   用户原话：「可以通过**学习来获取**鲜花或者植物图鉴，这样来**促进学习**。
+   游戏中的**掌握熟练度**这样」
+
+   小游戏里每答对一款就 +1，这里**读同一份数据**（`onlyflowers.mastery.v1`）点亮星星：
+     ★ 生疏 · ★★ 熟悉 · ★★★ 熟练 · ★★★★ 精通
+
+   ⚠️⚠️ 这段 `shortName()` **必须跟小游戏里那份一模一样** ——
+      玩的时候存的是短名（削过规格/英文），图鉴里是长名；
+      算法不一致 ⇒ **玩完回来看图鉴一颗星都不亮**（数据对不上，而且不报错）。
+      ⇒ 改这里必须同步改 `_game2-tpl.html`（两边是同源的两份拷贝）。
+   ══════════════════════════════════════════════════════════ */
+const MK = 'onlyflowers.mastery.v1';
+function shortName(x){
+  let s = String(x == null ? '' : x).trim();
+  s = s.replace(/[|｜].*$/, '');
+  s = s.replace(/[（(][^）)]*[）)]/g, '');
+  s = s.replace(/\s+[A-Za-z][A-Za-z\s.\'-]*$/, '');
+  s = s.replace(/\s*\d+\s*(cm|CM|厘米).*$/, '');
+  s = s.replace(/\s*(盆栽|桌面盆栽|多头|单头|进口|染色)\s*$/, '');
+  s = s.replace(/\s+/g, ' ').replace(/^[\s\-·|/｜]+|[\s\-·|/｜]+$/g, '');
+  if(!s) s = String(x || '').slice(0, 12);
+  return s.slice(0, 13);
+}
+function mAll(){ try{ return JSON.parse(localStorage.getItem(MK) || '{}') || {}; }catch(e){ return {}; } }
+function mLevel(nm){
+  const e = mAll()[shortName(nm)];
+  if(!e) return 0;
+  const ok = e[0] || 0;
+  return ok >= 10 ? 4 : ok >= 6 ? 3 : ok >= 3 ? 2 : ok >= 1 ? 1 : 0;
+}
+const MNAME = ['', '生疏', '熟悉', '熟练', '精通'];
+function mBadge(nm){
+  const lv = mLevel(nm);
+  return lv > 0 ? '<span class="mstar" title="' + MNAME[lv] + '">' + '★'.repeat(lv) + '</span>' : '';
+}
+/* 顶部那行统计：学会了几款（★★ 以上算"熟悉了"） */
+function mStats(){
+  const m = mAll();
+  const lv = k => { const e = m[k]; const ok = e ? (e[0] || 0) : 0;
+    return ok >= 10 ? 4 : ok >= 6 ? 3 : ok >= 3 ? 2 : ok >= 1 ? 1 : 0; };
+  const n2 = Object.keys(m).filter(k => lv(k) >= 2).length;
+  const n4 = Object.keys(m).filter(k => lv(k) >= 4).length;
+  return { n2, n4, total: Object.keys(m).length };
+}
+
+function cardHtml(r, q){
+  const has = !!r.i;
+  const price = r.p > 0
+    ? '<span class="now"><s>¥</s>' + r.p + '</span>'
+      + (r.m > 0 && Math.abs(r.m - r.p) > 0.009 ? '<span class="min">最低 ¥' + r.m + '</span>' : '')
+    : '<span class="none">未标价</span>';
+  return '<article class="card" data-i="' + esc(r.i) + '">'
+    + '<div class="pic' + (has?' hasimg':'') + '">'
+    +   (has ? '<img src="' + esc(r.i) + '" alt="' + esc(r.n) + '" loading="lazy" decoding="async" referrerpolicy="no-referrer">'
+            : '<div class="ph" style="background:' + tint(r.k) + '">' + ph(r.k) + '</div>')
+    +   (has && refImg(r) ? '<span class="cvRef">同类参考图</span>' : '')
+    +   (has ? '<span class="zoom">⤢</span>' : '')
+    +   mBadge(r.n)
+    + '</div>'
+    + '<div class="body">'
+    +   '<div class="nm">' + hl(r.n, q) + '</div>'
+    +   '<div class="meta">' + (r.s ? '<b>' + esc(r.s) + '</b>' : '<b>—</b>')
+    +     (r.c ? '<span>' + esc(r.c) + '</span>' : '') + '</div>'
+    +   '<div class="price">' + price + '</div>'
+    + '</div></article>';
+}
+
+function render(){
+  const a = view(), g = document.getElementById('grid'), q = S.q.trim();
+  GVIEW = a;                                   /* ⚠️ 详情按**当前视图**翻页，不用全局下标 */
+  document.getElementById('cnt').textContent = a.length + ' / ' + ROWS.length + ' 条';
+  if(!a.length){
+    g.innerHTML = '<div class="empty"><b>没找到这样的花</b>换个词试试，或者点上面的「全部」</div>';
+    return;
+  }
+  /* ⭐ 分组：按品种切段（只在"没搜索、没单选某品种"时才有意义） */
+  if(S.grp && !q && !S.cat){
+    const buckets = {};
+    a.forEach(r => (buckets[r.k] = buckets[r.k] || []).push(r));
+    let h = '';
+    META.cats.forEach(k => {
+      const arr = buckets[k]; if(!arr || !arr.length) return;
+      h += '<div class="gs"><span class="bar" style="background:' + (KC[k] || '#c2b8ac') + '"></span>'
+        +  '<b>' + esc(k) + '</b><i>' + arr.length + '</i><span class="ln"></span></div>';
+      h += arr.map(r => cardHtml(r, q)).join('');
+    });
+    g.innerHTML = h;
+  } else {
+    g.innerHTML = a.map(r => cardHtml(r, q)).join('');
+  }
+  /* 图片淡入（避免"啪"地跳出来） */
+  g.querySelectorAll('.pic img').forEach(im => {
+    if(im.complete && im.naturalWidth) im.classList.add('in');
+    else im.addEventListener('load', () => im.classList.add('in'), { once:true });
+    im.addEventListener('error', () => im.classList.add('in'), { once:true });
+  });
+}
+
+/* 事件：搜索 / 排序 / 价位 / 分组 / 密度 */
+let t = null;
+document.getElementById('q').addEventListener('input', e => {
+  clearTimeout(t); const v = e.target.value;
+  t = setTimeout(() => { S.q = v; render(); }, 140);
+});
+document.getElementById('sort').addEventListener('change', e => {
+  S.sort = e.target.value;
+  /* ⚠️⚠️ 分组和"全局排序"是**互相矛盾**的：分组时 DOM 顺序是
+     "组1的卡 → 组2的卡 → …"，于是选了「价格低→高」会看到
+     9.9 → 19.9 → 4.9（跨组就断了），**看着像排序坏了**。
+     ⇒ 选非「按品种」的排序时自动平铺；点「分组」时再把排序拉回品种。
+     （判据：探针按价格排后，屏上前 6 个必须真的递增。） */
+  if(S.sort !== 'cat' && S.grp){
+    S.grp = false;
+    document.getElementById('grp').classList.remove('on');
+  }
+  render();
+});
+document.getElementById('band').addEventListener('change', e => { S.band = e.target.value; render(); });
+document.getElementById('grp').addEventListener('click', e => {
+  S.grp = !S.grp; e.currentTarget.classList.toggle('on', S.grp);
+  if(S.grp){                       /* 回到分组 ⇒ 排序也得回「按品种」，否则同上矛盾 */
+    S.sort = 'cat';
+    document.getElementById('sort').value = 'cat';
+  }
+  render();
+});
+document.getElementById('dens').addEventListener('change', e => {
+  document.body.dataset.dens = e.target.value;
+  try{ localStorage.setItem('onlyflowers.dens', e.target.value); }catch(err){}
+});
+try{
+  const d = localStorage.getItem('onlyflowers.dens');
+  if(d){ document.body.dataset.dens = d; document.getElementById('dens').value = d; }
+}catch(err){}
+
+/* ============================================================
+   详情面板
+   ------------------------------------------------------------
+   ⭐ 能**连着翻**才是"方便查看"：不必关掉再点下一个。
+      判据：按 → 之后 `#dtn` 的名字真的变了、位置计数也跟着走。
+   ============================================================ */
+const dt = document.getElementById('dt');
+let DI = -1;                                   /* 当前看的是 GVIEW 里的第几个 */
+function openAt(i){
+  if(i < 0 || i >= GVIEW.length) return;
+  DI = i;
+  const r = GVIEW[i];
+  const pic = document.getElementById('dtpic');
+  pic.innerHTML = r.i
+    ? '<img src="' + esc(big(r.i)) + '" alt="' + esc(r.n) + '">'
+    : '<div class="ph" style="background:' + tint(r.k) + '">' + ph(r.k) + '</div>';
+  document.getElementById('dtcat').textContent = r.k;
+  document.getElementById('dtcat').style.background = KC[r.k] || '#c2b8ac';
+  document.getElementById('dtn').textContent = r.n;
+  document.getElementById('dtcode').textContent = r.c ? ('编码 ' + r.c) : '';
+  /* ⚠️ 这里原来除"规格"外还有一行"每支 ¥X"，而下面的大价格又写了一遍 ¥X ——
+     同一件事说两遍，中间还空一大块。⇒ 信息只说一次：
+     规格留在上面，价格交给下面那个大字（带"零售价"小标）。 */
+  document.getElementById('dtrows').innerHTML =
+      '<div class="dt-row"><span class="dt-k">规格</span><span class="dt-v">' + esc(r.s || '—') + '</span></div>';
+  document.getElementById('dtprice').innerHTML = r.p > 0
+    ? '<div class="dt-lab">零售价</div>'
+      + '<div class="dt-big"><s>¥</s>' + r.p + (r.m > 0 && Math.abs(r.m - r.p) > 0.009
+        ? '<span class="sub">最低 ¥' + r.m + '</span>' : '') + '</div>'
+    : '<div class="dt-lab">零售价</div><div class="dt-big" style="font-size:18px;color:#8f7986">未标价</div>';
+  document.getElementById('dtpos').textContent = (i + 1) + ' / ' + GVIEW.length
+    + '（共 ' + ROWS.length + ' 条）';
+  document.getElementById('dtprev').disabled = (i <= 0);
+  document.getElementById('dtnext').disabled = (i >= GVIEW.length - 1);
+  dt.classList.add('on');
+}
+function step(d){ openAt(DI + d); }
+function closeDt(){ dt.classList.remove('on'); document.getElementById('dtpic').innerHTML = ''; DI = -1; }
+
+document.getElementById('grid').addEventListener('click', e => {
+  const c = e.target.closest('.card'); if(!c) return;
+  const cards = [...document.querySelectorAll('#grid .card')];
+  openAt(cards.indexOf(c));                    /* ⚠️ 按 DOM 里的真实位置取 —— 分组模式下也准 */
+});
+document.getElementById('dtx').addEventListener('click', closeDt);
+document.getElementById('dtprev').addEventListener('click', () => step(-1));
+document.getElementById('dtnext').addEventListener('click', () => step(1));
+dt.addEventListener('click', e => { if(e.target === dt) closeDt(); });
+
+/* ⭐ 键盘：← → 翻、Esc 关 —— 看画册的时候不用碰鼠标 */
+document.addEventListener('keydown', e => {
+  if(e.key === 'Escape'){ if(dt.classList.contains('on')) closeDt(); return; }
+  if(!dt.classList.contains('on')) return;
+  if(e.key === 'ArrowLeft'){ e.preventDefault(); step(-1); }
+  if(e.key === 'ArrowRight'){ e.preventDefault(); step(1); }
+});
+/* 手机：详情里左右滑 */
+let tx = 0;
+dt.addEventListener('touchstart', e => { tx = e.touches[0].clientX; }, { passive:true });
+dt.addEventListener('touchend', e => {
+  const dx = e.changedTouches[0].clientX - tx;
+  if(Math.abs(dx) > 56) step(dx < 0 ? 1 : -1);
+}, { passive:true });
+
+/* ⭐ 随便看看：从**当前筛选结果**里随机挑一个（不是全库）——
+   这样"先筛玫瑰，再随机挑一支玫瑰"才说得通。 */
+document.getElementById('dice').addEventListener('click', () => {
+  const a = view();
+  if(!a.length) return;
+  GVIEW = a;
+  openAt(Math.floor(Math.random() * a.length));
+});
+
+render();
+</script>
+
+<style>
+/* ⭐ 统一底部导航（_nav-build.py 注入） */
+.bnav{position:fixed; left:0; right:0; bottom:0; z-index:70; display:flex;
+  max-width:720px; margin:0 auto;
+  background:rgba(255,255,255,.96); backdrop-filter:blur(6px);
+  border-top:1px solid var(--line,#eee); padding-bottom:env(safe-area-inset-bottom)}
+.bnav a{flex:1; display:flex; flex-direction:column; align-items:center; gap:1px;
+  padding:7px 0 5px; text-decoration:none; color:var(--ink3,#999); font-size:10.5px; min-height:44px}
+.bnav a .bi{font-size:17px; line-height:1}
+.bnav a.on{color:var(--rose,#d66073); font-weight:600}
+body.hasbnav{padding-bottom:calc(62px + env(safe-area-inset-bottom))}
+</style><nav class="bnav"><a class="bn" href="index.html"><span class="bi">🏠</span>首页</a><a class="bn" href="识花训练.html"><span class="bi">🌷</span>认花</a><a class="bn" href="index.html#qk"><span class="bi">🔎</span>查价</a><a class="bn" href="在售图鉴.html"><span class="bi">🛒</span>图鉴</a><a class="bn" href="小游戏.html"><span class="bi">🎮</span>游戏</a></nav>
+<script>(function(){document.body.classList.add("hasbnav");var gh=document.getElementById("goHome");if(gh)gh.remove();var b=document.querySelector(".bnav a[href='鲜花图鉴.html']");if(b)b.classList.add("on");})();</script></body>
+</html>

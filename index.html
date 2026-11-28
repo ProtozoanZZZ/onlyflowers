@@ -1,0 +1,2063 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#d93f7c">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="只和花">
+<meta name="mobile-web-app-capable" content="yes">
+<link rel="apple-touch-icon" href="chars/c1-mint.webp">
+<title>只和花 · 花艺中心</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ctext y='26' font-size='26'%3E%F0%9F%8C%B7%3C/text%3E%3C/svg%3E">
+<!-- ⭐ 云服务 SDK（CDN 形式 —— 本项目是纯 HTML、无构建步骤，不能 import） -->
+<script src="chars/wbcloud.js"></script>
+<style>
+:root{
+  /* 全站统一：奶油底 + 玫瑰粉主色 + 薄荷点缀
+     ⚠️ 文字用的 --rose 不能太浅（#ff6f9c 在白底只有 2.9:1，12px 小字看不清）⇒ 用 #d93f7c */
+  --bg:#fff8fb; --card:#fff; --ink:#43343f; --ink2:#7a6874; --ink3:#8f7986;
+  --line:#ffe3ef; --rose:#d93f7c; --rose-l:#f04e85; --leaf:#2f8f72;
+  --gold:#b8791b; --purple:#8a6bd0; --r:22px;
+  --grad:linear-gradient(135deg,#f04e85 0%,#d93f7c 100%);
+  --sh:0 2px 10px rgba(199,120,160,.08), 0 12px 28px rgba(199,120,160,.10);
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{
+  background:
+    radial-gradient(900px 420px at 18% -120px, #ffe3ef 0%, rgba(255,227,239,0) 60%),
+    radial-gradient(760px 380px at 88% -60px, #e6f8f0 0%, rgba(230,248,240,0) 62%),
+    linear-gradient(180deg,#fff8fb 0%,#fdf3f8 55%,#f7f1fb 100%);
+  background-attachment:fixed;
+  color:var(--ink); min-height:100vh;
+  font:400 15px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+  -webkit-font-smoothing:antialiased;
+}
+a{color:inherit; text-decoration:none}
+.wrap{max-width:820px; margin:0 auto; padding:26px 18px 60px}
+
+/* ── 头 ── */
+.head{text-align:center; padding:8px 0 20px}
+.head h1{margin:0; font-size:30px; font-weight:600; letter-spacing:3px}
+.head h1 em{font-style:normal; color:var(--rose)}
+.head p{margin:8px 0 0; font-size:13px; color:var(--ink3); letter-spacing:.5px}
+
+/* ── 个人状态 ── */
+.me{display:grid; grid-template-columns:repeat(3,1fr); gap:10px; margin-bottom:22px}
+.me div{background:var(--card); border:1px solid var(--line); border-radius:14px;
+  padding:14px 10px; text-align:center; box-shadow:0 2px 8px rgba(60,50,40,.04)}
+.me b{display:block; font-size:23px; font-weight:600; line-height:1.2; letter-spacing:-.5px}
+.me .a b{color:var(--rose)} .me .b b{color:var(--gold)} .me .c b{color:var(--leaf)}
+.me span{font-size:11.5px; color:var(--ink3)}
+
+/* ── 主卡：识花训练 ── */
+.hero{display:block; position:relative; overflow:hidden; margin-bottom:14px;
+  background:var(--grad); border-radius:22px; padding:22px 22px 20px; color:#fff;
+  box-shadow:0 12px 34px rgba(140,14,64,.26); transition:.18s}
+.hero:hover{transform:translateY(-3px); box-shadow:0 16px 40px rgba(140,14,64,.32)}
+.hero:active{transform:translateY(0)}
+.hero .tag{display:inline-block; font-size:11.5px; padding:3px 11px; border-radius:99px;
+  background:rgba(255,255,255,.22); margin-bottom:11px; letter-spacing:.5px}
+.hero h2{margin:0 0 6px; font-size:24px; font-weight:600; letter-spacing:.5px}
+.hero p{margin:0; font-size:13px; color:rgba(255,255,255,.85); line-height:1.7}
+.hero .go{display:inline-flex; align-items:center; gap:6px; margin-top:14px;
+  background:#fff; color:var(--rose); font-size:14px; font-weight:600;
+  padding:10px 20px; border-radius:12px; box-shadow:0 3px 0 rgba(0,0,0,.14)}
+/* ⭐ 淡薄荷版大卡：整块饱和绿太冲，且白字压在浅绿上会糊。
+   淡底 + 深字，主按钮反过来用实色。 */
+.hero.mint{background:linear-gradient(135deg,#e8f8f1 0%,#d6f2e5 100%); color:var(--ink);
+  border:1px solid #c9ecdd; box-shadow:0 8px 22px rgba(47,143,114,.14)}
+.hero.mint:hover{box-shadow:0 14px 30px rgba(47,143,114,.2)}
+.hero.mint h2{color:#1f5a45}
+.hero.mint p{color:#4c7f6c}
+.hero.mint .tag{background:#fff; color:#2f8f72; border:1px solid #cdeee1}
+.hero.mint .go{background:var(--leaf); color:#fff; box-shadow:0 3px 0 #1f6b52}
+.hero.mint .deco{background:rgba(47,143,114,.08)}
+
+.hero .deco{position:absolute; right:-30px; top:-30px; width:170px; height:170px;
+  border-radius:50%; background:rgba(255,255,255,.1)}
+.hero .deco2{position:absolute; right:44px; bottom:-56px; width:110px; height:110px;
+  border-radius:50%; background:rgba(255,255,255,.07)}
+/* ⚠️ 上面两个 .deco 是 `right:-30px` / `bottom:-56px` **故意伸出卡片**做溢出效果。
+   但父级没裁 ⇒ 手机上整页**能左右晃**（体检量出来的：`溢出[SPAN.deco]`）。
+   ⇒ 父级裁掉就好，视觉不变。 */
+.hero{overflow:hidden}
+
+/* ── 功能网格 ── */
+.grid{display:grid; grid-template-columns:1fr 1fr; gap:12px}
+.card{display:flex; align-items:center; gap:13px; background:var(--card);
+  border:1px solid var(--line); border-radius:var(--r); padding:15px 16px;
+  box-shadow:0 2px 10px rgba(60,50,40,.05); transition:.16s; position:relative; overflow:hidden}
+.card::before{content:''; position:absolute; left:0; top:0; bottom:0; width:3px}
+.card.k-rose::before{background:var(--rose-l)}
+.card.k-leaf::before{background:var(--leaf)}
+.card.k-gold::before{background:var(--gold)}
+.card.k-purple::before{background:var(--purple)}
+.card:hover{transform:translateY(-2px); box-shadow:0 10px 24px rgba(60,50,40,.11)}
+.card .ic{flex:none; width:44px; height:44px; border-radius:13px; display:grid;
+  place-items:center; font-size:21px}
+.card.k-rose .ic{background:rgba(224,69,123,.12)}
+.card.k-leaf .ic{background:rgba(47,107,79,.12)}
+.card.k-gold .ic{background:rgba(184,134,11,.13)}
+.card.k-purple .ic{background:rgba(122,92,196,.12)}
+.card .tx{min-width:0; flex:1}
+.card b{display:block; font-size:15.5px; font-weight:600; letter-spacing:.3px; margin-bottom:3px}
+.card i{font-style:normal; font-size:12px; color:var(--ink3); display:block;
+  overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
+.card .n{flex:none; font-size:12px; color:var(--ink3); font-variant-numeric:tabular-nums;
+  background:#f4efe8; border-radius:99px; padding:3px 10px}
+
+/* ⭐ 我的角色 —— 用户原话：「一开始就应该是创建角色…人物好看有趣才有用」 */
+.mtip{display:block; margin:0 0 14px; padding:12px 16px; border-radius:13px;
+  background:#f7f3ec; border:1px solid var(--line); color:var(--ink2);
+  font-size:13px; line-height:1.6; text-align:center; transition:.15s}
+.mtip:hover{border-color:var(--leaf); color:var(--leaf)}
+.mtip b{color:var(--leaf); font-size:16px; font-weight:700; margin:0 2px}
+
+.mine{display:flex; align-items:center; gap:14px; background:var(--card);
+  border:1px solid var(--line); border-radius:var(--r); padding:14px 16px;
+  box-shadow:0 2px 10px rgba(60,50,40,.05); margin-bottom:14px}
+/* ⚠️ 容器比例**必须跟立绘一致**（都是 2:3）——
+   曾经写成 78×88（≈0.886），`object-fit:contain` 会让图左右留白，
+   于是"left:50%"是容器中心、而角色的脸并不在那儿 ⇒ 饰品会整体偏。
+   ⇒ 同比例（72×108）就没有留白，百分比定位才算得准。 */
+.mine .meav{position:relative; width:72px; height:108px; flex:none; display:grid; place-items:center}
+.mine img{width:72px; height:108px; object-fit:contain;
+  filter:drop-shadow(0 4px 10px rgba(60,50,40,.14))}
+/* 饰品：绝对定位，位置由 JS 按 DECOS 里的 x/y/w 给（百分比） */
+.mine .deco{position:absolute; height:auto; transform:translateX(-50%);
+  pointer-events:none; filter:drop-shadow(0 2px 5px rgba(60,50,40,.2)); z-index:2}
+.mine .tx{flex:1; min-width:0}
+.mine b{display:block; font-size:17px; font-weight:600; margin-bottom:3px}
+.mine i{font-style:normal; font-size:12.5px; color:var(--ink3)}
+.mine button{flex:none; font-size:12px; padding:7px 12px; border-radius:9px;
+  border:1px solid var(--line); background:var(--bg); color:var(--ink2)}
+.mine button:hover{border-color:var(--rose); color:var(--rose)}
+/* ⚠️ 「跟她说句话」「换个形象」都是要点的，必须 ≥40px（手机上 31px 基本点不中） */
+.mbtns{flex:none; display:flex; flex-direction:column; gap:8px; align-items:flex-end}
+.mbtns button{min-height:40px; padding:0 14px}
+/* 她说的话：气泡挂在角色卡下面（普通流，不压住下面的内容） */
+.say{position:relative; margin:-6px 0 14px; padding:13px 15px 14px 46px; border-radius:16px;
+  background:#fff8ef; border:1px solid #f2e2cf; color:var(--ink); font-size:13px; line-height:1.75}
+.say::before{content:''; position:absolute; left:26px; top:-7px; width:12px; height:12px;
+  background:#fff8ef; border-left:1px solid #f2e2cf; border-top:1px solid #f2e2cf;
+  transform:rotate(45deg)}
+.say .who{position:absolute; left:12px; top:12px; font-size:17px}
+.say b{color:#b5544d}
+.say .got{display:inline-block; margin-top:6px; padding:3px 9px; border-radius:99px;
+  background:rgba(29,158,117,.12); color:#1d7a5c; font-size:11.5px; font-weight:600}
+.say .hint2{color:var(--ink3); font-size:11.5px; margin-top:6px}
+
+/* 创建角色：全屏浮层（第一次进来先做这一步） */
+.mk{position:fixed; inset:0; z-index:60; background:rgba(40,32,28,.55);
+  display:none; align-items:center; justify-content:center; padding:20px;
+  backdrop-filter:blur(4px); overflow:auto}
+.mk.on{display:flex}
+/* ⚠️ 高度必须 ≥44px：体检会把它当"点不中的小按钮"（手机上 <40px 等于点三次中一次） */
+.skip2{display:block; width:100%; min-height:44px; margin:8px 0 2px; padding:12px 0;
+  background:none; border:0; color:#8a7a6a; font-size:13.5px; text-decoration:underline; cursor:pointer}
+.mk-in{background:var(--bg); border-radius:22px; width:min(560px,100%);
+  padding:24px 22px 22px; box-shadow:0 24px 70px rgba(30,20,10,.4); margin:auto}
+.mk-in h2{margin:0 0 6px; font-size:22px; font-weight:600; letter-spacing:.5px; text-align:center}
+.mk-in .sub{margin:0 0 18px; font-size:13px; color:var(--ink3); text-align:center; line-height:1.7}
+.picks{display:grid; grid-template-columns:repeat(3,1fr); gap:10px; margin-bottom:18px}
+.pk{background:var(--card); border:2px solid var(--line); border-radius:16px;
+  padding:8px 6px 6px; cursor:pointer; transition:.16s; position:relative}
+.pk img{width:100%; height:auto; display:block; filter:drop-shadow(0 3px 8px rgba(60,50,40,.1))}
+.pk:hover{transform:translateY(-3px); border-color:var(--rose-l)}
+.pk.on{border-color:var(--rose); background:#fdf0f5; box-shadow:0 0 0 3px rgba(194,24,91,.14)}
+.pk.lock{cursor:not-allowed}
+.pk.lock img{filter:grayscale(.85) opacity(.42)}
+.pk.lock::before{content:'🔒'; position:absolute; top:50%; left:50%; transform:translate(-50%,-50%);
+  font-size:24px; z-index:2}
+.pk .price{position:absolute; bottom:6px; left:0; right:0; text-align:center;
+  font-size:11px; font-weight:600; color:var(--gold)}
+.pk.on::after{content:'✓'; position:absolute; top:6px; right:7px; width:22px; height:22px;
+  border-radius:50%; background:var(--rose); color:#fff; display:grid; place-items:center;
+  font-size:13px; font-weight:700}
+/* 饰品选择：横排小圆卡 */
+.dsec{display:flex; gap:9px; overflow-x:auto; padding:2px 0 14px; scrollbar-width:none}
+.dsec::-webkit-scrollbar{display:none}
+.dc{flex:none; width:74px; border-radius:13px; border:2px solid var(--line); background:var(--card);
+  padding:7px 5px 5px; cursor:pointer; transition:.15s; position:relative; text-align:center}
+.dc img{width:100%; height:46px; object-fit:contain; display:block}
+.dc span{display:block; font-size:10.5px; color:var(--ink3); margin-top:3px}
+.dc:hover{border-color:var(--rose-l)}
+.dc.on{border-color:var(--rose); background:#fdf0f5}
+.dc.lock{cursor:not-allowed}
+.dc.lock img{filter:grayscale(.85) opacity(.42)}
+.dc.lock::before{content:'✦'attr(data-cost); position:absolute; top:4px; left:0; right:0;
+  font-size:9.5px; font-weight:600; color:var(--gold); text-align:center}
+.dc.none{display:grid; place-items:center; color:var(--ink3); font-size:11px}
+.dc.none img{display:none}
+/* 性别分栏：两个按钮，人数写在上面 */
+.sextab{display:flex; gap:9px; margin-bottom:12px}
+.sextab .sx{flex:1; padding:11px; border-radius:12px; border:1px solid var(--line);
+  background:var(--card); color:var(--ink2); font-size:14px; transition:.15s}
+.sextab .sx:hover{border-color:var(--rose-l)}
+.sextab .sx.on{background:var(--grad); border-color:transparent; color:#fff; font-weight:600;
+  box-shadow:0 3px 0 var(--rose-d)}
+/* 分页：一页 6 个形象，多了翻页（角色变 12 个之后一屏放不下） */
+.pager{display:flex; align-items:center; justify-content:center; gap:14px;
+  margin:-8px 0 14px; font-size:13px; color:var(--ink3); min-height:32px}
+.pgb{width:44px; height:44px; border-radius:10px; border:1px solid var(--line);
+  background:var(--card); color:var(--ink2); font-size:17px; line-height:1}
+.pgb:hover:not(:disabled){border-color:var(--rose); color:var(--rose)}
+.pgb:disabled{opacity:.35; cursor:default}
+.mk-in input{width:100%; font:inherit; font-size:16px; text-align:center; padding:14px;
+  border:1px solid var(--line); border-radius:13px; background:var(--card); outline:none;
+  letter-spacing:1px}
+.mk-in input:focus{border-color:var(--rose)}
+.mk-in .go2{display:block; width:100%; margin-top:12px; padding:16px; border:0;
+  background:var(--grad); color:#fff; border-radius:14px; font-size:16.5px; font-weight:700;
+  letter-spacing:1.5px; box-shadow:0 4px 0 var(--rose-d); transition:.1s}
+.mk-in .go2:hover{transform:translateY(-1px); box-shadow:0 5px 0 var(--rose-d)}
+.mk-in .go2:active{transform:translateY(3px); box-shadow:0 1px 0 var(--rose-d)}
+.mk-in .go2:disabled{background:#ddd6cc; box-shadow:0 4px 0 #c9c1b5; cursor:default; transform:none}
+.mk-in .tip{margin:12px 0 0; font-size:11.5px; color:var(--ink3); text-align:center; line-height:1.7}
+
+/* ── 脚 ── */
+.foot{text-align:center; margin-top:26px; font-size:12px; color:var(--ink3); line-height:2}
+.foot a{color:var(--ink2); border-bottom:1px solid var(--line)}
+.foot .dot{margin:0 8px; opacity:.5}
+
+@media(max-width:560px){
+  .wrap{padding:20px 14px 50px}
+  .head h1{font-size:26px; letter-spacing:2px}
+  .grid{grid-template-columns:1fr; gap:10px}
+  .hero{padding:20px 18px 18px; border-radius:20px}
+  .hero h2{font-size:21px}
+  .me b{font-size:20px}
+}
+
+/* M-PATCH —— 只在手机上加高「手指要点的东西」。
+   判据是 >=40px：手机上小于 40 的按钮误触率很高（手指比鼠标粗得多）。
+   只改 <=520px 的窄屏 —— 桌面本来合适，别动。 */
+@media (max-width:520px){
+/* ⚠️ 这里有 !important：内联的 padding 会被它盖掉，所以改尺寸必须改这一条 */
+#whoami button{padding:12px 14px !important; min-height:44px}
+.newbie.mild{opacity:.55; font-weight:400; border-bottom:none}
+.alldone{display:flex; align-items:center; gap:10px; margin:10px 0 0; padding:13px 15px;
+  border-radius:14px; background:#f1f8f2; border:1px solid #cfe6d6; text-decoration:none; color:inherit}
+.alldone b{font-size:13.5px; color:#2f8f72; display:block}
+.alldone span{font-size:11.5px; color:#6b8c78; display:block; margin-top:2px}
+.alldone .go{margin-left:auto; flex:none; font-size:12px; font-weight:600; color:#2f8f72}
+.alldone:active{background:#e8f4ea}
+.mempty{display:flex; align-items:center; gap:8px; margin:12px 0 0; padding:14px 16px;
+  border-radius:16px; background:var(--card); border:1px dashed var(--line);
+  color:var(--ink2); font-size:13px; line-height:1.5; text-decoration:none}
+.mempty .go{margin-left:auto; flex:none; color:var(--rose); font-weight:600}
+.mempty:active{background:#fff6ef}
+.mine button{padding:10px 14px; min-height:40px}
+}
+
+/* 新人指南入口（首页顶部一行） */
+.newbie{display:inline-block; margin-top:7px; font-size:12px; color:var(--leaf);
+  text-decoration:none; border-bottom:1px dashed rgba(47,107,79,.35); padding:12px 0 11px}
+
+/* 复习提醒条（只在有到期时出现） */
+#revise:empty{display:none}
+.rev{display:flex; align-items:center; gap:10px; margin:12px 0 0; padding:12px 14px;
+  background:#fff6ef; border:1px solid #f6ddc9; border-radius:14px; text-decoration:none; color:inherit}
+.rev b{font-size:13.5px; color:#a34a00}
+.rev span{font-size:11.5px; color:#b08256; display:block; margin-top:2px}
+.rev .go{margin-left:auto; flex:none; font-size:12px; font-weight:600; color:var(--rose)}
+.rev:active{background:#ffefe3}
+/* ⭐ 「最近上新」：数据来自 newin.json（1KB），不拖累首屏 */
+.newin{display:flex; align-items:center; gap:10px; margin:10px 0 0; padding:12px 14px;
+  background:#f2f7f3; border:1px solid #d5e6da; border-radius:14px; text-decoration:none; color:inherit}
+.newin b{font-size:13.5px; color:#2f8f72}
+.newin span{font-size:11.5px; color:#6b8c78; display:block; margin-top:2px;
+  overflow:hidden; text-overflow:ellipsis; white-space:nowrap; max-width:52vw}
+.newin .go{margin-left:auto; flex:none; font-size:12px; font-weight:600; color:#2f8f72}
+.newin:active{background:#e9f3ec}
+
+/* ⭐ 2026-10-18：首页查价 —— 顾客问"这个多少钱"，店员不用再进图鉴翻。
+   ⚠️ 索引 `instock-index.json` 由 `_instock-build.py` **和图鉴同一次生成**
+      （否则首页报的价和图鉴里的对不上），只有 款号/名字/价 三个字段（40KB）。
+   ⚠️ 输入框是"点开才加载"，不拖慢首屏。 */
+.qk{position:relative; margin:16px 0 0}
+.qk input{width:100%; font:inherit; font-size:14px; padding:12px 14px 12px 38px;
+  border-radius:12px; border:1px solid var(--line); background:var(--card); color:var(--ink);
+  outline:none; box-shadow:0 2px 10px rgba(60,50,40,.05)}
+.qk input:focus{border-color:var(--rose)}
+.qk .mag{position:absolute; left:13px; top:50%; transform:translateY(-50%); font-size:15px; opacity:.55}
+.qkList{display:none; position:absolute; left:0; right:0; top:calc(100% + 6px); z-index:30;
+  background:var(--card); border:1px solid var(--line); border-radius:14px; overflow:hidden;
+  box-shadow:0 14px 36px rgba(60,50,40,.16); max-height:320px; overflow-y:auto}
+.qkList.on{display:block}
+.qkRow{display:block; padding:10px 13px; text-decoration:none;
+  color:var(--ink); border-bottom:1px solid #f4ece1}
+.qkRow:last-child{border-bottom:0}
+.qkRow .qkL1{display:flex; align-items:baseline; gap:9px}
+/* 价格旁边的小字：这条价是几天前抓的。⚠️ 只写在输入框下面的提示容易被忽略，
+   报价的人眼睛是盯着价格的 —— 标记就得跟着价格走。 */
+.qkRow .qkAge{font-style:normal; font-size:10px; color:#a8977f; flex:none}
+.qkRow b{flex:1; min-width:0; font-weight:500; font-size:13px; white-space:nowrap;
+  overflow:hidden; text-overflow:ellipsis}
+.qkRow i{font-style:normal; font-size:13.5px; font-weight:600; color:var(--rose); flex:none}
+/* 第二行：款号 · 系列（系列也参与搜索，所以要露出来，否则"搜秋"的结果看着莫名其妙） */
+.qkRow .qkL2{font-size:11px; color:var(--ink3); margin-top:3px; white-space:nowrap;
+  overflow:hidden; text-overflow:ellipsis}
+.qkNone{padding:14px; font-size:12.5px; color:var(--ink3); text-align:center}
+.qkMore{display:block; padding:11px; text-align:center; font-size:12px; color:var(--rose); text-decoration:none}
+/* 养护卡：查价结果末尾的一条（只有这种花材在养护速查里有才出） */
+.qkCare{display:flex;align-items:center;min-height:44px;margin-top:6px;padding:8px 12px;
+  border:1px solid #cfe6f3;border-radius:10px;background:#eaf4fa;color:#2c6a8a;
+  font-size:12.5px;text-decoration:none}
+.qkCare b{font-weight:600}
+.qkCare em{font-style:normal;flex:1;margin-left:8px;opacity:.85}
+.qkCare i{font-style:normal;white-space:nowrap}
+
+/* 最近查价 */
+.qkRec{display:flex; flex-wrap:wrap; gap:6px; align-items:center; margin:8px 2px 0}
+.qkRec:empty{display:none}
+.qkRec span{font-size:11px; color:var(--ink3); margin-right:2px}
+.qkRec button{font:inherit; font-size:11.5px; padding:5px 10px; border-radius:99px;
+  border:1px solid var(--line); background:var(--card); color:var(--ink2); cursor:pointer}
+/* ⚠️ 数据旧了要说出来：查价用的是"某天抓的"索引，不是实时价 */
+.qkStale{display:none; margin:8px 2px 0; padding:8px 11px; border-radius:9px;
+  background:#fdf6e8; border:1px solid #f0e0bd; color:#8a5a12; font-size:11.5px; line-height:1.55}
+
+/* ⭐ 2026-10-18：今日一题 —— 每天进来就有一道，不用先逛地图。
+   题库全部来自真实数据（教材温区 / 门店真实售价 / 真实套餐配方），离线生成时已自检：
+   选项不重复、答案索引正确、没有"停售商品专用"这种占位名。 */
+.daily{margin:16px 0 4px; background:var(--card); border:1px solid var(--line);
+  border-radius:var(--r); padding:15px 16px; box-shadow:0 2px 10px rgba(60,50,40,.05)}
+.dhd{display:flex; align-items:center; justify-content:space-between; margin-bottom:10px}
+.dg{font-size:12.5px; font-weight:600; color:var(--rose); letter-spacing:.3px}
+.dk{font-size:11px; color:var(--ink3); background:#f7f2ea; border-radius:999px; padding:2px 9px}
+.dq{font-size:14.5px; font-weight:600; line-height:1.6; margin-bottom:11px}
+.dopts{display:grid; grid-template-columns:1fr 1fr; gap:8px}
+.dopts.onecol{grid-template-columns:1fr}            /* 长句选项：一列，别挤成 4 行 */
+.dopts button{min-height:44px; display:flex; align-items:center; justify-content:center}
+.dopts button{padding:12px 8px; border-radius:11px; border:1px solid var(--line); background:#fff;
+  font:inherit; font-size:12.5px; line-height:1.35; color:var(--ink); cursor:pointer;
+  white-space:normal; word-break:break-word; text-align:center}
+.dopts button.ok{background:#eef7f0; border-color:var(--leaf); color:var(--leaf); font-weight:600}
+.dopts button.no{background:#fdeeee; border-color:#d0453c; color:#a33b34}
+.dopts button:disabled{cursor:default}
+.dtip{font-size:12.5px; color:var(--ink2); line-height:1.65; margin-top:10px}
+.dfoot{display:flex; align-items:center; justify-content:space-between; gap:10px;
+  margin-top:11px; font-size:11.5px; color:var(--ink3)}
+.dfoot a{color:var(--rose); text-decoration:none; white-space:nowrap;
+  /* ⚠️ 原来只有 17px 高。它是**独立**的一个链接（不在句子里），必须能点准 */
+  display:inline-flex; align-items:center; min-height:42px; padding:0 2px}
+
+/* ⭐ 2026-10-18：首页原来 14 个卡片**平铺**，顺序还是我一步步加出来的，
+   手机上要滑 2.3 屏、还找不到想要的那个。
+   ⇒ 2026-11-09 按"查价 → 今日一题 → 玩一局 → 今日一花 → 学手艺 / 看图鉴 / 干活用"排——好玩在前（用户），
+     组标题用小字——**分组不是加装饰，是让人两秒内定位**。 */
+.grp{margin:0 0 6px}
+.ghd{font-size:12.5px; color:#8f7986; font-weight:600; letter-spacing:.3px;
+  margin:16px 2px 8px}
+.grp:first-child .ghd{margin-top:4px}
+/* ⭐ 店员养成条：等级 / 经验 */
+.lvwrap{margin-top:5px}
+.lvbar{height:6px; border-radius:99px; background:#f1e6ee; overflow:hidden}
+.lvbar i{display:block; height:100%; width:0; border-radius:99px;
+  background:linear-gradient(90deg,#ffb3cd 0%,#ff7fa8 55%,#ffa96b 100%);
+  transition:width .5s ease}
+.lvtxt{display:block; margin-top:5px; line-height:1.35}
+.lvtxt b{display:block; font-size:12px; font-weight:600; color:var(--ink2)}
+.lvtxt em{display:block; font-style:normal; font-size:11px; color:var(--ink3)}
+
+
+/* 今日一花 → 点名组的入口 */
+.fgo{display:flex;align-items:center;min-height:40px;margin-top:9px;padding:8px 11px;
+  border:1px solid #cdeee1;border-radius:10px;background:#f2fbf7;color:#2c8567;
+  font-size:12.5px;text-decoration:none}
+
+
+  font-size:11px; font-style:normal; background:#fff4f9; border:1px solid var(--line); color:var(--ink3)}
+/* ⭐ 今日一花 */
+.flow{background:#fff; border-radius:var(--r); box-shadow:var(--sh); padding:13px 14px; margin:0 0 6px}
+.flow .fh{display:flex; align-items:center; gap:8px; margin-bottom:7px}
+.flow .fh b{font-size:14px}
+.flow .fh a{margin-left:auto; font-size:11.5px; color:var(--rose); text-decoration:none}
+.flow .fn{font-size:20px; font-weight:700; letter-spacing:.5px; margin-bottom:6px}
+.flow .fn small{font-size:12px; color:var(--ink3); font-weight:400; margin-left:6px}
+.flow .fb{display:flex; flex-wrap:wrap; gap:6px; margin-bottom:7px}
+.flow .fb span{font-size:11.5px; color:#8a6377; background:#fff4f9; border:1px solid var(--line);
+  border-radius:99px; padding:3px 10px}
+.flow .fm{font-size:12.5px; color:var(--ink2); line-height:1.6}
+.flow .fm b{color:var(--ink3); font-weight:400}
+
+/*__iostap__*/
+/* iOS 手感：点按不闪灰块；按钮上的连点不触发双击缩放（双指缩放仍然可用） */
+*{-webkit-tap-highlight-color:transparent}
+button,a,input,select,textarea,label,[role="button"]{touch-action:manipulation}
+.me .c.onfire b{color:#e8833a}
+.me .c.onfire span{color:#c9793a}
+.rare{border-color:#d9b45a !important; box-shadow:0 0 0 2px rgba(217,180,90,.35), 0 2px 10px rgba(60,50,40,.08)}
+.rare::before{content:'✨ 稀有的原理题'; display:block; font-size:10.5px; color:#a8842c; margin-bottom:4px; font-weight:600}
+.gsStale{margin:6px 2px 0;padding:7px 10px;border-radius:9px;background:#fdf6e8;
+  border:1px solid #f0e0bd;color:#8a5a12;font-size:11.5px;line-height:1.55}
+.gsbtns{display:flex; gap:8px; margin-top:8px}
+.gsbtns button{flex:1; min-height:44px; border-radius:12px; border:1px solid var(--line);
+  background:#fff; color:var(--ink); font-size:13px; font-weight:600; padding:8px 10px}
+.gsbtns button:active{background:#fdf2f5}
+.gsres{margin-top:8px; font-size:12.5px; color:var(--ink2); line-height:1.7}
+.gsres small{color:var(--ink3)}
+.gsres u{text-decoration:none; font-weight:600}
+.fhot{color:#d66073;font-size:11px;font-weight:600;margin-left:8px;text-decoration:none;white-space:nowrap}
+
+/* ⭐ 11-21 趣味化：光斑背景 + 卡片入场/弹起 + 标题徽章（不动尺寸/布局） */
+body{background:radial-gradient(circle at 8% 4%, rgba(247,215,225,.45), transparent 34%),
+  radial-gradient(circle at 92% 18%, rgba(213,232,214,.4), transparent 32%),
+  radial-gradient(circle at 50% 96%, rgba(244,228,192,.35), transparent 40%), var(--bg,#faf6f0)}
+@keyframes cardIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.grp,.daily,.qk,.me{animation:cardIn .42s cubic-bezier(.2,.8,.3,1) both}
+.card{transition:transform .18s cubic-bezier(.2,.9,.3,1.2), box-shadow .18s}
+.card:hover{transform:translateY(-2px); box-shadow:0 8px 20px rgba(60,50,40,.12)}
+.card:active{transform:scale(.985)}
+.ghd{display:flex;align-items:center;gap:6px}
+.ghd::after{content:'';flex:1;height:1px;background:linear-gradient(90deg,var(--line,#eee),transparent)}
+.head h1 em{display:inline-block;animation:floaty 3.2s ease-in-out 2}
+@keyframes floaty{0%,100%{transform:rotate(-4deg)}50%{transform:rotate(5deg) translateY(-2px)}}
+.daily{background:linear-gradient(135deg,#fffdf9 0%,#fff7fa 100%);border-color:#f3dfe6}
+.daily .dg::before{content:'✨ ';color:#d9a94f}
+.gsbtns button{transition:transform .16s cubic-bezier(.2,.9,.3,1.4);animation:cardIn .5s .25s both}
+.gsbtns button:hover{transform:translateY(-2px)}
+.rare{animation:cardIn .5s both, goldPulse 2.6s ease-in-out 3}
+@keyframes goldPulse{0%,100%{box-shadow:0 0 0 2px rgba(217,180,90,.35)}50%{box-shadow:0 0 0 4px rgba(217,180,90,.55)}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<script>
+/* ⭐ 11-23 性能：同一份快照只拉一次，多个卡片共用 Promise。
+   以前 orders-snap / care-flowers 各被两个独立 IIFE 各拉一遍（还都 no-store）。 */
+window.__jsonOnce = window.__jsonOnce || {};
+window.jsonOnce = function(url){
+  if(!window.__jsonOnce[url]){
+    window.__jsonOnce[url] = fetch(url, { cache: 'no-store' })
+      .then(function(r){ return r.ok ? r.json() : null; })
+      .catch(function(){ return null; });
+  }
+  return window.__jsonOnce[url];
+};
+</script>
+
+<script>
+/* ⭐ 音效引擎（11-14"更像一个游戏"第三弹）：Web Audio 合成音，零资源文件、离线可用。
+   开关存 onlyflowers.sfx（'0'=静音）；手机上叠加震动。 */
+window.__sfx = (function(){
+  var on = null, ctx = null;
+  function enabled(){
+    if(on === null){ try{ on = localStorage.getItem('onlyflowers.sfx') !== '0'; }catch(e){ on = true; } }
+    return on;
+  }
+  function beep(f, t, type, when, vol){
+    try{
+      ctx = ctx || new (window.AudioContext || window.webkitAudioContext)();
+      if(ctx.state === 'suspended') ctx.resume();
+      var o = ctx.createOscillator(), g = ctx.createGain();
+      o.type = type || 'sine'; o.frequency.value = f;
+      var t0 = ctx.currentTime + (when || 0);
+      g.gain.setValueAtTime(vol || 0.11, t0);
+      g.gain.exponentialRampToValueAtTime(0.001, t0 + t);
+      o.connect(g); g.connect(ctx.destination);
+      o.start(t0); o.stop(t0 + t);
+    }catch(e){}
+  }
+  function vib(p){ try{ if(navigator.vibrate && enabled()) navigator.vibrate(p); }catch(e){} }
+  return {
+    ok:    function(){ if(enabled()){ beep(660, .09, 'sine', 0); beep(880, .12, 'sine', .08); } vib(30); },
+    bad:   function(){ if(enabled()) beep(170, .18, 'square', 0, .07); vib([60, 40, 60]); },
+    combo: function(){ if(enabled()){ beep(660, .08, 'sine', 0); beep(880, .08, 'sine', .07); beep(1100, .13, 'sine', .14); } vib(45); },
+    level: function(){ if(enabled()){ [523, 659, 784, 1046].forEach(function(f, i){ beep(f, .2, 'triangle', i * .13, .14); }); } vib([50, 30, 50, 30, 80]); },
+    toggle:function(){ on = !enabled(); try{ localStorage.setItem('onlyflowers.sfx', on ? '1' : '0'); }catch(e){} return on; },
+    on:    enabled
+  };
+})();
+</script>
+
+<script>
+/* ⭐ 升级庆祝（2026-11-14 用户："更像一个游戏"）：跨过等级线时撒花 + 徽章。
+   ⚠️ 上次数记在本地（onlyflowers.lvlast.v1）：第一次进来只记不弹；数据重置回退只记不弹。
+   ⚠️ 大厅/首页两处都有这个函数同款（见各自文件头），改一处两处一起改。 */
+function lvCelebrate(lv, title){
+  try{
+    var KEY = 'onlyflowers.lvlast.v1';
+    var last = parseInt(localStorage.getItem(KEY) || '0', 10);
+    if(!last){ localStorage.setItem(KEY, String(lv)); return; }   /* 第一次只记不弹 */
+    if(lv <= last) return;                                        /* ⚠️ 低值不回写基线 */
+    localStorage.setItem(KEY, String(lv));
+    if(document.getElementById('lvpop')) return;
+    var css = document.createElement('style');
+    css.textContent = '#lvpop{position:fixed;inset:0;z-index:300;display:flex;align-items:center;justify-content:center;background:rgba(40,30,34,.55);animation:lpf .3s}#lvpop .card{background:#fff;border-radius:20px;padding:26px 34px;text-align:center;box-shadow:0 18px 60px rgba(0,0,0,.3);animation:lpp .5s cubic-bezier(.2,1.4,.4,1);position:relative}#lvpop b{display:block;font-size:30px;color:#d66073;letter-spacing:1px}#lvpop i{font-style:normal;display:block;margin-top:4px;font-size:15px;color:#3c3a36;font-weight:600}#lvpop small{display:block;margin-top:10px;color:#999;font-size:11px}.lpc{position:absolute;left:50%;bottom:12%;font-size:22px;animation:lpu 1.6s ease-out forwards}@keyframes lpf{from{opacity:0}to{opacity:1}}@keyframes lpp{from{transform:scale(.6);opacity:0}to{transform:scale(1);opacity:1}}@keyframes lpu{from{transform:translate(0,0) rotate(0)}to{transform:translate(var(--dx),-46vh) rotate(var(--rz));opacity:0}}';
+    document.head.appendChild(css);
+    var d = document.createElement('div'); d.id = 'lvpop';
+    var emos = ['🌸','✨','🎉','🌷','⭐','🌼'];
+    var cs = '';
+    for(var i = 0; i < 16; i++){
+      cs += '<span class="lpc" style="--dx:' + ((i % 8 - 3.5) * 34) + 'px;--rz:' + ((i % 5 - 2) * 40) + 'deg;animation-delay:' + (i * 40) + 'ms">' + emos[i % 6] + '</span>';
+    }
+    d.innerHTML = cs + '<div class="card"><b>LEVEL UP!</b><i>Lv.' + lv + ' · ' + title + '</i><small>点一下继续 · 这是你真实学出来的</small></div>';
+    if(window.__sfx) __sfx.level();
+    d.onclick = function(){ d.remove(); };
+    document.body.appendChild(d);
+    setTimeout(function(){ if(d.parentNode) d.remove(); }, 3600);
+  }catch(e){}
+}
+</script>
+<div class="wrap">
+
+  <div id="whoami" style="display:flex;justify-content:flex-end;margin-bottom:6px;
+    font-size:12.5px;color:var(--ink3);align-items:center;gap:9px"></div>
+  <div class="head">
+    <h1>只和<em>花</em></h1>
+    <p>花艺学习 · 商品图鉴 · 积分兑换</p>
+    <!-- 新同事的第一站：把 20 个页面收成一条上手路径 -->
+    <a class="newbie" id="newbieLink" href="新人指南.html">🌱 新来的？先看《新人指南》→</a>
+  </div>
+
+  <div class="mine" id="mine" style="display:none">
+    <div class="meav" id="meAv"><img id="meImg" alt="" decoding="async"></div>
+    <div class="tx"><b id="meName"></b><i id="meSub"></i>
+      <!-- ⭐ 养成：等级 + 经验条（经验从真实进度算，不另存） -->
+      <div class="lvwrap"><div class="lvbar"><i id="lvFill"></i></div>
+        <span class="lvtxt"><b id="lvName"></b><em id="lvTxt"></em></span></div></div>
+    <div class="mbtns">
+      <button id="talkBtn">跟她说句话</button>
+      <button id="changeBtn">换个形象</button>
+    </div>
+  </div>
+  <!-- ⭐ 她说话的地方：每天第一次打招呼有积分（其余时间随便聊） -->
+  <div class="say" id="say" hidden></div>
+
+  <div class="me">
+    <div class="a"><b id="mKnow">0</b><span>背熟套餐</span></div>
+    <div class="b"><b id="mCred">0</b><span>积分</span></div>
+    <div class="c"><b id="mStreak">0</b><span>活跃天数</span></div>
+  </div>
+  <!-- 全新的人：不摆三个 0，直接给一条能迈出去的路 -->
+  <a class="mempty" id="mEmpty" href="识花训练.html?go=1" style="display:none">
+    想上手最快的路 —— 先认 5 款花试试 <span class="go">去认认看 →</span></a>
+
+  <!-- ⭐ 大卡给「经验墙」—— 用户原话：「除了分享经验这个我比较喜欢外，
+       其他游戏，什么小镇都是没有用的」⇒ 把最显眼的位置留给它。 -->
+  <!-- ⭐ 学过就提示"去图鉴看点亮了哪些" —— 把「玩」和「看」连起来 -->
+  <!-- ⭐ 查价：顾客问价时最快的一条路 -->
+  <div class="qk">
+    <span class="mag">🔎</span>
+    <input id="qkIn" type="search" placeholder="查价：花名 / 款号（例：玫瑰、B1460）" autocomplete="off">
+    <div class="qkList" id="qkList"></div>
+  </div>
+  <!-- 最近查过（顾客问第二次时不用再打字） -->
+  <div class="qkRec" id="qkRec"></div>
+  <!-- ⚠️ 查价用的是"某天抓的"索引，不是实时价。数据旧了必须说出来 -->
+  <div class="qkStale" id="qkStale"></div>
+
+
+
+  <!-- ⭐ 玩一局：好玩的功能放在前边（2026-11-09 用户：不要设为必须做的任务，需要时使用） -->
+  <div class="grp">
+    <div class="ghd">🎮 玩一局</div>
+    <div class="grid">
+    <a class="card k-leaf" href="小游戏.html">
+      <span class="ic">🎲</span>
+      <span class="tx"><b>益智小游戏</b><i id="iGame">认花 · 估价 · 养护 · 收银</i></span>
+    </a>
+    <a class="card k-leaf" href="花店漫游.html">
+      <span class="ic">🚶</span>
+      <span class="tx"><b>花店漫游</b><i>走走看看 · 走近就进</i></span>
+    </a>
+    <a class="card k-teal" href="识花训练.html">
+      <span class="ic">🌸</span>
+      <span class="tx"><b>识花训练</b><i id="iLearn">看图记花名 · 认过的会回来考你</i></span>
+    </a>
+    <a class="card k-rose" href="教学关卡.html">
+      <span class="ic">🎓</span>
+      <span class="tx"><b>教学关卡</b><i>5 章 · 15 关 · 练完出师</i></span>
+    </a>
+    </div>
+  </div>
+
+  <!-- ⭐ 每日一猜：真实销量出题（一天一题，答对 ✦5）——数据不足 2 款时自动隐藏 -->
+  <div class="grp" id="gGuess" style="display:none">
+    <div class="ghd">🎲 每日一猜 <span id="gsAsOf" style="font-weight:400;font-size:11.5px">· 答对 ✦5</span></div>
+    <div class="card k-gold" style="cursor:default">
+      <span class="ic">🤔</span>
+      <span class="tx"><b>这两款，哪款卖得多？</b><i id="gsQ">…</i></span>
+    </div>
+    <div class="gsStale" id="gsStale" style="display:none"></div>
+    <div class="gsbtns" id="gsBtns"></div>
+    <div class="gsres" id="gsRes"></div>
+  </div>
+
+  <!-- ⭐ 今日一花：每天换一种，随手看一眼就多记一条养护常识 -->
+  <div class="flow" id="flow"></div>
+
+  <!-- ⭐ 复习提醒：识花训练按间隔排了复习，但**没人知道今天该复习几个** —— 没有提醒，间隔复习等于没做 -->
+  <div id="revise"></div>
+
+  <!-- ⭐ 今天练够了：应用只会催人学，从不说"够了" —— 该说的时候就该说 -->
+  <div id="alldone"></div>
+
+  <!-- ⭐ 最近上新：数据每天重建一次（newin.json 约 1KB），没有新款时整块不渲染 -->
+  <div id="newin"></div>
+
+  <div id="mTip"></div>
+
+  <a class="hero mint" href="经验.html">
+    <span class="deco"></span><span class="deco2"></span>
+    <span class="tag">店里同事的经验</span>
+    <h2>经验墙</h2>
+    <p>手法、养护、踩过的坑 —— 谁都能写，写你实际做过的。<br>
+       新人照着就能上手的那种。</p>
+    <!-- ⚠️ 原来这里内联写死 color:#2f8f72；换成淡薄荷底 + 实色按钮后，
+         深绿字压在绿底上等于看不见 ⇒ 颜色交给 .hero.mint .go 管，别再内联。 -->
+    <span class="go">去看看 →</span>
+  </a>
+
+
+  <!-- ⭐ 每日一题（11-21 用户："每日任务可以不显示在最上面" → 挪到玩一局/每日一猜之后） -->
+  <section class="daily" id="daily">
+    <div class="dhd"><span class="dg">🎯 今日一题</span><span class="dk" id="dk">—</span></div>
+    <div class="dq" id="dq">—</div>
+    <div class="dopts" id="dopts"></div>
+    <div class="dtip" id="dtip"></div>
+    <div class="dfoot"><span id="dstreak"></span><a href="花店漫游.html">去店里多玩几局 →</a></div>
+  </section>
+
+  <div class="grp">
+    <div class="ghd">📚 学手艺</div>
+    <div class="grid">
+    <a class="card k-leaf" href="养护速查.html">
+      <span class="ic">🩺</span>
+      <span class="tx"><b>养护速查</b><i>29 种花材 · 出问题怎么办</i></span>
+    </a>
+    <a class="card k-rose" href="打包方法.html">
+      <span class="ic">🎁</span>
+      <span class="tx"><b>打包方法</b><i>8 个场景 · 含顾客养护卡</i></span>
+    </a>
+    <a class="card k-purple" href="视频学习.html">
+      <span class="ic">🎬</span>
+      <span class="tx"><b>视频学习</b><i>手法看得见 · 可上传</i></span>
+    </a>
+    <a class="card k-gold" href="裁纸练习.html">
+      <span class="ic">✂️</span>
+      <span class="tx"><b>裁纸练习</b><i>线对不对 · 一裁就知道</i></span>
+    </a>
+    <a class="card k-teal" href="养护百科.html">
+      <span class="ic">📖</span>
+      <span class="tx"><b>养护百科</b><i>教材全文 · 可搜</i></span>
+    </a>
+    </div>
+  </div>
+  <div class="grp">
+    <div class="ghd">🔍 看图鉴</div>
+    <div class="grid">
+    <a class="card k-gold" href="在售图鉴.html">
+      <span class="ic">🛒</span>
+      <!-- ⚠️ 以前写死"627 款 · 实时售价"：数字会过时，而且价格是**几天前抓的**，
+           自称"实时"是骗人。改成不带数字的说法，真有索引时再补上真实数字和天数。 -->
+      <span class="tx"><b>在售图鉴</b><i id="iInstock">快照价 · 点进去看更新时间</i></span>
+    </a>
+    <!-- ⭐ 大厅：玩 / 学 / 同事，收在一个入口里 -->
+    <a class="card k-rose" href="大厅.html" style="grid-column:1/-1">
+      <span class="ic">🏠</span>
+      <span class="tx"><b>花店大厅</b><i>今天做什么 · 店里还有谁</i></span>
+    </a>
+    <!-- ⭐ 店铺养成：等级/客流都是算出来的，装修才是存的 -->
+    <a class="card k-gold" href="店铺.html">
+      <span class="ic">🏪</span>
+      <span class="tx"><b>我的花店</b><i>店铺等级 · 客流 · 装修</i></span>
+    </a>
+    <a class="card k-purple" href="学习档案.html">
+      <span class="ic">📊</span>
+      <span class="tx"><b>学习档案</b><i>认了多少 · 错在哪 · 下一步</i></span>
+    </a>
+    <a class="card k-rose" href="鲜花图鉴.html">
+      <span class="ic">🌹</span>
+      <span class="tx"><b>鲜花图鉴</b><i>442 种 · 价格规格编码</i></span>
+    </a>
+    <a class="card k-leaf" href="绿植图鉴.html">
+      <span class="ic">🪴</span>
+      <span class="tx"><b>绿植图鉴</b><i>314 款 · 按价位</i></span>
+    </a>
+    <a class="card k-rose" href="套餐图鉴.html">
+      <span class="ic">💐</span>
+      <span class="tx"><b>套餐图鉴</b><i>615 个 · 完整配方</i></span>
+    </a>
+    </div>
+  </div>
+  <div class="grp">
+    <div class="ghd">🛠 干活用</div>
+    <div class="grid">
+    <a class="card k-purple" href="套餐配花.html">
+      <span class="ic">🌺</span>
+      <span class="tx"><b>套餐配花</b><i>记配方 · 各用几枝</i></span>
+    </a>
+    <a class="card k-gold" href="图片共建.html">
+      <span class="ic">📷</span>
+      <span class="tx"><b>图片共建</b><i>图不好就换掉 · 有积分</i></span>
+    </a>
+    <a class="card k-gold" href="积分商城.html">
+      <span class="ic">🛒</span>
+      <span class="tx"><b>积分商城</b><i>装扮 · 花艺剪刀 · 红包</i></span>
+    </a>
+    <a class="card k-rose" href="柜台问答.html?mode=play">
+      <span class="ic">💬</span>
+      <span class="tx"><b>柜台实战</b><i id="iCounter">顾客开口 · 练怎么接</i></span>
+    </a>
+    </div>
+  </div>
+
+  <div class="mk" id="mk">
+    <div class="mk-in">
+      <h2>先给自己做个形象</h2>
+      <p class="sub">选一个开始，起个名字 —— 玩下去赚积分，还能解锁其他几个和饰品</p>
+      <div class="sextab" id="sextab"></div>
+      <div class="picks" id="picks"></div>
+      <div class="pager" id="pager"></div>
+      <div class="dsec" id="dsec"></div>
+      <input id="uname" placeholder="你的名字（2–8 个字）" maxlength="8" autocomplete="off">
+      <button class="go2" id="okBtn" disabled>先选一个形象</button>
+      <p class="tip">先选一个就不用花钱。其他形象以后用积分解锁，回首页点「换个形象」就能换。</p>
+      <!-- ⭐ 不是每个人都来"玩"的：有人只想查个价、看个养护。
+           没有这条路的话，一进首页就被全屏挡住，得先捏个人才能干活。 -->
+      <button class="skip2" id="mkSkip" type="button">先不建，直接逛</button>
+    </div>
+  </div>
+
+  <p class="foot">
+    数据来自<b>管家婆</b>（商品 / 售价 / 套餐配方 / 销售单）· 生成于 <span id="mBuilt">—</span><br>
+    所有页面都能单独打开，也可以从这里进。
+    <span class="dot">·</span>
+    进度和积分存在这台设备的浏览器里
+  </p>
+</div>
+
+<script>
+/* ⚠️ 这个入口页**只读、不写**别的页面的存档 —— 只把三个数取出来显示。
+   读取要全部包在 try 里：任何一个 key 不存在（比如从没打开过小镇）都不能让页面白屏。 */
+function safe(fn, d){ try{ return fn(); }catch(e){ return d; } }
+
+/* ══════════════════════════════════════════════════════════
+   ⭐ 云服务：登录（全站共用这一份 client）
+   ------------------------------------------------------------
+   为什么登录写在**首页**：微信登录的回调**只能落在站点根** ——
+   生成的应用是"静态文件 + 无 history fallback"，访问 /auth/callback 直接 404、
+   `code` 丢掉。所以首页必须承担回调，**而且要早于任何跳转逻辑**。
+   ⚠️ 三件少一件就出怪现象的事：
+     ① `redirectTo` 只能是站点根，不能带子路径；
+     ② 登录成功**必须把 ?code&state&provider 从地址栏清掉** ——
+        不清的话用户一刷新就拿一次性 code 再换一次，报"登录失败"（看着像后端坏了）；
+     ③ 回调必须在**同一个 tab**完成（PKCE 存在本 tab 的 sessionStorage）。
+   ⚠️ 登录后按 `ss:back` 把用户送回原页面（比如图片共建）。
+   ══════════════════════════════════════════════════════════ */
+const WBCFG = {
+  endpoint: 'https://onlyflowers.app.workbuddy.host',
+  oauthRelayBaseUrl: 'https://www.workbuddy.cn/v2/as/genie-baas/oauth',
+  publishableKey: 'wbpk_1Cs9r5PmFjA8STaea6PG52_SeZHZ0BZCbrJR11M3sHjUnYQR9dEhj1B',
+};
+let CLOUD = null, WBSESSION = null;
+try{ if(window.WorkBuddyCloud) CLOUD = WorkBuddyCloud.createWorkBuddyCloud(WBCFG); }catch(e){}
+
+async function restoreAuth(){
+  if(!CLOUD){ afterAuth(); return; }
+  const url = new URL(location.href);
+  const hasCb = url.searchParams.has('code') || url.searchParams.has('error');
+  if(!hasCb){
+    try{ const r = await CLOUD.auth.getSession(); WBSESSION = (r && r.data) ? r.data : null; }catch(e){}
+    afterAuth();
+    /* ⭐ 别的页面要登录时会带 `?signin=1` 过来（比如经验墙"登录后全店可见"）——
+       到这里直接拉起微信登录，不用再让人找按钮。 */
+    try{
+      if(!WBSESSION && new URL(location.href).searchParams.get('signin') === '1'){
+        setTimeout(function(){ if(window.wbSignIn) window.wbSignIn(''); }, 120);
+      }
+    }catch(e){}
+    return;
+  }
+  const provider = url.searchParams.get('provider');
+  if(provider !== 'wechat' && provider !== 'workbuddy'){ afterAuth(); return; }
+  const fn = provider === 'workbuddy' ? CLOUD.auth.handleWorkBuddyCallback : CLOUD.auth.handleWechatWebCallback;
+  if(typeof fn !== 'function'){ afterAuth(); return; }
+  try{
+    const { data, error } = await fn.call(CLOUD.auth);
+    if(!error && data){
+      WBSESSION = data;
+      for(const k of ['code','state','provider']) url.searchParams.delete(k);
+      history.replaceState(null, '', url.pathname + url.search + url.hash);
+      const back = sessionStorage.getItem('ss:back') || '';
+      sessionStorage.removeItem('ss:back');
+      if(back && back.indexOf('.html') > 0){ location.replace(back); return; }
+    }
+  }catch(e){}
+  afterAuth();
+}
+function afterAuth(){ safe(paintWhoAmI, null); }
+
+window.wbSignIn = async function(backTo){
+  if(!CLOUD){ alert('云服务没连上，刷新一下再试'); return; }
+  try{
+    if(backTo) sessionStorage.setItem('ss:back', backTo);
+    const { data, error } = await CLOUD.auth.signInWithOAuth({ provider:'wechat', redirectTo: location.origin });
+    if(error){ alert('打开登录失败：' + (error.message || '未知原因')); return; }
+    location.assign(data.url);        /* ⚠️ 同一个 tab，别用 window.open */
+  }catch(e){ alert('打开登录失败：' + ((e && e.message) || '未知原因')); }
+};
+window.wbSignOut = async function(){
+  try{ await CLOUD.auth.signOut(); }catch(e){}
+  WBSESSION = null; location.reload();
+};
+window.wbSession = () => WBSESSION;
+window.wbCloud = () => CLOUD;
+
+function readJSON(key){
+  try{ const v = localStorage.getItem(key); return v ? JSON.parse(v) : null; }catch(e){ return null; }
+}
+
+/* ① 背熟了几个套餐 —— ⚠️ 口径跟着**留下的功能**走：
+   原来这里读的是「识花训练」的进度，但那个功能已经砍了（用户说没用），
+   再读它 ⇒ 这个数字**永远不动**，摆在首页就是死的。改成读「套餐配花」的进度。 */
+let known = 0;
+safe(() => {
+  const co = readJSON('onlyflowers.combo.v1');
+  if(co && Array.isArray(co.n)) known = co.n.length;
+});
+
+/* ② 积分 */
+const cred = readJSON('onlyflowers.credits.v1');
+const credit = (cred && typeof cred.n === 'number') ? cred.n : 0;
+
+/* ② 连续打卡天数 —— 同样跟着留下的功能走：
+   口径 = 「最近这些天里，有没有写过经验 / 练过套餐」 */
+let streak = 0;
+safe(() => {
+  const co = readJSON('onlyflowers.combo.v1');
+  const fk = readJSON('onlyflowers.forum.v1');
+  const days = new Set();
+  /* 套餐配花每答对一条会写 combo.v1；经验墙的帖子带日期 */
+  if(co && co.lastDay) days.add(co.lastDay);
+  if(co && Array.isArray(co.days)) co.days.forEach(d => days.add(d));
+  if(fk && Array.isArray(fk.list)) fk.list.forEach(x => { if(x.at) days.add(String(x.at).slice(0, 10)); });
+  /* ⭐ 11-14（"更像一个游戏"）：任何学习行为都算打卡——识花训练的每日记录、今日一题 */
+  try{
+    const ln = JSON.parse(localStorage.getItem('onlyflowers.learn.v1') || 'null');
+    if(ln && Array.isArray(ln.days)) ln.days.forEach(d => days.add(String(d).slice(0, 10)));
+  }catch(e){}
+  try{
+    const dq2 = JSON.parse(localStorage.getItem('onlyflowers.dailyquiz.v1') || 'null');
+    if(dq2 && dq2.date) days.add(String(dq2.date).slice(0, 10));
+  }catch(e){}
+  const D = 86400000;
+  /* ⚠️ 本地日期，不是 UTC —— 否则早上 8 点前的记录会被算到昨天（活跃天数会断） */
+  const key = t => {
+    const d = new Date(t);
+    return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2);
+  };
+  let d = new Date();
+  if(!days.has(key(d))) d = new Date(d.getTime() - D);
+  for(;;){
+    if(days.has(key(d))){ streak++; d = new Date(d.getTime() - D); }
+    else break;
+    if(streak > 400) break;
+  }
+});
+
+/* ④ 今日该学哪个模块（跟识花训练里的排序规则一致） */
+const MOD_ORDER = { '鲜花':0, '绿植':1, '资材':2, '套餐':3 };
+
+document.getElementById('mKnow').textContent = known > 0 ? known : '0';
+document.getElementById('mCred').textContent = credit > 0 ? ('✦' + credit) : '0';
+  /* ⭐ 连胜火焰：≥2 天显示 🔥（数量随连胜涨），标签改"连续天数" */
+  const msEl = document.getElementById('mStreak');
+  const msLab = msEl && msEl.nextElementSibling;
+  if(msEl){
+    if(streak >= 2){
+      const f = streak >= 7 ? '🔥🔥🔥' : streak >= 3 ? '🔥🔥' : '🔥';
+      msEl.innerHTML = f + '<b>' + streak + '</b>';
+      msEl.className = 'c onfire';
+      if(msLab) msLab.textContent = '连续天数';
+    } else {
+      msEl.textContent = streak > 0 ? (streak + ' 天') : '0';
+    }
+  }
+  /* ⭐ 连胜里程碑：3/7/14/30/60/100 天 → 小庆祝（每种只弹一次） */
+  if(streak >= 3 && !document.getElementById('lvpop')){
+    const MS = [3, 7, 14, 30, 60, 100];
+    const hit = MS.filter(x => streak >= x).pop();
+    const KEY2 = 'onlyflowers.streakmile.v1';
+    let seen2 = 0;
+    try{ seen2 = parseInt(localStorage.getItem(KEY2) || '0', 10) || 0; }catch(e){}
+    if(hit > seen2){
+      try{ localStorage.setItem(KEY2, String(hit)); }catch(e){}
+      var css2 = document.createElement('style');
+      css2.textContent = '#lvpop{position:fixed;inset:0;z-index:300;display:flex;align-items:center;justify-content:center;background:rgba(40,30,34,.55);animation:lpf .3s}#lvpop .card{background:#fff;border-radius:20px;padding:26px 34px;text-align:center;box-shadow:0 18px 60px rgba(0,0,0,.3);animation:lpp .5s cubic-bezier(.2,1.4,.4,1);position:relative}#lvpop b{display:block;font-size:30px;color:#e8833a}#lvpop i{font-style:normal;display:block;margin-top:4px;font-size:15px;color:#3c3a36;font-weight:600}#lvpop small{display:block;margin-top:10px;color:#999;font-size:11px}';
+      document.head.appendChild(css2);
+      var d2 = document.createElement('div'); d2.id = 'lvpop';
+      d2.innerHTML = '<div class="card"><b>🔥 连续打卡 ' + hit + ' 天！</b><i>' + (hit >= 7 ? '坚持真的有用' : '节奏找到了') + '</i><small>点一下继续</small></div>';
+      d2.onclick = function(){ d2.remove(); };
+      document.body.appendChild(d2);
+      setTimeout(function(){ if(d2.parentNode) d2.remove(); }, 3600);
+    }
+  }
+/* ⭐ 全新的人一进来看到三个「—」像坏了 —— 换成一句带路的话。
+   （"人性化"不是加装饰，是**别让人看到空的东西还不知道下一步干什么**。） */
+(function(){
+  var blank = !(known > 0 || credit > 0 || streak > 0);
+  var row = document.querySelector('.me');
+  var emp = document.getElementById('mEmpty');
+  if(row) row.style.display = blank ? 'none' : '';
+  if(emp) emp.style.display = blank ? '' : 'none';
+})();
+
+/* ⭐ 走过几步的人不要再被"新来的？"追着喊
+   ------------------------------------------------------------
+   勾过 3 步以上 ⇒ 文案退成平淡的「📖 新人指南」，入口还在、不打扰。 */
+(function(){
+  var a = document.getElementById('newbieLink');
+  if(!a) return;
+  var st = {};
+  try{ var o = JSON.parse(localStorage.getItem('onlyflowers.guide.v1') || 'null'); if(o && o.done) st = o.done; }catch(e){}
+  var n = Object.keys(st).filter(function(k){ return st[k]; }).length;
+  if(n >= 3){ a.textContent = '📖 新人指南'; a.classList.add('mild'); }
+})();
+
+/* ⭐ 我的角色 —— 存 `onlyflowers.me.v1`
+   ⚠️ 和"学习进度 / 积分"分开存：换形象不该动进度和钱。 */
+const ME_KEY = 'onlyflowers.me.v1';
+const CHARS = [
+  /* ⚠️ `boy:true` 是给"性别分栏"用的（用户原话：「有个按钮，区分男生和女生」）—— */
+  { id:'c1-mint',     nm:'薄荷',   f:'chars/c1-mint.webp',     tint:'#7fc6a8' },
+  { id:'c2-rose',     nm:'玫瑰',   f:'chars/c2-rose.webp',     tint:'#e08aa8' },
+  { id:'c3-blue',     nm:'蓝布',   f:'chars/c3-blue.webp',     tint:'#6f9dc4', boy:true },
+  { id:'c4-yellow',   nm:'暖黄',   f:'chars/c4-yellow.webp',   tint:'#dfbc42' },
+  { id:'c5-lavender', nm:'紫藤',   f:'chars/c5-lavender.webp', tint:'#a98cd4' },
+  { id:'c6-coral',    nm:'珊瑚',   f:'chars/c6-coral.webp',    tint:'#e08a72' },
+  { id:'c7-teal',     nm:'青柏',   f:'chars/c7-teal.webp',     tint:'#3f6b63', boy:true },
+  { id:'c8-forest',   nm:'林子',   f:'chars/c8-forest.webp',   tint:'#4a7a3a', boy:true },
+  { id:'c9-grey',     nm:'灰豆',   f:'chars/c9-grey.webp',     tint:'#8a8478', boy:true },
+  { id:'c10-silver',  nm:'雪见',   f:'chars/c10-silver.webp',  tint:'#b8aecd' },
+  { id:'c11-orange',  nm:'小满月', f:'chars/c11-orange.webp',  tint:'#e8913a' },
+  { id:'c12-red',     nm:'红玉',   f:'chars/c12-red.webp',     tint:'#b03a3a' },
+  /* 第三批：补齐"女生 12 / 男生 6"（用户要的比例） */
+  { id:'c13-candy',   nm:'糖果',   f:'chars/c13-candy.webp',   tint:'#e79ab4' },
+  { id:'c14-plum',    nm:'紫苏',   f:'chars/c14-plum.webp',    tint:'#7a5ca8' },
+  { id:'c15-sky',     nm:'小蓝',   f:'chars/c15-sky.webp',     tint:'#6aa8d8' },
+  { id:'c16-mint2',   nm:'青禾',   f:'chars/c16-mint2.webp',   tint:'#7fc6a0' },
+  { id:'c17-navy',    nm:'阿岩',   f:'chars/c17-navy.webp',    tint:'#3a4a6b', boy:true },
+  { id:'c18-olive',   nm:'老灰',   f:'chars/c18-olive.webp',   tint:'#7a8a5a', boy:true },
+];
+
+/* ⭐ 性别分栏（用户原话：「有个按钮，区分男生和女生。女生2页12个，男生1页6个」）
+   ------------------------------------------------------------
+   ⚠️ 女生默认选中 —— 花店多数是女生，进来先看到自己那一栏。
+   ⚠️ 分页是**按当前性别内**分页（女生 12 个 = 2 页，男生 6 个 = 1 页），
+      不是全局分页 —— 否则"第 2 页"里会混进男生。 */
+const PER_PAGE = 6;
+let sexTab = 'girl';        /* 'girl' | 'boy' */
+let pageNo = 0;
+const sexList = () => CHARS.filter(c => (sexTab === 'boy') === !!c.boy);
+const pageCount = () => Math.ceil(sexList().length / PER_PAGE);
+
+
+let ME = safe(() => { const v = localStorage.getItem(ME_KEY); return v ? JSON.parse(v) : null; }, null);
+
+/* ⭐ 图鉴熟练度（跟小游戏 / 三个图鉴页**同一份数据**）
+   ⚠️ `shortName()` 是**同源的第 4 份拷贝** —— 改了要四处一起改
+      （`_game2-tpl.html` / `_shop-tpl.html` / `_shop-tpl-combo.html` / 这里）。
+      不一致的后果：玩完回来**一颗星都不亮**，而且**不报错**。 */
+const MK = 'onlyflowers.mastery.v1';
+function shortName(x){
+  let s = String(x == null ? '' : x).trim();
+  s = s.replace(/[|｜].*$/, '');
+  s = s.replace(/[（(][^）)]*[）)]/g, '');
+  s = s.replace(/\s+[A-Za-z][A-Za-z\s.\'-]*$/, '');
+  s = s.replace(/\s*\d+\s*(cm|CM|厘米).*$/, '');
+  s = s.replace(/\s*(盆栽|桌面盆栽|多头|单头|进口|染色)\s*$/, '');
+  s = s.replace(/\s+/g, ' ').replace(/^[\s\-·|/｜]+|[\s\-·|/｜]+$/g, '');
+  if(!s) s = String(x || '').slice(0, 12);
+  return s.slice(0, 13);
+}
+function mCount(){
+  let m = {}; try{ m = JSON.parse(localStorage.getItem(MK) || '{}') || {}; }catch(e){}
+  const lv = k => { const e = m[k]; const ok = e ? (e[0] || 0) : 0;
+    return ok >= 10 ? 4 : ok >= 6 ? 3 : ok >= 3 ? 2 : ok >= 1 ? 1 : 0; };
+  const ks = Object.keys(m);
+  return { got: ks.filter(k => lv(k) >= 2).length, pro: ks.filter(k => lv(k) >= 4).length };
+}
+
+/* ⭐ 装扮 = **收集形象**（用户说「人物装扮和装饰要改版…二次元游戏风」）
+   ------------------------------------------------------------
+   ⚠️ 原来"换装扮"是给角色图加 `hue-rotate` 换颜色 —— 对**扁平插画**还行，
+     换到**二次元立绘**上就很怪（整张脸连同肤色一起变色）。
+   ⇒ 改成手游那套：**形象本身就是装扮**，一个形象一件，用积分解锁。
+   ⚠️ 已解锁列表存在 `ME.owned`（数组）；老存档没有这个字段 ⇒ 兜底成"至少拥有当前这个"。 */
+/* ⚠️ 修历史脏数据：早期版本把"可选的 6 个"当成"已拥有"存了进去 ⇒
+   只保留当前在用的那一个。（线上是全新版本，还没有真人数据，直接修。） */
+safe(() => {
+  if(ME && Array.isArray(ME.owned) && ME.owned.length >= CHARS.length && ME.c){
+    ME.owned = [ME.c];
+    localStorage.setItem(ME_KEY, JSON.stringify(ME));
+  }
+});
+
+function ownedList(){
+  /* ⚠️⚠️ **第一次创建时必须全都可选** ——
+     曾经写成"没 ME 就返回空数组"，结果新人第一次进来**六个形象全锁着**，
+     点哪个都弹"去积分商城解锁"，**直接卡死在第一步**（探针也是这么发现的：
+     按钮一直 disabled，点不动）。
+     ⇒ 还没角色 ⇒ 六个都当"可免费选一个"；已经有角色了 ⇒ 才按 owned 走。 */
+  if(!ME || !ME.c) return CHARS.map(c => c.id);
+  const o = Array.isArray(ME.owned) ? ME.owned.slice() : [];
+  if(ME.c && o.indexOf(ME.c) < 0) o.push(ME.c);   /* 兜底：现在用的这个一定算拥有 */
+  return o;
+}
+const CHAR_COST = { 'c1-mint': 400, 'c2-rose': 400, 'c3-blue': 600, 'c4-yellow': 600,
+                    'c5-lavender': 800, 'c6-coral': 800,
+                    'c7-teal': 600, 'c8-forest': 600, 'c9-grey': 800,
+                    'c10-silver': 400, 'c11-orange': 400, 'c12-red': 800,
+                    'c13-candy': 400, 'c14-plum': 600, 'c15-sky': 400, 'c16-mint2': 600,
+                    'c17-navy': 600, 'c18-olive': 800 };
+
+/* ⭐ 小饰品 —— 用户原话：「继续安排好，包括**小饰品的添加**」
+   ------------------------------------------------------------
+   ⚠️ 饰品是**透明 PNG 叠在角色立绘上**，所以每个都要有自己的**位置**（x/y 是相对立绘的百分比）。
+      这些数不是拍脑袋来的 —— 是拿 6 个立绘的实际构图（头在 y≈6~22%、脸中心 x≈50%）量出来的，
+      改完要**截图看一眼**才知道歪没歪（数字对不对，眼睛说了算）。
+   ⚠️ 头上只戴一个：饰品都占头顶，叠俩会打架。 */
+/* ⚠️ 顺序 = **价格从低到高**（用户指出过"✦150 应该在 200 左边"）——
+   货架类的列表一律按价格排，不然用户要在脑子里比价。 */
+const DECOS = [
+  { id:'deco-bow',    nm:'蝴蝶结', cost:150, x:66, y:6,  w:28, ds:'歪着戴在耳边，甜一点' },
+  /* ⚠️ 花环第一版 y=3、w=52 —— 试穿图一看是**戴在额头上**（挡住眼睛），
+     该环住头顶 ⇒ 往上抬、稍微放大。位置这种事数字说不清，**试穿图说了算**。 */
+  { id:'deco-flower', nm:'花环',   cost:200, x:50, y:-5, w:58, ds:'一圈小花，最百搭的那件' },
+  { id:'deco-star',   nm:'星星发夹', cost:250, x:72, y:10, w:20, ds:'别在耳边，一低头就闪一下' },
+  { id:'deco-ears',   nm:'猫耳',   cost:300, x:50, y:1,  w:46, ds:'毛绒绒的，一戴上就不一样' },
+  { id:'deco-straw',  nm:'草帽',   cost:400, x:50, y:-9, w:66, ds:'夏天戴它，帽檐上别了朵小花' },
+  { id:'deco-crown',  nm:'小皇冠', cost:500, x:50, y:2,  w:38, ds:'金的，带宝石 —— 今天是主角' },
+  { id:'deco-bunny',  nm:'兔耳',   cost:650, x:50, y:-12, w:48, ds:'两只垂下来的长耳朵，软软的' },
+  { id:'deco-halo',   nm:'星环',   cost:800, x:50, y:-3, w:48, ds:'飘在头顶上方，会发光' },
+];
+function decoOf(id){ return DECOS.find(d => d.id === id) || null; }
+function ownedDecos(){
+  const o = (ME && Array.isArray(ME.decos)) ? ME.decos.slice() : [];
+  return o;
+}
+
+function charOf(id){ return CHARS.find(c => c.id === id) || CHARS[0]; }
+
+/* 右上角：谁登录了 / 登录按钮 */
+function paintWhoAmI(){
+  const box = document.getElementById('whoami');
+  if(!box) return;
+  const u = WBSESSION && WBSESSION.user ? WBSESSION.user : null;
+  if(u){
+    const nm = u.name || u.email || '已登录';
+    box.innerHTML = '<span>' + nm.replace(/[<>&"]/g,'') + '</span>'
+      + '<button onclick="wbSignOut()" style="border:1px solid var(--line);background:var(--card);'
+      + 'color:var(--ink3);border-radius:9px;padding:4px 10px;font-size:12px;cursor:pointer">退出</button>';
+  } else {
+    box.innerHTML = '<button onclick="wbSignIn()" style="border:1px solid var(--line);background:var(--card);'
+      + 'color:var(--leaf);border-radius:9px;padding:13px 14px;line-height:18px;font-size:12.5px;cursor:pointer">'
+      + '微信登录</button><span>登录后能传图、拿积分</span>';
+  }
+}
+
+/* ⭐ 「图鉴点亮」提示条 —— **独立渲染**，不受"有没有角色"影响
+   ⚠️ 曾经把它塞在 `paintMe()` 里，而那个函数**没建角色就提前 return**
+      ⇒ 一个新同事玩了一晚上游戏，首页却一句提示都没有（还不知道有图鉴这回事）。 */
+/* ⭐ 首页两张卡的副标题：数字全部读真实数据
+   ⚠️ 以前这里写死过"15 个游戏"，游戏加到 20 了首页还挂着旧的 —— 现在
+      游戏数/成就数由小游戏页写进 `onlyflowers.ach.v1`（`g` / `n`），首页只读。
+   ⚠️ 没玩过的人没有这份记录 ⇒ 退回一句不带数字的话，别显示 0。 */
+function paintHome(){
+  const g = document.getElementById('iGame');
+  const l = document.getElementById('iLearn');
+  let a = null;
+  try{ a = JSON.parse(localStorage.getItem('onlyflowers.ach.v1') || 'null'); }catch(e){}
+  if(g){
+    const n = a && a.g ? a.g : 0;
+    const got = a && Array.isArray(a.ids) ? a.ids.length : 0;
+    const tot = a && a.n ? a.n : 0;
+    var oldDy = g.parentNode.querySelector('.dyline'); if(oldDy) oldDy.remove();
+    let line = n
+      ? (n + ' 个玩法' + (tot ? ' · 成就 ' + got + '/' + tot : ''))
+      : '认花 · 估价 · 养护 · 收银';
+    /* ⭐ 今日挑战状态（11-14 游戏感）：今天的款 + 是否已达标
+       ⚠️ POOL 与小游戏.html 的 DY_POOL 同源——改一处两处一起改 */
+    try{
+      var t2 = new Date(); var p2 = function(n2){ return (n2 < 10 ? '0' : '') + n2; };
+      var tstr = t2.getFullYear() + '-' + p2(t2.getMonth() + 1) + '-' + p2(t2.getDate());
+      var h2 = 0; for(var i2 = 0; i2 < tstr.length; i2++) h2 = (h2 * 31 + tstr.charCodeAt(i2)) >>> 0;
+      var POOL = [['price', '猜售价', 120, '分'], ['name', '认名字', 130, '分'],
+        ['kind', '分门别类', 110, '个'], ['spy', '找卧底', 100, '次'],
+        ['slide', '精准估价', 90, '个'], ['mem', '翻牌配对', 16, '步', 1],
+        ['puz', '拼图', 14, '步', 1], ['skeet', '打飞碟', 150, '分'],
+        ['line', '一笔连线', 45, '秒', 1]];
+      var td = POOL[h2 % POOL.length];
+      var dy = JSON.parse(localStorage.getItem('onlyflowers.daily.v1') || 'null');
+      var done = dy && Array.isArray(dy.days) && dy.days.indexOf(tstr) >= 0;
+      /* ⚠️ 挑战信息放**独立第二行**——塞进 iGame 主行会被 ellipsis 截断（闸门实测抓到） */
+      var dyEl = document.createElement('span');
+      dyEl.className = 'dyline';
+      dyEl.textContent = '🎯 今日挑战：' + td[1] + (done ? ' ✓ 已达标' : '（目标 ' + td[2] + ' ' + td[3] + '）');
+      g.parentNode.appendChild(dyEl);
+    }catch(e){}
+    g.textContent = line;
+  }
+  if(l){
+    let wrong = 0, learned = 0;
+    try{
+      const s = JSON.parse(localStorage.getItem('onlyflowers.learn.v1') || 'null');
+      const it = (s && s.items) || {};
+      learned = Object.keys(it).length;
+      wrong = Object.keys(it).filter(k => (it[k].bad | 0) > 0).length;
+    }catch(e){}
+    /* 有错题就说错题（最该做的事）；没有就说认了多少 */
+    l.textContent = wrong
+      ? ('有 ' + wrong + ' 款还没认对 · 去练这几款')
+      : (learned ? ('已认 ' + learned + ' 款 · 认过的会回来考你') : '看图记花名 · 认过的会回来考你');
+  }
+}
+
+function paintTip(){
+  const tip = document.getElementById('mTip');
+  if(!tip) return;
+  const mc = mCount();
+  /* ⭐ 图鉴点亮里程碑（11-14 游戏感）：10/25/50/100/… 款 → 弹卡+号角（每种只弹一次） */
+  try{
+    const MS = [10, 25, 50, 100, 150, 200, 300, 400, 500];
+    const hit = MS.filter(x => mc.got >= x).pop();
+    const KEY = 'onlyflowers.dexmile.v1';
+    let seen = 0;
+    try{ seen = parseInt(localStorage.getItem(KEY) || '0', 10) || 0; }catch(e){}
+    if(hit && hit > seen && !document.getElementById('lvpop')){
+      try{ localStorage.setItem(KEY, String(hit)); }catch(e){}
+      if(window.__sfx) __sfx.level();
+      var css2 = document.createElement('style');
+      css2.textContent = '#lvpop{position:fixed;inset:0;z-index:300;display:flex;align-items:center;justify-content:center;background:rgba(40,30,34,.55);animation:lpf .3s}#lvpop .card{background:#fff;border-radius:20px;padding:26px 34px;text-align:center;box-shadow:0 18px 60px rgba(0,0,0,.3);animation:lpp .5s cubic-bezier(.2,1.4,.4,1);position:relative}#lvpop b{display:block;font-size:30px;color:#7a5aa0}#lvpop i{font-style:normal;display:block;margin-top:4px;font-size:15px;color:#3c3a36;font-weight:600}#lvpop small{display:block;margin-top:10px;color:#999;font-size:11px}';
+      document.head.appendChild(css2);
+      var d2 = document.createElement('div'); d2.id = 'lvpop';
+      d2.innerHTML = '<div class="card"><b>📖 图鉴点亮 ' + hit + ' 款！</b><i>' + (hit >= 100 ? '全店的花都难不倒你了' : '越认越多了') + '</i><small>点一下继续</small></div>';
+      d2.onclick = function(){ d2.remove(); };
+      document.body.appendChild(d2);
+      setTimeout(function(){ if(d2.parentNode) d2.remove(); }, 3600);
+    }
+  }catch(e){}
+  tip.innerHTML = mc.got > 0
+    ? '<a class="mtip" href="小游戏.html">🎲 你已点亮 <b>' + mc.got + '</b> 款图鉴'
+      + (mc.pro > 0 ? '（★★★★ 精通 ' + mc.pro + ' 款）' : '') + '　继续玩 →</a>'
+    : '<a class="mtip" href="小游戏.html">🎲 玩几局小游戏，图鉴会一款款点亮 →</a>';
+}
+
+function paintMe(){
+  const box = document.getElementById('mine');
+  if(!ME || !ME.c){ box.style.display = 'none'; return; }
+  box.style.display = '';
+  const img = document.getElementById('meImg');
+  img.src = charOf(ME.c).f;
+  img.alt = ME.n || '我';
+  /* 饰品叠在角色图上（同一个容器里绝对定位） */
+  const host = document.getElementById('meAv');
+  if(host){
+    const old = host.querySelector('.deco'); if(old) old.remove();
+    const d = decoOf(ME.deco);
+    if(d){
+      const el = document.createElement('img');
+      el.className = 'deco';
+      el.src = 'chars/' + d.id + '.webp';
+      el.alt = d.nm;
+      el.style.left = d.x + '%';
+      el.style.top = d.y + '%';
+      el.style.width = d.w + '%';
+      host.appendChild(el);
+    }
+  }
+  /* ⭐ 换装扮 = 换 hue —— 角色图是位图，用 CSS 滤镜改色最省事（也不用重新出图） */
+  img.style.filter = 'hue-rotate(' + (ME.hue || 0) + 'deg) drop-shadow(0 4px 10px rgba(60,50,40,.14))';
+  document.getElementById('meName').textContent = ME.n || '我';
+  /* ⭐ 收集进度 —— "游戏性"最省事的一招：**看得见的收集**。
+     （用户说「游戏要更有游戏性」；比起再加一套玩法，先把"我攒了多少"亮出来更直接。） */
+  /* ⚠️ 这里要的是**真实拥有数**，不是 `ownedList()` ——
+     后者在"还没建角色"时为了让人能免费选一个会返回全部 6 个，
+     拿它显示进度就会变成"刚建好就 6/6"（看着像已经集齐了）。 */
+  const nOwn = (ME && Array.isArray(ME.owned)) ? ME.owned.length : (ME && ME.c ? 1 : 0);
+  const nDeco = ownedDecos().length;
+  const mc = mCount();
+  paintLevel(mc, known);
+  /* ⚠️ 这里原来写死"花艺师 ·"—— 和下面按等级算出来的"花艺学徒"并排出现，
+     同一个人两个头衔，看着像 bug。头衔只留等级行那一处。 */
+  document.getElementById('meSub').textContent =
+    '形象 ' + nOwn + '/' + CHARS.length + ' · 饰品 ' + nDeco + '/' + DECOS.length
+    + (known > 0 ? ' · 背熟 ' + known : '')
+    + (mc.got > 0 ? ' · 图鉴 ' + mc.got : '');
+}
+
+/* ⭐ 店员养成：等级与经验
+   ------------------------------------------------------------
+   ⚠️ 经验**不单独存**——全部从已有进度算出来（项目原则：能算的就不存）。
+      存了就会出现"清缓存后等级还在/经验对不上"的怪事。
+   来源：认过的花 ×10、每款答对次数 ×2、连续天数 ×15、背熟套餐 ×6、图鉴点亮 ×4。
+   升一级需要的经验：20×L×(L−1) ⇒ Lv2=40 / Lv3=120 / Lv4=240 / Lv5=400 … */
+function lvNeed(l){ return 20 * l * (l - 1); }
+const LV_TITLES = [[1, '见习店员'], [3, '花艺学徒'], [6, '熟手店员'], [10, '花艺师'], [15, '首席花艺师']];
+function heroExp(known, lit){
+  let exp = 0, learned = 0;
+  try{
+    const st = JSON.parse(localStorage.getItem('onlyflowers.learn.v1') || 'null');
+    if(st && st.items){
+      Object.keys(st.items).forEach(function(k){
+        const it = st.items[k] || {};
+        if((it.st || 0) > 0){ learned++; exp += 10; }
+        exp += (it.ok || 0) * 2;
+      });
+    }
+    const dq = JSON.parse(localStorage.getItem('onlyflowers.dailyquiz.v1') || 'null');
+    if(dq && dq.streak > 0) exp += dq.streak * 15;
+  }catch(e){}
+  exp += (known || 0) * 6 + (lit || 0) * 4;
+  return { exp: exp, learned: learned };
+}
+function heroLevel(exp){
+  let lv = 1;
+  while(exp >= lvNeed(lv + 1) && lv < 99) lv++;
+  const lo = lvNeed(lv), hi = lvNeed(lv + 1);
+  return { lv: lv, cur: exp - lo, need: Math.max(1, hi - lo) };
+}
+function paintLevel(mc, known){
+  const e = heroExp(known || 0, (mc && mc.got) || 0);
+  const h = heroLevel(e.exp);
+  let title = LV_TITLES[0][1];
+  LV_TITLES.forEach(function(t){ if(h.lv >= t[0]) title = t[1]; });
+  const fill = document.getElementById('lvFill');
+  const nm = document.getElementById('lvName'), txt = document.getElementById('lvTxt');
+  if(fill) fill.style.width = Math.min(100, Math.round(100 * h.cur / h.need)) + '%';
+  /* ⚠️ 一行写全会在窄卡里断在"升 / Lv.5"之间（很难看）⇒ 拆成两行：头衔一行、还差多少一行 */
+  if(nm) nm.textContent = 'Lv.' + h.lv + ' ' + title;
+  lvCelebrate(h.lv, title);   /* ⭐ 升级撒花（跨过等级线才弹） */
+  if(txt) txt.textContent = (h.lv >= 99) ? '已经满级' : ('还差 ' + (h.need - h.cur) + ' 点升 Lv.' + (h.lv + 1));
+  return h;
+}
+
+/* ⭐ 升级庆祝独立于形象（2026-11-14）：等级属于学习者，没建角色也弹 */
+function checkLv(){
+  try{
+    const e = heroExp(known || 0, 0);
+    const h = heroLevel(e.exp);
+    let title = LV_TITLES[0][1];
+    LV_TITLES.forEach(function(t){ if(h.lv >= t[0]) title = t[1]; });
+    lvCelebrate(h.lv, title);
+  }catch(e){}
+}
+
+/* ⭐ 柜台实战战绩：有练过才显示，不摆 0（和首页其它卡同一原则） */
+(function(){
+  var ce = document.getElementById('iCounter'); if(!ce) return;
+  try{
+    var d = JSON.parse(localStorage.getItem('onlyflowers.counterplay.v1') || 'null');
+    if(d && d.best > 0) ce.textContent = '最佳连击 ' + d.best + ' · 已练 ' + (d.rounds || 1) + ' 轮';
+  }catch(e){}
+})();
+
+/* 创建 / 换形象 */
+let pickId = null;
+let pickDeco = null;
+
+/* 饰品栏：一个"不戴" + 5 个饰品；没解锁的灰掉并标价 */
+/* ⭐ 11-23：弹窗候选图用缩略图（_mini-build.py 生成），正式头像仍用原图 */
+function miniPic(f){ return String(f || '').replace('chars/', 'chars/mini-'); }
+function renderDecos(){
+  const own = ownedDecos();
+  const host = document.getElementById('dsec');
+  if(!host) return;
+  const items = [{ id:'', nm:'不戴' }].concat(DECOS);
+  host.innerHTML = items.map(d => {
+    const locked = !!d.id && own.indexOf(d.id) < 0;
+    if(!d.id){
+      return '<button class="dc none' + (pickDeco ? '' : ' on') + '" data-d="">不戴</button>';
+    }
+    return '<button class="dc' + (pickDeco === d.id ? ' on' : '') + (locked ? ' lock' : '') + '"'
+      + ' data-d="' + d.id + '"' + (locked ? ' data-cost="' + d.cost + '"' : '') + '>'
+      + '<img src="chars/mini-' + d.id + '.webp" alt="" loading="lazy" decoding="async"'
+      + ' onerror="this.onerror=null;this.src=\'chars/' + d.id + '.webp\'"><span>' + d.nm + '</span></button>';
+  }).join('');
+}
+document.getElementById('dsec').addEventListener('click', e => {
+  const b = e.target.closest('.dc'); if(!b) return;
+  if(b.classList.contains('lock')){
+    const d = decoOf(b.dataset.d);
+    alert('「' + (d ? d.nm : '这个') + '」还没解锁 ——\n去「积分商城」用 ✦' + (d ? d.cost : '') + ' 解锁，就能戴上。');
+    return;
+  }
+  pickDeco = b.dataset.d || null;
+  renderDecos();
+});
+
+function openMk(){
+  pickId = (ME && ME.c) || null;
+  pickDeco = (ME && ME.deco) || null;
+  /* 打开时自动翻到"我现在用的这个形象"所在的那一页 */
+  const me = CHARS.find(c => c.id === pickId);
+  sexTab = (me && me.boy) ? 'boy' : 'girl';        /* 先切到"我"所在的栏 */
+  const idx = sexList().findIndex(c => c.id === pickId);
+  pageNo = idx >= 0 ? Math.floor(idx / PER_PAGE) : 0;
+  const own = ownedList();
+  renderPicks();
+  renderDecos();
+  const inp = document.getElementById('uname');
+  inp.value = (ME && ME.n) || '';
+  syncOk();
+  document.getElementById('mk').classList.add('on');
+  if(!pickId) setTimeout(() => inp.focus(), 200);
+}
+/* 渲染当前这一页的 6 个形象 + 分页控件 */
+function renderPicks(){
+  const own = ownedList();
+  const all = sexList();
+  const slice = all.slice(pageNo * PER_PAGE, (pageNo + 1) * PER_PAGE);
+  document.getElementById('picks').innerHTML = slice.map(c => {
+    const locked = own.indexOf(c.id) < 0;
+    return '<button class="pk' + (pickId === c.id ? ' on' : '') + (locked ? ' lock' : '') + '"'
+      + ' data-id="' + c.id + '"' + (locked ? ' data-lock="1"' : '') + '>'
+      + '<img src="' + miniPic(c.f) + '" alt="' + c.nm + '" loading="lazy" decoding="async"'
+      + ' onerror="this.onerror=null;this.src=\'' + c.f + '\'">'
+      + (locked ? '<span class="price">✦' + (CHAR_COST[c.id] || 600) + '</span>' : '')
+      + '</button>';
+  }).join('');
+  /* 性别 tab：人数写在按钮上，一眼知道哪栏多 */
+  const st = document.getElementById('sextab');
+  if(st){
+    const nG = CHARS.filter(c => !c.boy).length, nB = CHARS.filter(c => c.boy).length;
+    st.innerHTML = '<button class="sx' + (sexTab === 'girl' ? ' on' : '') + '" data-s="girl">女生 ' + nG + '</button>'
+      + '<button class="sx' + (sexTab === 'boy' ? ' on' : '') + '" data-s="boy">男生 ' + nB + '</button>';
+    st.querySelectorAll('.sx').forEach(b => {
+      b.onclick = () => {
+        if(sexTab === b.dataset.s) return;
+        sexTab = b.dataset.s;
+        pageNo = 0;                       /* 换栏回到第 1 页 */
+        renderPicks();
+      };
+    });
+  }
+  const pg = document.getElementById('pager');
+  if(pg){
+    pg.innerHTML = pageCount() < 2 ? '' :
+      '<button class="pgb" id="pgPrev"' + (pageNo === 0 ? ' disabled' : '') + '>‹</button>'
+      + '<span>' + (pageNo + 1) + ' / ' + pageCount() + '</span>'
+      + '<button class="pgb" id="pgNext"' + (pageNo >= pageCount() - 1 ? ' disabled' : '') + '>›</button>';
+    /* ⚠️ 用 `onclick =` 而不是 `addEventListener` ——
+       这个函数每次翻页都会重渲染，用 addEventListener 会**越叠越多**
+       （翻两次之后点一下直接跳两页）。赋值式覆盖天然幂等。 */
+    const a = document.getElementById('pgPrev'), b = document.getElementById('pgNext');
+    if(a) a.onclick = () => { if(pageNo > 0){ pageNo--; renderPicks(); } };
+    if(b) b.onclick = () => { if(pageNo < pageCount() - 1){ pageNo++; renderPicks(); } };
+  }
+}
+function syncOk(){
+  const b = document.getElementById('okBtn');
+  const nm = document.getElementById('uname').value.trim();
+  const ok = !!pickId && nm.length >= 2;
+  b.disabled = !ok;
+  b.textContent = !pickId ? '先选一个形象' : (nm.length < 2 ? '再起个名字' : '就这个，开始 →');
+}
+document.getElementById('picks').addEventListener('click', e => {
+  const b = e.target.closest('.pk'); if(!b) return;
+  if(b.dataset.lock){
+    alert('这个形象还没解锁 ——\n去「积分商城」用积分解锁，就能换上它。');
+    return;
+  }
+  pickId = b.dataset.id;
+  document.querySelectorAll('.pk').forEach(x => x.classList.toggle('on', x === b));
+  syncOk();
+});
+document.getElementById('uname').addEventListener('input', syncOk);
+document.getElementById('uname').addEventListener('keydown', e => {
+  if(e.key === 'Enter' && !document.getElementById('okBtn').disabled) document.getElementById('okBtn').click();
+});
+document.getElementById('okBtn').addEventListener('click', () => {
+  const nm = document.getElementById('uname').value.trim();
+  if(!pickId || nm.length < 2) return;
+  /* ⚠️⚠️ 这里**绝不能**用 `ownedList()` ——
+     它为了让新人能免费挑一个，在"还没建角色"时会返回**全部 6 个**；
+     拿它当"已拥有"存下去 ⇒ 刚建好角色就变成"形象 6/6"（看着像已经集齐了）。
+     ⇒ 保存时只认**上一版存档里真实的 owned**，第一次建就只有选中的那一个。 */
+  const own = (ME && Array.isArray(ME.owned)) ? ME.owned.slice() : [];
+  if(own.indexOf(pickId) < 0) own.push(pickId);
+  ME = { n: nm, c: pickId, owned: own,
+         deco: pickDeco || null,                       /* ⭐ 头上戴的那个饰品 */
+         decos: (ME && Array.isArray(ME.decos)) ? ME.decos : [],   /* 已解锁的饰品 */
+         t: (ME && ME.t) || Date.now() };
+  safe(() => localStorage.setItem(ME_KEY, JSON.stringify(ME)));
+  document.getElementById('mk').classList.remove('on');
+  paintMe();
+  checkLv();
+});
+document.getElementById('changeBtn').addEventListener('click', openMk);
+
+/* "先不建，直接逛"：关掉 + 记一笔，7 天内不再自动弹。
+   ⚠️ 别永久关：新同事第一次来还是该看到一次；但也不能每次刷新都糊他一脸。 */
+const MK_SKIP_KEY = 'onlyflowers.mkskip.v1';
+const mkSkipEl = document.getElementById('mkSkip');
+if(mkSkipEl) mkSkipEl.addEventListener('click', () => {
+  document.getElementById('mk').classList.remove('on');
+  try{ localStorage.setItem(MK_SKIP_KEY, String(Date.now())); }catch(e){}
+});
+
+/* ⚠️ 这一段是给**已经砍掉的「识花训练」**算"今日该学哪个品种"的，
+   大卡换成经验墙之后这里已经没有 heroTag 这个元素了，整段一起删。
+   （踩过：改口径时只删了 `const learn = …` 的定义、忘了这里还在用它
+     ⇒ `learn is not defined`，整个页面 JS 挂掉、创建角色的浮层都弹不出来。） */
+/* ⚠️ 这里原来是 `toLocaleDateString('zh-CN')` —— 在某些环境下它返回空，
+   页脚就一直是占位符"—"。改成自己拼，稳定。 */
+safe(() => {
+  const d = new Date();
+  document.getElementById('mBuilt').textContent =
+    d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate();
+});
+/* ⭐ 点亮提示条也要在这里渲染一次（不能只靠 paintMe —— 那个函数没角色就提前返回） */
+safe(paintTip);
+safe(paintHome);
+/* ⭐ 登录状态（含微信回调）—— 放最后，但要在用户点任何东西之前 */
+restoreAuth();
+paintMe();
+checkLv();   /* ⭐ 升级庆祝：初始化即检查（不依赖建角色/登录） */
+/* 第一次进来先做角色 —— 这是用户明确要的"一开始就应该是创建角色" */
+/* 没建过形象才自动弹；最近 7 天点过"先不建"的就不再打扰 */
+(function(){
+  let skipped = 0;
+  try{ skipped = +(localStorage.getItem(MK_SKIP_KEY) || 0) || 0; }catch(e){}
+  const quiet = skipped && (Date.now() - skipped) < 7 * 864e5;
+  if((!ME || !ME.c) && !quiet) setTimeout(openMk, 400);
+})();
+</script>
+
+<script>
+/* ══════════════════════════════════════════════════════════
+   🔎 首页查价
+   ------------------------------------------------------------
+   ⭐ 为什么：店员站在顾客旁边，最常被问的就是"这个多少钱"。
+      以前要点进「在售图鉴」再翻，现在首页直接查。
+   ⚠️ 索引**第一次输入时才加载**（40KB），不拖慢首屏。
+   ⚠️ 找不到/网络挂了就安静地显示"没找到"，**不要弹错误** ——
+      查价失败不该打断人。
+   ══════════════════════════════════════════════════════════ */
+/* ⚠️ 查价用的是"某天抓的"索引，不是实时价。超过 3 天必须说出来 ——
+   否则店员拿一周前的价报给顾客，而页面看起来一切正常。 */
+function builtAge(b){
+  if(!b) return null;
+  var t = Date.parse(String(b).replace(' ', 'T'));
+  if(isNaN(t)) return null;
+  return Math.floor((Date.now() - t) / 86400000);
+}
+/* 放在 IIFE 外面（只依赖 builtAge 和那个元素）—— 这样探针能直接调它，
+   不用往生产代码里塞测试钩子。 */
+/* 索引一到位，把「在售图鉴」卡片也改成真实数字 + 抓价天数 */
+function paintInstockCard(n, b){
+  /* ⚠️ 别再往这张卡上塞"最近上新"了 —— 首页另有一块 `newin.json` 的"最近上新"小卡，
+     两处都说就成了重复播报（而且查价索引里根本没有日期字段）。 */
+  var el = document.getElementById('iInstock'); if(!el) return;
+  var d = builtAge(b);
+  /* ⚠️ 2026-11-24 快照冻结（自动同步下线）：过了 30 天别再说"N 天前同步"——
+     那听起来像过几天就会自己变新。超过 30 天直接写"已停更"。 */
+  var tail = d == null ? ''
+    : (d >= 30 ? ' · 快照 ' + d + ' 天前 · 已停更'
+               : ' · ' + (d <= 0 ? '今天同步' : d + ' 天前同步'));
+  el.textContent = n + ' 款' + tail
+    + (d != null && d >= 3 ? ' · 报价前核对' : '');
+}
+function paintQkStale(b){
+  var el = document.getElementById('qkStale'); if(!el) return;
+  var d = builtAge(b);
+  if(d == null || d < 3){ el.style.display = 'none'; el.textContent = ''; return; }
+  el.style.display = 'block';
+  /* 超过 30 天 = 快照早就停了（2026-11-24 起不再自动同步）⇒ 说"停在哪天"，
+     不说"N 天前抓的"（那会让人以为过两天就自动更新）。 */
+  el.textContent = d >= 30
+    ? '价格停在 ' + String(b).slice(0, 10) + '（已 ' + d + ' 天没更新，自动同步已停用）· 报价以小程序现价为准'
+    : '价格是 ' + d + ' 天前抓的 · 报价前先在小程序核对一眼';
+}
+(function(){
+  var IDX = null, loading = false, failed = false, IDX_AGE = null;
+  var CARE = null;   /* 养护速查的 29 种花材（温区/水位/乙烯）—— 和索引一起懒加载 */
+  var inp = document.getElementById('qkIn'), box = document.getElementById('qkList');
+  if(!inp || !box) return;
+  function esc(s){ return String(s).replace(/[&<>"]/g, function(c){
+    return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
+  function money(v){ v = Math.round(v * 10) / 10; return '¥' + (v % 1 === 0 ? v : v.toFixed(1)); }
+  function load(){
+    if(IDX || loading || failed) return;
+    loading = true;
+    fetch('instock-index.json', {cache: 'no-store'})
+      .then(function(r){ return r.ok ? r.json() : null; })
+      .then(function(d){ loading = false;
+        if(!d || !d.rows){ failed = true; return; }
+        IDX = d.rows;
+        IDX_AGE = builtAge(d.built);
+        /* 养护数据小（约 4KB），失败就安静跳过 —— 查价不能因为它断 */
+        jsonOnce('care-flowers.json')
+          .then(function(d2){ if(d2 && d2.length) CARE = d2; if(inp.value.trim()) show(); })
+          .catch(function(){});
+        paintQkStale(d.built);
+        try{ paintInstockCard(d.rows.length, d.built); }catch(e){}
+        if(inp.value.trim()) show();
+      })
+      .catch(function(){ loading = false; failed = true; });
+  }
+  /* 索引里带的是"抓取时间"。数据旧了就在输入框下面说一句 */
+  function show(){
+    var q = inp.value.trim().toLowerCase();
+    if(!q){ box.classList.remove('on'); box.innerHTML = ''; return; }
+    /* ⚠️ 索引还在下载时必须**给一句反馈** —— 线上实测 40KB 要 1 秒左右，
+       这段时间里输入框打了字、下面什么都没出现，看着像"坏了"。 */
+    if(!IDX){
+      box.innerHTML = '<div class="qkNone">' + (failed ? '查价暂时用不了 · 去「在售图鉴」翻一下' : '加载中…') + '</div>';
+      box.classList.add('on');
+      return;
+    }
+    /* 第 4 个字段是系列 —— 顾客常说"有没有秋天的"，只搜花名会漏 */
+    var low = function(r){ return ((r[0] || '') + ' ' + (r[1] || '') + ' ' + (r[3] || '')).toLowerCase(); };
+    var hit = IDX.filter(function(r){ return low(r).indexOf(q) >= 0; });
+    if(!hit.length){
+      box.innerHTML = '<div class="qkNone">没找到 · 换个说法或直接输款号</div>';
+    } else {
+      box.innerHTML = hit.slice(0, 6).map(function(r){
+        var g = String(r[3] || '').split(' / ').filter(Boolean).slice(0, 2).join(' · ');
+        return '<a class="qkRow" href="在售图鉴.html?q=' + encodeURIComponent(r[0] || r[1]) + '">'
+          + '<span class="qkL1"><b>' + esc(r[1]) + '</b>'
+          + (IDX_AGE >= 1 ? '<em class="qkAge">' + IDX_AGE + ' 天前</em>' : '')
+          + '<i>' + money(r[2] || 0) + '</i></span>'
+          + '<span class="qkL2">' + esc(r[0] || '') + (g ? ' · ' + esc(g) : '') + '</span></a>';
+      }).join('')
+      + (hit.length > 6
+          ? '<a class="qkMore" href="在售图鉴.html?q=' + encodeURIComponent(inp.value.trim()) + '">还有 ' + (hit.length - 6) + ' 个匹配 · 看全部</a>'
+          : '');
+      /* ⭐ 养护卡：认识一种花材的下一问就是"放几度" —— 有数据才出，不硬凑 */
+      if(CARE){
+        var qRaw = inp.value.trim();
+        /* ⚠️ 切花温区表只适用切花：山地玫瑰是多肉、百合竹是绿植、包装纸/花器没有温区。
+           这些词出现在查询词里时不硬凑（"山地玫瑰"不该配玫瑰的 0‒2°C） */
+        var NOT_CUT = ['盆栽','盘栽','多肉','山地玫瑰','百合竹','苔藓','花盆','花器','花瓶','包装'];
+        var qNotCut = NOT_CUT.some(function(w2){ return qRaw.indexOf(w2) >= 0; });
+        var pickC = null;
+        if(!qNotCut){
+          for(var ci = 0; ci < CARE.length && !pickC; ci++){
+            if(qRaw.indexOf(CARE[ci].n) >= 0) pickC = CARE[ci];
+          }
+        }
+        if(!pickC){
+          /* 结果名含花材名的：还要求**那一行是鲜花**（index 第 5 位是分类） */
+          for(var cj = 0; cj < hit.length && !pickC; cj++){
+            if(hit[cj][4] !== '鲜花') continue;
+            var nm = hit[cj][1] || '';
+            for(var ck = 0; ck < CARE.length; ck++){
+              if(nm.indexOf(CARE[ck].n) >= 0){ pickC = CARE[ck]; break; }
+            }
+          }
+        }
+        if(pickC){
+          box.innerHTML += '<a class="qkCare" href="养护速查.html?q=' + encodeURIComponent(pickC.n) + '">'
+            + '<b>❄ ' + esc(pickC.n) + '</b>'
+            + '<em>放 ' + esc(pickC.t) + ' · 水位 ' + esc(pickC.w || '—') + ' · 乙烯 ' + esc(pickC.e || '—') + '</em>'
+            + '<i>看养护卡 ›</i></a>';
+        }
+      }
+    }
+    box.classList.add('on');
+  }
+  /* ⭐ 最近查过 5 条：顾客问第二次时直接点，不用再打字
+     ⚠️ 只存**查询词**，不存结果（结果会变价，存了就会报旧价）。 */
+  var RK = 'onlyflowers.qkrecent.v1';
+  function recRead(){
+    try{ var a = JSON.parse(localStorage.getItem(RK) || '[]'); return Array.isArray(a) ? a : []; }
+    catch(e){ return []; }
+  }
+  function recPaint(){
+    var el = document.getElementById('qkRec'); if(!el) return;
+    var a = recRead();
+    el.innerHTML = a.length
+      ? '<span>最近</span>' + a.map(function(q){
+          return '<button type="button" data-q="' + esc(q) + '">' + esc(q) + '</button>'; }).join('')
+      : '';
+  }
+  function recAdd(q){
+    q = String(q || '').trim(); if(!q) return;
+    var a = recRead().filter(function(x){ return x !== q; });
+    a.unshift(q);
+    try{ localStorage.setItem(RK, JSON.stringify(a.slice(0, 5))); }catch(e){}
+    recPaint();
+  }
+  document.getElementById('qkRec').addEventListener('click', function(e){
+    var b = e.target.closest('button[data-q]'); if(!b) return;
+    inp.value = b.getAttribute('data-q');
+    load(); show(); inp.focus();
+  });
+  recPaint();
+
+  inp.addEventListener('focus', load);
+  /* ⭐ 预取：线上实测 40KB 索引要 1~2 秒。等用户真的点进输入框再下载，
+     第一次查价会有明显空档。⇒ **页面一有交互就先把索引拉下来**
+     （滚动/点一下/按键都算），多数情况下伸手去查时已经好了。
+     ⚠️ 用 once + passive：只触发一次，不拖慢首屏，也不干扰滚动。 */
+  ['touchstart', 'mousedown', 'scroll', 'keydown'].forEach(function(ev){
+    window.addEventListener(ev, load, { once: true, passive: true });
+  });
+  inp.addEventListener('input', function(){ load(); show(); });
+  inp.addEventListener('keydown', function(e){
+    if(e.key === 'Enter' && inp.value.trim()){
+      recAdd(inp.value);
+      location.href = '在售图鉴.html?q=' + encodeURIComponent(inp.value.trim());
+    }
+  });
+  /* 点开某一条 = 这次查询有用，记下来 */
+  box.addEventListener('click', function(e){
+    var a = e.target.closest('.qkRow'); if(!a) return;
+    recAdd(inp.value.trim());
+  });
+  document.addEventListener('click', function(e){
+    if(!e.target.closest('.qk')) box.classList.remove('on');
+  });
+})();
+
+/* ══════════════════════════════════════════════════════════
+   📛 复习提醒（只读识花训练的 learn.v1，不写）
+   ------------------------------------------------------------
+   ⚠️ 间隔复习的关键是"到点提醒"。没有这条，用户只会一直学新花，
+      复习队列越积越长，最后等于没复习。
+   ⚠️ 没有到期项时**整块不渲染**（`#revise:empty` 不占位）。
+   ══════════════════════════════════════════════════════════ */
+(function(){
+  var el = document.getElementById('revise');
+  if(!el) return;
+  var st = null;
+  try{ st = JSON.parse(localStorage.getItem('onlyflowers.learn.v1') || 'null'); }catch(e){}
+  if(!st || !st.items) return;
+  var now = Date.now(), due = 0, total = 0;
+  Object.keys(st.items).forEach(function(k){
+    var it = st.items[k] || {};
+    total++;
+    if((it.st || 0) > 0 && (it.due || 0) <= now) due++;
+  });
+  if(!due) return;
+  /* ⚠️ 也带 go=1：这个提醒点进去就是"去复习"，不该再让人点一次「开始学习」 */
+  el.innerHTML = '<a class="rev" href="识花训练.html?go=1">'
+    + '<div><b>' + due + ' 个花材按间隔排到今天了</b>'
+    + '<span>记过 ' + total + ' 种 · 这几个按间隔排到今天</span></div>'
+    + '<span class="go">去看看 →</span></a>';
+})();
+
+/* ⭐ 今天练够了（只读识花训练的 learn.v1）
+   ------------------------------------------------------------
+   目标 20 个/天（和识花训练里 GOAL 一致）。到量就**明确说一句够了** ——
+   一个只会催人学的应用，会让人觉得"永远做不完"。
+   ⚠️ 日期要用**本地**（toISOString 是 UTC，早上 8 点前会算错）。 */
+(function(){
+  var el = document.getElementById('alldone');
+  if(!el) return;
+  var st = null;
+  try{ st = JSON.parse(localStorage.getItem('onlyflowers.learn.v1') || 'null'); }catch(e){}
+  if(!st || !st.today) return;
+  var n = new Date();
+  var k = n.getFullYear() + '-' + ('0' + (n.getMonth() + 1)).slice(-2) + '-' + ('0' + n.getDate()).slice(-2);
+  var GOAL = 20;
+  if(st.today.d !== k || (st.today.n || 0) < GOAL) return;
+  el.innerHTML = '<a class="alldone" href="学习档案.html">'
+    + '<div><b>今天认了 ' + st.today.n + ' 个 —— 够了</b>'
+    + '<span>记住比多练重要，剩下的明天再来</span></div>'
+    + '<span class="go">看看这周 →</span></a>';
+})();
+
+/* ⭐ 最近上新（只读 newin.json，不写任何存储）
+   ------------------------------------------------------------
+   ⚠️ 为什么单独一个文件：首页为了一个角标去拉 60KB 的查价索引不值得
+      （索引是"点了搜索才预取"的）。这个文件约 1KB。
+   ⚠️ 没有新款时**整块不渲染**，不占位。 */
+(function(){
+  var el = document.getElementById('newin');
+  if(!el) return;
+  fetch('newin.json', {cache: 'no-store'})
+    .then(function(r){ return r.ok ? r.json() : null; })
+    .then(function(d){
+      if(!d) return;
+      /* 顺手把「在售图鉴」卡片的真实款数写上（1KB 就能做到，不必等 60KB 的查价索引） */
+      try{ if(d.total) paintInstockCard(d.total, d.built); }catch(e){}
+      if(!d.n) return;
+      /* ⚠️ 要说"还剩几款没认过"，不能永远报"上了 N 款" ——
+         学完还挂着，就变成一句废话（复习提醒也是"没有到期就不出现"）。 */
+      var learned = {};
+      try{ learned = JSON.parse(localStorage.getItem('onlyflowers.fresh.v1') || '{}') || {}; }catch(e){}
+      var all = d.names || [];
+      var left = all.filter(function(n){ return !learned[n]; });
+      if(!left.length) return;                  /* 都认过了 → 整块不渲染 */
+      var top = left.slice(0, 3).join('、');
+      el.innerHTML = '<a class="newin" href="小游戏.html">'
+        + '<div><b>还有 ' + left.length + ' 款新货没认过</b>'
+        + '<span>' + top + (left.length > 3 ? ' 等' : '') + '</span></div>'
+        + '<span class="go">去认一下 →</span></a>';
+    })
+    .catch(function(){});
+})();
+
+/* ══════════════════════════════════════════════════════════
+   🎯 今日一题
+   ------------------------------------------------------------
+   ⭐ 为什么要它：首页原来是"任务清单"，**进来不学也能走**。
+      每天一道题，让"打开就有收获"变成习惯；连续天数是个温和的钩子。
+   ⚠️ 题目按**日期**定（同一天全店看到同一题），不是随机 ——
+      否则一刷新就换题，可以刷到简单的那道。
+   ⚠️ 题库是**离线生成**的（教材温区 / 门店真实售价 / 真实套餐配方），
+      生成时已自检：选项不重复、答案索引正确、没有占位名。
+   ⚠️ localStorage 只存 `{date, pick, ok, streak}` 四个字段。
+   ══════════════════════════════════════════════════════════ */
+(function(){
+  var DAILY = [{"k":"规范","q":"「B1418 白蝶晨露」的验收要求，下面哪一条在列？","o":["第二张纸已翻面，露出白色一面","量比包装纸与花束：纸宽只比花束整体宽度宽一点，不过宽","确认三支牡丹菊分别落在高、中、低三个高度，形成外扩骨架。","在束腰处用手捏褶收紧，捏完后束腰处纸量少、上方展开"],"a":1,"tip":"店里审核过的验收清单：量比包装纸与花束：纸宽只比花束整体宽度宽一点，不过宽；包之前把纸底下的那个角抬起来，确认底部好捏合……"},{"k":"配方","q":"「B1068 晨光」的成分里有哪一个？","o":["郁金香","紫罗兰黄色","洋桔梗","奶油太妃款里的"],"a":2,"tip":"配方：洋桔梗 龙胆花香槟、向日葵 橘黄黑心、康乃馨黄色 喜欢、雏菊 小扣菊橙色 布鲁诺橙、多头玫瑰橙色 橙色芭比 等 10 种"},{"k":"售价","q":"「Rouge 灼华」卖多少钱？","o":["¥299","¥279","¥319","¥339"],"a":0,"tip":"Rouge 灼华（鲜花）¥299 —— 门店快照价（2026-10-24），报价前核对小程序现价"},{"k":"售价","q":"「Amber 秋浓 秋季礼品」卖多少钱？","o":["¥279","¥319","¥339","¥299"],"a":3,"tip":"Amber 秋浓 秋季礼品（套餐）¥299 —— 门店快照价（2026-10-24），报价前核对小程序现价"},{"k":"水位","q":"「郁金香」水位该到什么程度？","o":["低‒中","常规","浅‒中","5‒8cm"],"a":0,"tip":"郁金香 水位 低‒中　温区 1‒2°C · 乙烯 低"},{"k":"温区","q":"「菊花」该放几度？","o":["0‒2°C","8‒13°C","12.5‒18°C","7‒10°C*"],"a":0,"tip":"菊花 0‒2°C　水位 中 · 乙烯 低"},{"k":"水位","q":"「百合」水位该到什么程度？","o":["中深","中","低‒中","浅‒中"],"a":0,"tip":"百合 水位 中深　温区 2‒4°C · 乙烯 低‒中"},{"k":"水位","q":"「尤加利」水位该到什么程度？","o":["中深","常规","浅‒中","低‒中"],"a":1,"tip":"尤加利 水位 常规　温区 0‒5°C* · 乙烯 低"},{"k":"温区","q":"「洋桔梗」该放几度？","o":["8‒13°C","2‒5°C","4‒6°C","7‒10°C*"],"a":1,"tip":"洋桔梗 2‒5°C　水位 常规 · 乙烯 低"},{"k":"规范","q":"「B1417 云朵花园」的验收要求，下面哪一条在列？","o":["野马康（康乃馨品种，名称待师傅确认）露出量控制得比其他主花更少。","左中部放置粉色球形多瓣花，右侧排列黄色和橙色花材，白色花朵分布其中","确认花束正中间选用最直、颜色统一、花头饱满的绣球作为焦点","螺旋不粗，花脚修剪干净"],"a":2,"tip":"店里审核过的验收清单：确认花束正中间选用最直、颜色统一、花头饱满的绣球作为焦点；确认同色系绣球未扎堆，整体呈现分散球状效果……"},{"k":"规范","q":"「B1427 青岚序曲」的验收要求，下面哪一条在列？","o":["活跃花材成组、多头花分散，分组为不等数量（如3和2）","取料前已向师傅确认花材与纸材名称（牡丹菊类、绿毛球、康乃馨类、印卡纸均待师傅确认）","已先定好大块花材和绣球的位置","束口已系浅紫色印字丝带"],"a":1,"tip":"店里审核过的验收清单：取料前已向师傅确认花材与纸材名称（牡丹菊类、绿毛球、康乃馨类、印卡纸均待师傅确认）；印卡纸已裁下一小半，裁下部分卷好备用于前方衔接……"},{"k":"水位","q":"「风信子」水位该到什么程度？","o":["常规","中","5‒7cm","低"],"a":3,"tip":"风信子 水位 低　温区 0.6‒1.7°C · 乙烯 低"},{"k":"配方","q":"「B1180 灿烂」的成分里有哪一个？","o":["蓝星球","永生蕨叶","棉花","跳舞兰"],"a":3,"tip":"配方：跳舞兰 柠檬黄、马蹄莲切枝黄色 蒙特卡洛、蓝星花 圆瓣、乒乓球菊 全圆乒乓菊黄色、松虫草白色 珍珠劲浪 等 9 种"},{"k":"乙烯","q":"「康乃馨」对乙烯的敏感度是？","o":["可能敏感","不详","低‒中","高"],"a":3,"tip":"康乃馨 乙烯 高　温区 0‒2°C · 水位 中"},{"k":"乙烯","q":"「满天星」对乙烯的敏感度是？","o":["低","不详","高","中"],"a":3,"tip":"满天星 乙烯 中　温区 0‒2°C* · 水位 常规"},{"k":"误区","q":"「汽水直接倒瓶就行」—— 这个说法错在哪？","o":["会压碎导管。用斜剪","瓶壁生物膜是细菌库，必须刷洗。","糖过高会促菌；兑水也不能替代抑菌与卫生。","只对少数花材有经验用法；多数先用合适温度水合液。"],"a":2,"tip":"正解：糖过高会促菌；兑水也不能替代抑菌与卫生。"},{"k":"急救","q":"「玫瑰折颈」的时候，第一步做什么？","o":["低温复水、洁净液","茎内注水","低温、重剪、酸化水合","深水重剪，湿纸巾包花头"],"a":2,"tip":"补充：**严重折颈多不可逆**。"},{"k":"规范","q":"「B1477浅暖」的验收要求，下面哪一条在列？","o":["包纸时纸面稍微斜放，而不是垂直平贴","准备粉色渐变包装纸（边缘需水彩晕染效果）","第二张纸已翻面，露出白色一面","确认前方蝴蝶兰花枝向外伸展在外轮廓上"],"a":1,"tip":"店里审核过的验收清单：准备粉色渐变包装纸（边缘需水彩晕染效果）；采集所需花材：粉色球形多瓣花、黄色穗状花、黄色球形花、橙粉色放射状花、白色和浅粉色层叠花瓣花、灰绿色小花簇……"},{"k":"水位","q":"「情人草」水位该到什么程度？","o":["深","中深","常规","1/4瓶"],"a":2,"tip":"情人草 水位 常规　温区 0‒2°C* · 乙烯 中"},{"k":"售价","q":"「B1305 风露青黄」卖多少钱？","o":["¥1999","¥1899","¥2199","¥2099"],"a":0,"tip":"B1305 风露青黄（套餐）¥1999 —— 门店快照价（2026-10-24），报价前核对小程序现价"},{"k":"急救","q":"「水仙混插」的时候，第一步做什么？","o":["浅水、洁净、窄口瓶","低温复水、洁净液","深水重剪，湿纸巾包花头","水仙单独水养"],"a":3,"tip":"补充：之后**不再重剪**水仙再混插。"},{"k":"规范","q":"「20260118P大寒瓶插」的验收要求，下面哪一条在列？","o":["确认整体呈现明显层次，而非平铺一层的造型","第一层与第二层纸都是斜着放、斜着扣过来，不是正着包","点数凯瑟琳为10支","确认使用的是款式指定的大口（大盘）花瓶，瓶型与款式图一致"],"a":3,"tip":"店里审核过的验收清单：确认使用的是款式指定的大口（大盘）花瓶，瓶型与款式图一致；花材具体品种转录未说明，制作前向师傅确认大花、小碎花、叶材各是什么（待师傅确认）……"},{"k":"规范","q":"「B1007 春日女王」的验收要求，下面哪一条在列？","o":["底部玻璃纸加量并翻上，胶条固定一圈后花头不往两边垮","采集所需花材：粉色球形多瓣花、黄色穗状花、黄色球形花、橙粉色放射状花、白色和浅粉色层叠花瓣花、灰绿色小花簇","三支株立叶同样呈三角形点位分布","挑出歪斜、过大过散的叶片不用，只保留形态好看的叶枝"],"a":0,"tip":"店里审核过的验收清单：底部玻璃纸加量并翻上，胶条固定一圈后花头不往两边垮；底部固定聚拢后再剪根，长度一致……"},{"k":"误区","q":"「斜剪角度越大越好」—— 这个说法错在哪？","o":["45° 主要防切口贴底；关键是锋利、平整与剪后立即入液。","只对少数花材有经验用法；多数先用合适温度水合液。","证据不足、剂量不可控，不推荐。","现代硬币难释放有效铜离子，无可靠效果。"],"a":0,"tip":"正解：45° 主要防切口贴底；关键是**锋利、平整**与剪后立即入液。"},{"k":"规范","q":"「B1414 珍语」的验收要求，下面哪一条在列？","o":["黄色包纸分别出现在右上与左下，斜对角呼应","点数凯瑟琳为10支","绣球为单枝且位置与款式图一致","绑点区域清理干净，无多余叶片"],"a":1,"tip":"店里审核过的验收清单：点数凯瑟琳为10支；点数双鱼为9支……"},{"k":"系列","q":"「B1407晴屿」属于哪个系列？","o":["厄瓜多尔玫瑰","新年专区","热卖款式","折扣热销"],"a":0,"tip":"B1407晴屿 属于「厄瓜多尔玫瑰」系列（也在 毕业季鲜花、夏季精选）"},{"k":"乙烯","q":"「唐菖蒲」对乙烯的敏感度是？","o":["高","不详","中","低‒中"],"a":2,"tip":"唐菖蒲 乙烯 中　温区 2‒5°C · 水位 中深"},{"k":"乙烯","q":"「红掌」对乙烯的敏感度是？","o":["可能敏感","中","低","低‒中"],"a":2,"tip":"红掌 乙烯 低　温区 12.5‒18°C · 水位 常规"},{"k":"水位","q":"「红掌」水位该到什么程度？","o":["深","1/4瓶","低","常规"],"a":3,"tip":"红掌 水位 常规　温区 12.5‒18°C · 乙烯 低"},{"k":"误区","q":"「花瓶水越深越好」—— 这个说法错在哪？","o":["按标签与水质更换；浑浊、异味、黏液立即处理。","45° 主要防切口贴底；关键是锋利、平整与剪后立即入液。","非洲菊、马蹄莲、洋牡丹等软茎宜浅；玫瑰、荷花等按需深。","会压碎导管。用斜剪"],"a":2,"tip":"正解：非洲菊、马蹄莲、洋牡丹等**软茎宜浅**；玫瑰、荷花等按需深。"},{"k":"配方","q":"「立夏带花瓶」的成分里有哪一个？","o":["进口玫瑰蓝色白心","中国桔梗浅紫色","康乃馨","凤尾蕨叶"],"a":2,"tip":"配方：康乃馨 可可西里、玛格丽特菊白色 茼蒿菊、九星叶、黑种草、静美花瓶 全圆波纹瓶 花器 等 7 种"},{"k":"规范","q":"「B1451绣梦」的验收要求，下面哪一条在列？","o":["纸不够长时，用剩余小张补到缺纸一侧并以双面胶粘成整体","确认同色系绣球未扎堆，整体呈现分散球状效果","三支玫瑰在花面呈三角形点位分布","确认大块面部分由绣球承担，块面与小花分区明确"],"a":2,"tip":"店里审核过的验收清单：三支玫瑰在花面呈三角形点位分布；三支株立叶同样呈三角形点位分布……"},{"k":"原理","q":"切花「花头软垂」提示什么？","o":["能量不足","微生物污染","缺肥","失水（吸水赶不上蒸腾）"],"a":3,"tip":"出处：《鲜切花养护科学》原话"},{"k":"急救","q":"「向日葵垂头」的时候，第一步做什么？","o":["茎内注水","水仙单独水养","剪除软段、浅水、窄口瓶支撑","重剪"],"a":3,"tip":"补充：沸水烫根**仅作经验小试**。"},{"k":"温区","q":"「风信子」该放几度？","o":["0.6‒1.7°C","4‒6°C","12.5‒18°C","7‒10°C*"],"a":0,"tip":"风信子 0.6‒1.7°C　水位 低 · 乙烯 低"},{"k":"温区","q":"「康乃馨」该放几度？","o":["12.5‒18°C","0‒2°C","2‒4°C","8‒13°C"],"a":1,"tip":"康乃馨 0‒2°C　水位 中 · 乙烯 高"},{"k":"售价","q":"「海之恋 Ocean 大型艺」卖多少钱？","o":["¥699","¥549","¥649","¥599"],"a":3,"tip":"海之恋 Ocean 大型艺（套餐）¥599 —— 门店快照价（2026-10-24），报价前核对小程序现价"},{"k":"配方","q":"「B1458 蓝海之恋」的成分里有哪一个？","o":["绣球 浅紫","牡丹菊浅咖","绣球 紫色","皇后"],"a":0,"tip":"配方：绣球 浅紫 初恋（紫/粉紫/蓝紫）、绣球 蓝色白边 孔雀、大刺芹、重瓣百合白色 多头 冰美人 爱莎、染色康乃馨薄荷绿（雪影吸染） 等 11 种"},{"k":"规范","q":"「JXSP5圆形商业花束」的验收要求，下面哪一条在列？","o":["裁下三分之一的上边留长作为前片","确认前方蝴蝶兰花枝向外伸展在外轮廓上","底部用一张纸叠一下包住花脚（腿），包过来时把腿的位置往上提","以绣球起手，手握位置约在花头下方25cm且不握紧"],"a":3,"tip":"店里审核过的验收清单：以绣球起手，手握位置约在花头下方25cm且不握紧；用短枝沙拉叶按螺旋绕花茎，一花一叶交替加入……"},{"k":"误区","q":"「阿司匹林万能」—— 这个说法错在哪？","o":["45° 主要防切口贴底；关键是锋利、平整与剪后立即入液。","证据不足、剂量不可控，不推荐。","糖过高会促菌；兑水也不能替代抑菌与卫生。","非洲菊、马蹄莲、洋牡丹等软茎宜浅；玫瑰、荷花等按需深。"],"a":1,"tip":"正解：证据不足、剂量不可控，**不推荐**。"},{"k":"配方","q":"「B1230 新初见」的成分里有哪一个？","o":["白玫瑰","腊梅白色","非洲菊","圣心百合"],"a":2,"tip":"配方：非洲菊 卷边 空气卷奶白 瑞典、重瓣百合粉色 多头 伊莎贝拉、康乃馨粉色 粉佳人、康乃馨黄色 喜欢、粉红雪山 等 6 种"},{"k":"售价","q":"「Allure 妖娆」卖多少钱？","o":["¥2899","¥3399","¥3899","¥4399"],"a":1,"tip":"Allure 妖娆（套餐）¥3399 —— 门店快照价（2026-10-24），报价前核对小程序现价"},{"k":"售价","q":"「【万圣节限定】丑南瓜古堡奇」卖多少钱？","o":["¥399","¥349","¥449","¥499"],"a":0,"tip":"【万圣节限定】丑南瓜古堡奇（套餐）¥399 —— 门店快照价（2026-10-24），报价前核对小程序现价"},{"k":"售价","q":"「B1458 蓝海之恋」卖多少钱？","o":["¥549","¥649","¥699","¥599"],"a":3,"tip":"B1458 蓝海之恋（套餐）¥599 —— 门店快照价（2026-10-24），报价前核对小程序现价"},{"k":"配方","q":"「B1148 遇海」的成分里有哪一个？","o":["Bluebird 蓝鸟","大飞燕","牡丹菊梦幻浅紫","粉荷花"],"a":1,"tip":"配方：大飞燕 蓝、绣球 浅蓝、绣球 白色、绣球 海蓝、白玫瑰 白雪山 白色双鱼座白沙 等 10 种"},{"k":"误区","q":"「砸碎木本茎更吸水」—— 这个说法错在哪？","o":["只对少数花材有经验用法；多数先用合适温度水合液。","非洲菊、马蹄莲、洋牡丹等软茎宜浅；玫瑰、荷花等按需深。","会压碎导管。用斜剪","糖过高会促菌；兑水也不能替代抑菌与卫生。"],"a":2,"tip":"正解：**会压碎导管**。用斜剪 + 浅十字或纵剖。"},{"k":"规范","q":"「B1211」的验收要求，下面哪一条在列？","o":["确认三支牡丹菊分别落在高、中、低三个高度，形成外扩骨架。","调整轮廓为中间低、左上与右上高的外阔型","拍摄完成品全景照片和俯视角度照片","纸样具体名称待师傅确认后再裁剪"],"a":0,"tip":"店里审核过的验收清单：确认三支牡丹菊分别落在高、中、低三个高度，形成外扩骨架。；按一高一低方式衔接第二组花材，花材名先经师傅确认。……"},{"k":"售价","q":"「【万圣节限定】《杰克奇遇夜」卖多少钱？","o":["¥189","¥169","¥149","¥209"],"a":1,"tip":"【万圣节限定】《杰克奇遇夜（套餐）¥169 —— 门店快照价（2026-10-24），报价前核对小程序现价"},{"k":"规范","q":"「B1415 清露柔光」的验收要求，下面哪一条在列？","o":["绣球为单枝且位置与款式图一致","确认花面为左粉右橙分区，左右两侧色系没有混杂","先放三枝浅蓝绣球确认呈高、中、低三层","点数凯瑟琳为10支"],"a":0,"tip":"店里审核过的验收清单：绣球为单枝且位置与款式图一致；百合已作为主花安置……"},{"k":"温区","q":"「绣球」该放几度？","o":["0‒5°C*","12.5‒18°C","4‒6°C","8‒13°C"],"a":0,"tip":"绣球 0‒5°C*　水位 深 · 乙烯 低"},{"k":"配方","q":"「B1081 喜红」的成分里有哪一个？","o":["皇后","风铃椒","绣球","红玫瑰"],"a":3,"tip":"配方：红玫瑰 娜欧米、木百合、红叶 红叶李 紫叶李、喷泉草、火焰兰 等 10 种"},{"k":"配方","q":"「B1454 轻甜Mello」的成分里有哪一个？","o":["喷泉草","彼岸花","洋牡丹","谷雨花瓶"],"a":0,"tip":"配方：喷泉草、牡丹菊芙蓉粉、黄玫瑰 月光漫步 金枝玉叶、郁金香黄色、珍珠项链 双鱼座 等 10 种"},{"k":"误区","q":"「花泥可反复使用」—— 这个说法错在哪？","o":["孔壁破坏、接触不良且细菌污染，不重复用。","只对少数花材有经验用法；多数先用合适温度水合液。","蔬果乙烯、温度波动、低湿与混放污染都有风险；热带花会冷害。","现代硬币难释放有效铜离子，无可靠效果。"],"a":0,"tip":"正解：孔壁破坏、接触不良且细菌污染，**不重复用**。"},{"k":"规范","q":"「B1459日出印象」的验收要求，下面哪一条在列？","o":["确认同色系绣球未扎堆，整体呈现分散球状效果","束脚以白色缎带打结，印花面朝外可见","确认整体呈外扩型：中部较低，左上、右上较高","黄色康乃馨两枝一高一低落位"],"a":2,"tip":"店里审核过的验收清单：确认整体呈外扩型：中部较低，左上、右上较高；中部偏下的奶油橙色大球状花和橙黄色层瓣花位置偏低，未露太高……"},{"k":"配方","q":"「冬至例花花束」的成分里有哪一个？","o":["绿玫瑰","中国腊梅","珍珠梅","大葱花"],"a":1,"tip":"配方：中国腊梅 黄金梅 中国蜡梅、洋牡丹 毛茛白色、洋牡丹 毛茛黄色、洋牡丹奶油黄浅黄、洋桔梗 龙胆花白色 等 10 种"},{"k":"系列","q":"「Russet 秋红」属于哪个系列？","o":["热卖款式","走心养の花植","花.(浓情の花束)","母亲节专区"],"a":2,"tip":"Russet 秋红 属于「花.(浓情の花束)」系列（也在 秋季精选、中秋专区）"},{"k":"误区","q":"「鲜花放家用冰箱即可」—— 这个说法错在哪？","o":["球根花偏冷凉；热带花忌低温。","证据不足、剂量不可控，不推荐。","蔬果乙烯、温度波动、低湿与混放污染都有风险；热带花会冷害。","现代硬币难释放有效铜离子，无可靠效果。"],"a":2,"tip":"正解：蔬果乙烯、温度波动、低湿与混放污染都有风险；**热带花会冷害**。"},{"k":"售价","q":"「锦斓 五彩蝴蝶兰」卖多少钱？","o":["¥1699","¥1599","¥1799","¥1899"],"a":0,"tip":"锦斓 五彩蝴蝶兰（套餐）¥1699 —— 门店快照价（2026-10-24），报价前核对小程序现价"},{"k":"水位","q":"「康乃馨」水位该到什么程度？","o":["中深","低‒中","中","1/4瓶"],"a":2,"tip":"康乃馨 水位 中　温区 0‒2°C · 乙烯 高"},{"k":"系列","q":"「B1294 晴澜飘樱」属于哪个系列？","o":["只.(清雅の花束)","水培切叶","秋季精选","樽花礼"],"a":3,"tip":"B1294 晴澜飘樱 属于「樽花礼」系列"},{"k":"售价","q":"「Dieffenbachia」卖多少钱？","o":["¥89","¥119","¥99","¥109"],"a":2,"tip":"Dieffenbachia（绿植）¥99 —— 门店快照价（2026-10-24），报价前核对小程序现价"},{"k":"乙烯","q":"「银莲花」对乙烯的敏感度是？","o":["低‒中","中","不详","可能敏感"],"a":1,"tip":"银莲花 乙烯 中　温区 0‒5°C* · 水位 浅‒中"},{"k":"温区","q":"「红掌」该放几度？","o":["12.5‒18°C","2‒4°C","0.6‒1.7°C","1‒2°C"],"a":0,"tip":"红掌 12.5‒18°C　水位 常规 · 乙烯 低"},{"k":"售价","q":"「Real me 真挚」卖多少钱？","o":["¥549","¥599","¥699","¥649"],"a":1,"tip":"Real me 真挚（鲜花）¥599 —— 门店快照价（2026-10-24），报价前核对小程序现价"},{"k":"规范","q":"「B1439」的验收要求，下面哪一条在列？","o":["确认塔形花材两只（名称待师傅确认），前一只后一只","第二张纸已翻面，露出白色一面","野马康（康乃馨品种，名称待师傅确认）露出量控制得比其他主花更少。","大鸟上花前去掉多余叶片，确认杆径便于握持"],"a":0,"tip":"店里审核过的验收清单：确认塔形花材两只（名称待师傅确认），前一只后一只；确认两只塔形花材高度有明显差异，一高一矮……"},{"k":"温区","q":"「向日葵」该放几度？","o":["4‒6°C","7‒10°C*","2‒5°C","0‒2°C"],"a":2,"tip":"向日葵 2‒5°C　水位 5‒8cm · 乙烯 低"},{"k":"水位","q":"「菊花」水位该到什么程度？","o":["浅‒中","中深","5‒7cm","中"],"a":3,"tip":"菊花 水位 中　温区 0‒2°C · 乙烯 低"},{"k":"售价","q":"「风露」卖多少钱？","o":["¥89","¥99","¥119","¥109"],"a":1,"tip":"风露（鲜花）¥99 —— 门店快照价（2026-10-24），报价前核对小程序现价"},{"k":"规范","q":"「B1400 向阳而往」的验收要求，下面哪一条在列？","o":["确认全束仅用两张包装纸","调整花头朝向，层次分明且排列整齐","胶条缠紧，手握把手不移位、纸不外翻松脱","确认花束呈扇形展开"],"a":0,"tip":"店里审核过的验收清单：确认全束仅用两张包装纸；两张纸均已裁掉略宽的三分之一……"},{"k":"乙烯","q":"「菊花」对乙烯的敏感度是？","o":["不详","低","可能敏感","低‒中"],"a":1,"tip":"菊花 乙烯 低　温区 0‒2°C · 水位 中"},{"k":"温区","q":"「郁金香」该放几度？","o":["1‒2°C","4‒6°C","7‒10°C*","8‒13°C"],"a":0,"tip":"郁金香 1‒2°C　水位 低‒中 · 乙烯 低"},{"k":"温区","q":"「满天星」该放几度？","o":["7‒10°C*","2‒4°C","4‒6°C","0‒2°C*"],"a":3,"tip":"满天星 0‒2°C*　水位 常规 · 乙烯 中"},{"k":"规范","q":"「B1299 花娇」的验收要求，下面哪一条在列？","o":["采集所需花材：粉色球形多瓣花、黄色穗状花、黄色球形花、橙粉色放射状花、白色和浅粉色层叠花瓣花、灰绿色小花簇","三支玫瑰在花面呈三角形点位分布","轻抖花束确认蓬松有空气感、花材稳固","第一张纸竖向摆放，四分之一处落在螺旋握点上"],"a":3,"tip":"店里审核过的验收清单：第一张纸竖向摆放，四分之一处落在螺旋握点上；第二张纸已翻面，露出白色一面……"},{"k":"水位","q":"「非洲菊」水位该到什么程度？","o":["5‒7cm","常规","中深","深"],"a":0,"tip":"非洲菊 水位 5‒7cm　温区 4‒6°C · 乙烯 低"},{"k":"售价","q":"「Dahlia 大丽花 小丽」卖多少钱？","o":["¥39.9","¥9.9","¥29.9","¥19.9"],"a":3,"tip":"Dahlia 大丽花 小丽（鲜花）¥19.9 —— 门店快照价（2026-10-24），报价前核对小程序现价"},{"k":"乙烯","q":"「风信子」对乙烯的敏感度是？","o":["不详","高","低","中"],"a":2,"tip":"风信子 乙烯 低　温区 0.6‒1.7°C · 水位 低"},{"k":"规范","q":"「B1469绮霞」的验收要求，下面哪一条在列？","o":["绑点区域清理干净，无多余叶片","裁下的小张上端留长，可用于前侧","确认花面为左粉右橙分区，左右两侧色系没有混杂","确认整套包装只用两张纸"],"a":2,"tip":"店里审核过的验收清单：确认花面为左粉右橙分区，左右两侧色系没有混杂；确认中央放置一朵大型粉色尖苞片花，花心朝前可见……"},{"k":"售价","q":"「半糖云朵」卖多少钱？","o":["¥179","¥219","¥239","¥199"],"a":3,"tip":"半糖云朵（套餐）¥199 —— 门店快照价（2026-10-24），报价前核对小程序现价"},{"k":"急救","q":"「通用脱水」的时候，第一步做什么？","o":["重剪，深水或合适水位复水","剪除软段、浅水、窄口瓶支撑","低温、重剪、酸化水合","茎内注水"],"a":0,"tip":"补充：查导管、叶面积、风口。"},{"k":"系列","q":"「B1124 梵高的鸢尾」属于哪个系列？","o":["DIY-搭配花材","DIY-枝叶类","儿童节专区","只.(清雅の花束)"],"a":3,"tip":"B1124 梵高的鸢尾 属于「只.(清雅の花束)」系列（也在 大师系列致敬经典）"},{"k":"原理","q":"花出了问题，教材建议的诊断顺序，第一步先查什么？","o":["先换保鲜剂","温度与风","先加糖","先查虫害"],"a":1,"tip":"出处：《鲜切花养护科学》原话"},{"k":"原理","q":"「脉冲处理」（短时高浓度处理）的安全底线是什么？","o":["没有量具、标签和废液方案时，不执行","凭经验加浓即可","浓度越高效果越好","店里可以随时自配"],"a":0,"tip":"出处：《鲜切花养护科学》原话"},{"k":"售价","q":"「B1457 紫色所有花」卖多少钱？","o":["¥549","¥599","¥699","¥649"],"a":1,"tip":"B1457 紫色所有花（套餐）¥599 —— 门店快照价（2026-10-24），报价前核对小程序现价"},{"k":"温区","q":"「芍药」该放几度？","o":["4‒6°C","12.5‒18°C","0‒2°C","7‒10°C*"],"a":2,"tip":"芍药 0‒2°C　水位 中深 · 乙烯 低‒中"},{"k":"规范","q":"「B1450旖旎」的验收要求，下面哪一条在列？","o":["确认使用两支浅粉绣球，并做出明显高差","修剪后茎长约占整束高度一半","确认花束正面（脸部）摆放最好看的绣球","后侧用两张纸兜底，外层纸不外翻发垮"],"a":0,"tip":"店里审核过的验收清单：确认使用两支浅粉绣球，并做出明显高差；调整轮廓为中间低、左上与右上高的外阔型……"},{"k":"误区","q":"「保鲜剂配一次用一周」—— 这个说法错在哪？","o":["瓶壁生物膜是细菌库，必须刷洗。","先单独排黏液","蔬果乙烯、温度波动、低湿与混放污染都有风险；热带花会冷害。","按标签与水质更换；浑浊、异味、黏液立即处理。"],"a":3,"tip":"正解：按标签与水质更换；浑浊、异味、黏液**立即处理**。"},{"k":"规范","q":"「B1452锦焰」的验收要求，下面哪一条在列？","o":["木柏盒插得偏低，最多只露一两根。","三支株立叶同样呈三角形点位分布","确认翻瓣卡布已提前养开、脱水并翻好花瓣，再开始打花","已从正面、侧面和背面复查，补齐空洞并调整被藏住的花"],"a":2,"tip":"店里审核过的验收清单：确认翻瓣卡布已提前养开、脱水并翻好花瓣，再开始打花；确认底部橙色打底花到位，缺色时按规范用正常奶油桃子替代……"},{"k":"原理","q":"花从冷库拿出来之后花瓣出现褐斑，应该怎么判断？","o":["查花瓣结露、灰霉、冷害与机械伤","先加糖补救","马上整批丢弃","一定就是冻坏了"],"a":0,"tip":"出处：《鲜切花养护科学》原话"},{"k":"规范","q":"「B1472 新梵高白玫瑰」的验收要求，下面哪一条在列？","o":["花茎下部由白色纸包裹整齐","采集所需花材：粉色球形多瓣花、黄色穗状花、黄色球形花、橙粉色放射状花、白色和浅粉色层叠花瓣花、灰绿色小花簇","胶条缠紧，手握把手不移位、纸不外翻松脱","白色圆形花朵数量充足且分布均匀"],"a":3,"tip":"店里审核过的验收清单：白色圆形花朵数量充足且分布均匀；浅黄色圆形花朵与白色花朵形成对比分布……"},{"k":"规范","q":"「B1373 二月天」的验收要求，下面哪一条在列？","o":["放置大绣球后检查是否仍留有可看见的露白空隙。","地鱼（名称待师傅确认）已加入","确认丝带固定在花束正面居中位置","按师傅确认的份数把整张包装纸分裁成小张（转录提到前面三张、另外两张、另加半张，具体张数待师傅确认）"],"a":3,"tip":"店里审核过的验收清单：按师傅确认的份数把整张包装纸分裁成小张（转录提到前面三张、另外两张、另加半张，具体张数待师傅确认）；把过长纸张的底部裁掉一小截，确认束腰处纸量减少、便于捏褶……"},{"k":"水位","q":"「鹤望兰」水位该到什么程度？","o":["低","中深","常规","5‒8cm"],"a":1,"tip":"鹤望兰 水位 中深　温区 8‒13°C · 乙烯 低"},{"k":"温区","q":"「唐菖蒲」该放几度？","o":["2‒5°C","4‒6°C","7‒10°C*","8‒13°C"],"a":0,"tip":"唐菖蒲 2‒5°C　水位 中深 · 乙烯 中"},{"k":"系列","q":"「Astrantia 大星芹」属于哪个系列？","o":["毕业季鲜花","父亲节专区","慵懒养の肉植","DIY-搭配花材"],"a":3,"tip":"Astrantia 大星芹 属于「DIY-搭配花材」系列"},{"k":"售价","q":"「长夏微澜」卖多少钱？","o":["¥119","¥109","¥99","¥89"],"a":2,"tip":"长夏微澜（鲜花）¥99 —— 门店快照价（2026-10-24），报价前核对小程序现价"},{"k":"系列","q":"「Moonlight 月色花」属于哪个系列？","o":["只.(清雅の花束)","母亲节专区","520情人节专区","节日专区"],"a":2,"tip":"Moonlight 月色花 属于「520情人节专区」系列（也在 把全世界所有花送给你、妇女节专区）"},{"k":"温区","q":"「大丽花」该放几度？","o":["8‒13°C","4‒6°C","0‒5°C*","12.5‒18°C"],"a":2,"tip":"大丽花 0‒5°C*　水位 常规 · 乙烯 低‒中"},{"k":"温区","q":"「非洲菊」该放几度？","o":["1‒2°C","4‒6°C","2‒4°C","12.5‒18°C"],"a":1,"tip":"非洲菊 4‒6°C　水位 5‒7cm · 乙烯 低"},{"k":"售价","q":"「Gaea 春潮」卖多少钱？","o":["¥1049","¥999","¥949","¥1099"],"a":1,"tip":"Gaea 春潮（鲜花）¥999 —— 门店快照价（2026-10-24），报价前核对小程序现价"},{"k":"售价","q":"「B1158 马蒂斯的花」卖多少钱？","o":["¥499","¥449","¥349","¥399"],"a":3,"tip":"B1158 马蒂斯的花（套餐）¥399 —— 门店快照价（2026-10-24），报价前核对小程序现价"},{"k":"配方","q":"「处女座」的成分里有哪一个？","o":["掌花（切枝）红色","流沙","牡丹菊芙蓉粉","朱顶红切枝"],"a":2,"tip":"配方：牡丹菊芙蓉粉、紫罗兰白色、奶油杯、大丽花 小丽花 肉橙色 奶油桃子、康乃馨浅粉色 流光 等 14 种"},{"k":"系列","q":"「B1208 莫奈的花园」属于哪个系列？","o":["夏季精选","栖案瓶花","只.(清雅の花束)","父亲节专区"],"a":2,"tip":"B1208 莫奈的花园 属于「只.(清雅の花束)」系列（也在 大师系列致敬经典）"},{"k":"规范","q":"「B1457所有紫色都给你」的验收要求，下面哪一条在列？","o":["前方同样完成兜底","左中部放置粉色球形多瓣花，右侧排列黄色和橙色花材，白色花朵分布其中","确认有花材跳出于主轮廓之外，形成突出的高点","已先定好大块花材和绣球的位置"],"a":3,"tip":"店里审核过的验收清单：已先定好大块花材和绣球的位置；花与花之间已拉开高低层次……"},{"k":"系列","q":"「【万圣节限定】《杰克奇遇夜」属于哪个系列？","o":["万圣节专区","毕业季鲜花","新春年宵花卉","情人节专区"],"a":0,"tip":"【万圣节限定】《杰克奇遇夜 属于「万圣节专区」系列"},{"k":"配方","q":"「B1169 悦容」的成分里有哪一个？","o":["康乃馨白色","谷雨花瓶","只和花金色宽丝带","红满堂果"],"a":2,"tip":"配方：只和花金色宽丝带、紫玫瑰 气场、吊米 山里红 红小米、绣球 粉紫、多头康乃馨 浅粉太子 等 9 种"},{"k":"配方","q":"「B1167 玄纁」的成分里有哪一个？","o":["向日葵","胡姬花紫色","曼塔","金百合竹"],"a":2,"tip":"配方：曼塔、大刺芹、紫玫瑰 气场、铁树叶、复古渐变色永生绣球 等 6 种"},{"k":"乙烯","q":"「郁金香」对乙烯的敏感度是？","o":["中","低","低‒中","高"],"a":1,"tip":"郁金香 乙烯 低　温区 1‒2°C · 水位 低‒中"},{"k":"原理","q":"花「上午正常、下午蔫」，应该优先查什么？","o":["先加糖","先喷水保湿","先换保鲜剂","日晒、射灯、风口、水温与叶面积"],"a":3,"tip":"出处：《鲜切花养护科学》原话"},{"k":"误区","q":"「所有花都喜欢冰水」—— 这个说法错在哪？","o":["证据不足、剂量不可控，不推荐。","现代硬币难释放有效铜离子，无可靠效果。","45° 主要防切口贴底；关键是锋利、平整与剪后立即入液。","球根花偏冷凉；热带花忌低温。"],"a":3,"tip":"正解：球根花偏冷凉；**热带花忌低温**。"},{"k":"售价","q":"「Daisy 雏菊 小菊」卖多少钱？","o":["¥14.9","¥4.9","¥24.9","¥34.9"],"a":1,"tip":"Daisy 雏菊 小菊（鲜花）¥4.9 —— 门店快照价（2026-10-24），报价前核对小程序现价"},{"k":"配方","q":"「B1072 秋日只和花」的成分里有哪一个？","o":["马蹄莲切枝黄色","单头重瓣芍药白色","红银柳","橙玫瑰"],"a":3,"tip":"配方：橙玫瑰 国王日 埃及艳后、蓝星球 蓝刺头、鼠尾草 紫色、喷泉草、猪小姐 心火 等 13 种"},{"k":"误区","q":"「换水不用洗瓶」—— 这个说法错在哪？","o":["45° 主要防切口贴底；关键是锋利、平整与剪后立即入液。","只对少数花材有经验用法；多数先用合适温度水合液。","去水线下叶和必要刺即可；额外伤口增加感染。","瓶壁生物膜是细菌库，必须刷洗。"],"a":3,"tip":"正解：**瓶壁生物膜是细菌库**，必须刷洗。"},{"k":"售价","q":"「Azure 蓝色只和花」卖多少钱？","o":["¥349","¥449","¥499","¥399"],"a":3,"tip":"Azure 蓝色只和花（鲜花）¥399 —— 门店快照价（2026-10-24），报价前核对小程序现价"},{"k":"水位","q":"「银莲花」水位该到什么程度？","o":["低‒中","中深","常规","浅‒中"],"a":3,"tip":"银莲花 水位 浅‒中　温区 0‒5°C* · 乙烯 中"},{"k":"乙烯","q":"「情人草」对乙烯的敏感度是？","o":["低","可能敏感","低‒中","中"],"a":3,"tip":"情人草 乙烯 中　温区 0‒2°C* · 水位 常规"},{"k":"售价","q":"「B1282 紫藤落樱」卖多少钱？","o":["¥3199","¥2999","¥2899","¥3099"],"a":1,"tip":"B1282 紫藤落樱（套餐）¥2999 —— 门店快照价（2026-10-24），报价前核对小程序现价"},{"k":"售价","q":"「Wonder Box 爱意」卖多少钱？","o":["¥999","¥1099","¥1049","¥949"],"a":0,"tip":"Wonder Box 爱意（鲜花）¥999 —— 门店快照价（2026-10-24），报价前核对小程序现价"},{"k":"售价","q":"「Gaily 悦丽」卖多少钱？","o":["¥449","¥499","¥349","¥399"],"a":3,"tip":"Gaily 悦丽（套餐）¥399 —— 门店快照价（2026-10-24），报价前核对小程序现价"},{"k":"配方","q":"「B1094 春晖」的成分里有哪一个？","o":["洋甘菊单瓣","洋桔梗","尤加利圆叶","风铃椒"],"a":1,"tip":"配方：洋桔梗 龙胆花香槟、火焰兰、橙玫瑰 国王日 埃及艳后、重瓣向日葵 泰迪、香槟玫瑰 蜜桃雪山 等 14 种"},{"k":"配方","q":"「B1385 听风来」的成分里有哪一个？","o":["网红叶","乒乓球菊","大葱花","马蹄莲切枝粉色"],"a":2,"tip":"配方：大葱花 大花葱 紫色、单头重瓣芍药白色 奶油碗、马蹄莲切枝紫色 指挥官、喷泉草、铁线莲 等 12 种"},{"k":"售价","q":"「金鹅绒」卖多少钱？","o":["¥19.9","¥49.9","¥29.9","¥39.9"],"a":2,"tip":"金鹅绒（鲜花）¥29.9 —— 门店快照价（2026-10-24），报价前核对小程序现价"},{"k":"规范","q":"「20260806 立秋」的验收要求，下面哪一条在列？","o":["外轮廓自然不刻意圆，边缘叶材向外延伸出盒口","拍摄正面、侧面、俯视三张成品照供复核","花茎下部由白色纸包裹整齐","花材已按螺旋手法打成花束，手握点以下枝条呈同向交叉，松手后花头不散"],"a":3,"tip":"店里审核过的验收清单：花材已按螺旋手法打成花束，手握点以下枝条呈同向交叉，松手后花头不散；打好花束后按容器高度剪短根部，整束放入容器可站稳、不晃动……"},{"k":"急救","q":"「绣球脱水」的时候，第一步做什么？","o":["剪除软段、浅水、窄口瓶支撑","茎内注水","深水重剪，湿纸巾包花头","水仙单独水养"],"a":2,"tip":"补充：整朵泡水约 2 小时**有争议**，须甩干。"},{"k":"温区","q":"「玫瑰」该放几度？","o":["7‒10°C*","12.5‒18°C","0‒2°C","2‒4°C"],"a":2,"tip":"玫瑰 0‒2°C　水位 中深 · 乙烯 中"},{"k":"温区","q":"「百合」该放几度？","o":["0‒2°C","2‒4°C","8‒13°C","12.5‒18°C"],"a":1,"tip":"百合 2‒4°C　水位 中深 · 乙烯 低‒中"},{"k":"售价","q":"「Mums 烟花菊 单头菊花」卖多少钱？","o":["¥19.9","¥29.9","¥39.9","¥9.9"],"a":3,"tip":"Mums 烟花菊 单头菊花（鲜花）¥9.9 —— 门店快照价（2026-10-24），报价前核对小程序现价"},{"k":"乙烯","q":"「玫瑰」对乙烯的敏感度是？","o":["高","中","低","不详"],"a":1,"tip":"玫瑰 乙烯 中　温区 0‒2°C · 水位 中深"},{"k":"售价","q":"「马若雷勒」卖多少钱？","o":["¥1099","¥949","¥1049","¥999"],"a":3,"tip":"马若雷勒（套餐）¥999 —— 门店快照价（2026-10-24），报价前核对小程序现价"},{"k":"配方","q":"「HD74」的成分里有哪一个？","o":["风铃草切花粉色","浅紫玫瑰","Dipsacus 红色喜庆拉毛果（干花）","腊梅白色"],"a":1,"tip":"配方：浅紫玫瑰 海洋之歌、紫玫瑰 气场、雏菊 小扣菊马蒂斯(粉白）、情人果、尤加利圆叶 苹果叶 等 6 种"},{"k":"系列","q":"「Amber 秋浓 秋季礼品」属于哪个系列？","o":["新春DIY","热销6个池","秋季精选","折扣热销"],"a":2,"tip":"Amber 秋浓 秋季礼品 属于「秋季精选」系列（也在 美拉德风 孟冬、中秋专区）"},{"k":"温区","q":"「洋牡丹」该放几度？","o":["12.5‒18°C","7‒10°C*","0‒5°C","8‒13°C"],"a":2,"tip":"洋牡丹 0‒5°C　水位 浅‒中 · 乙烯 中"}];
+  /* ⚠️⚠️ 不能再用 `onlyflowers.daily.v1` —— 小游戏页的「今日挑战」用的就是这个键
+     （存 `{days:[...], best, streak}`）。两边格式不同，会**互相覆盖**：
+     在首页答一题 → 小游戏的连续天数被抹掉；在小游戏完成挑战 → 首页又能重答。
+     ⇒ 本页改用独立键；老数据（本页写的 `{date,pick,ok,streak}`）搬过去。 */
+  var KEY = 'onlyflowers.dailyquiz.v1';
+  (function(){
+    try{
+      var oldKey = 'onlyflowers.daily.v1';
+      var old = JSON.parse(localStorage.getItem(oldKey) || 'null');
+      if(old && old.date && !old.days && !localStorage.getItem(KEY)){
+        localStorage.setItem(KEY, JSON.stringify(old));
+      }
+    }catch(e){}
+  })();
+  function ymd(d){
+    return d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0');
+  }
+  var TK = ymd(new Date());
+  function idxOf(ds){ var h = 0; for(var i=0;i<ds.length;i++) h = (h*31 + ds.charCodeAt(i)) >>> 0; return h % DAILY.length; }
+  var Q = DAILY[idxOf(TK)];
+  /* ⚠️ 题目按 `日期 % 题库长度` 取 ⇒ **题库一变，今天的题就变了**。
+     而记录里只存了"选的是第几项"。不加指纹的话，换题库当天已答过的人
+     会看到旧选项判在另一道题上（凭空一个"✗ 不对"）。
+     ⇒ 记下题面指纹，对不上就当作今天没答过。 */
+  var QID = String(Q.q).slice(0, 20);
+  var rec = {};
+  try{ rec = JSON.parse(localStorage.getItem(KEY) || '{}') || {}; }catch(e){ rec = {}; }
+  var $ = function(id){ return document.getElementById(id); };
+  var box = $('dopts'), tip = $('dtip'), stk = $('dstreak');
+  $('dk').textContent = Q.k;
+  /* ⭐ 原理题稀有感：金框 + 说明（130 池里只有 10 题，每周约遇 1-2 次） */
+  try{
+    var dcard = $('dk').closest('.card') || $('dk').closest('div');
+    if(dcard){ dcard.classList.toggle('rare', Q.k === '原理'); }
+  }catch(e){}
+  $('dq').textContent = Q.q;
+  /* ⭐ 一列还是两列，看选项长短：名字（≤10 字）两列好看，整句解释（误区题）
+     两列会挤成 4 行，改一列读起来顺。 */
+  var longest = Q.o.reduce(function(m, v){ return Math.max(m, String(v).length); }, 0);
+  box.classList.toggle('onecol', longest > 10);
+  box.innerHTML = Q.o.map(function(v,i){
+    return '<button data-i="' + i + '">' + String(v).replace(/</g,'&lt;') + '</button>';
+  }).join('');
+
+  function paint(pick){
+    [].forEach.call(box.querySelectorAll('button'), function(b,i){
+      b.disabled = true;
+      if(i === Q.a) b.classList.add('ok');
+      else if(i === pick) b.classList.add('no');
+    });
+    var ok = (pick === Q.a);
+    tip.innerHTML = (ok ? '<b style="color:#2f8f72">✓ 对了</b>' : '<b style="color:#a33b34">✗ 不对</b>')
+      + '　' + Q.tip;
+  }
+  function showStreak(){
+    stk.textContent = rec.streak ? ('🔥 连续 ' + rec.streak + ' 天') : '';
+  }
+  if(rec.date === TK && rec.qid === QID){
+    /* 今天答过了：**别让重进一次就能重答**（否则"连续"毫无意义） */
+    paint(rec.pick == null ? -1 : rec.pick);
+    showStreak();
+  } else {
+    showStreak();
+    box.onclick = function(e){
+      var b = e.target.closest('button');
+      if(!b || b.disabled) return;
+      var pick = +b.dataset.i, ok = (pick === Q.a);
+      var y = new Date(Date.now() - 86400000);
+      /* 昨天答过 ⇒ 连上；断了就重新从 1 开始 */
+      var streak = (rec.date === ymd(y)) ? ((rec.streak || 0) + 1) : 1;
+      rec = { date: TK, qid: QID, pick: pick, ok: ok, streak: streak };
+      try{ localStorage.setItem(KEY, JSON.stringify(rec)); }catch(e){}
+      paint(pick); showStreak();
+    };
+  }
+})();
+</script>
+<script>
+/* ══════════════════════════════════════════════════════════
+   💬 对话奖励：每天跟她说一句话
+   ------------------------------------------------------------
+   为什么：积分只能靠做题、玩小游戏赚，门槛不低；而「打开首页看一眼」这件事
+   本来每天都在发生 —— 把它变成一次有回报的互动。
+   ⚠️ 台词必须来自**当天真实进度**（认了几个 / 该复习几个 / 今日一题答没答），
+      否则就是空洞的欢迎语，点两次就没人点了。
+   ⚠️ 奖励只发**每天第一次**；连着她会给额外奖励 —— 不然连点十下就是刷分。
+   ══════════════════════════════════════════════════════════ */
+(function(){
+  var btn = document.getElementById('talkBtn');
+  var box = document.getElementById('say');
+  if(!btn || !box) return;
+  var KEY = 'onlyflowers.talk.v1', CRED = 'onlyflowers.credits.v1';
+  var DAY = 86400000;
+
+  function ymd(d){
+    var m = d.getMonth() + 1, dd = d.getDate();
+    return d.getFullYear() + '-' + (m < 10 ? '0' : '') + m + '-' + (dd < 10 ? '0' : '') + dd;
+  }
+  function read(k){ try{ return JSON.parse(localStorage.getItem(k) || 'null'); }catch(e){ return null; } }
+  function st(){
+    var s = read(KEY);
+    if(!s || typeof s.d !== 'string') s = { d:'', streak:0, n:0 };
+    return s;
+  }
+  function addPoints(n, why){
+    var c = read(CRED);
+    if(!c || typeof c.n !== 'number') c = { n:0, log:[] };
+    c.n += n;
+    c.log = (c.log || []).slice(-300);
+    c.log.push({ t: Date.now(), n: n, why: why });
+    try{ localStorage.setItem(CRED, JSON.stringify(c)); }catch(e){}
+    var el = document.getElementById('mCred');
+    if(el) el.textContent = '✦' + c.n;
+    return c.n;
+  }
+  /* ⭐ 对外只开这一个入口（所有发奖都走它，积分格式仍然只有这一处）
+     ⚠️ 必须写在**函数定义之后** —— 写进函数体里的话，只有第一次加分时才注册。 */
+  window.__addPoints = addPoints;
+  function progress(){
+    var t = ymd(new Date());
+    var learn = read('onlyflowers.learn.v1') || {};
+    var quiz = read('onlyflowers.dailyquiz.v1') || {};
+    var n = (learn.today && learn.today.d === t) ? (learn.today.n || 0) : 0;
+    var due = 0;
+    if(learn.items){
+      Object.keys(learn.items).forEach(function(k){
+        var it = learn.items[k] || {};
+        if((it.st || 0) > 0 && (it.due || 0) <= Date.now()) due++;
+      });
+    }
+    return { t: t, n: n, due: due, quizDone: quiz.date === t };
+  }
+
+  /* 每天换一句"店里的实在话"—— 按日期取，同一天不会变来变去 */
+  var TIPS = [
+    '客人问价别急着报数字，先问一句「送人还是自己养」，价就报得准了。',
+    '冷柜最里面那层，记得翻一翻有没有被压到的。',
+    '玫瑰斜剪完要马上插回水里 —— 离水三十秒，那一刀就白剪了。',
+    '热带花别往 0–2℃ 的柜子里放，会冷害，叶子先黑。',
+    '打包的时候，先垫一层棉纸再缠绳，花头不容易蹭伤。',
+    '同一束花里别把水仙和别的花插一起，它的汁液伤别的花。',
+    '顾客说"随便包一下"，其实是最难的一种 —— 多问一句预算。'
+  ];
+
+  function lines(){
+    var p = progress(), out = [];
+    if(!p.quizDone){
+      out.push('今天的题还没答呢 —— 就在下面那张卡里，答完我请你喝积分。');
+    } else if(p.due > 0){
+      out.push('有 <b>' + p.due + '</b> 个花材到复习日了。认一遍，比多认十个新的都值。');
+    } else if(p.n > 0){
+      out.push(p.n >= 20
+        ? '今天已经认下 <b>' + p.n + '</b> 个，目标都完成了 —— 收工吧。'
+        : '今天已经认下 <b>' + p.n + '</b> 个，还差 <b>' + (20 - p.n) + '</b> 个到今天的量。');
+    } else {
+      out.push('今天还没开始呢。先去认两个，两分钟的事。');
+    }
+    var k = Math.floor((Date.now() - new Date(new Date().getFullYear(), 0, 0)) / DAY) % TIPS.length;
+    out.push(TIPS[k]);
+    return out;
+  }
+
+  function paint(html){ box.innerHTML = '<span class="who">💬</span>' + html; box.hidden = false; }
+
+  btn.addEventListener('click', function(){
+    var s = st(), t = ymd(new Date());
+    var first = (s.d !== t);
+    var msg = lines().map(function(x){ return '<div>' + x + '</div>'; }).join('');
+
+    if(first){
+      /* 连续天数：昨天说过就接上，断了从 1 开始 */
+      var y = ymd(new Date(Date.now() - DAY));
+      s.streak = (s.d === y) ? (s.streak || 0) + 1 : 1;
+      s.d = t;
+      s.n = (s.n || 0) + 1;
+      var gift = 10;
+      var bonus = (s.streak > 0 && s.streak % 3 === 0) ? 20 : 0;
+      addPoints(gift + bonus, '和她说了一句话' + (bonus ? '（连着 ' + s.streak + ' 天）' : ''));
+      try{ localStorage.setItem(KEY, JSON.stringify(s)); }catch(e){}
+      paint(msg
+        + '<span class="got">今日份的问候 +' + gift + (bonus ? '　连着 ' + s.streak + ' 天再 +' + bonus : '') + '</span>'
+        + '<div class="hint2">连着来会多给一份 —— 今天是第 ' + s.streak + ' 天。</div>');
+    } else {
+      paint(msg + '<div class="hint2">今天已经打过招呼了（连着第 ' + (s.streak || 1) + ' 天），明天再来。</div>');
+    }
+  });
+})();
+</script>
+<script>
+/* ══════════════════════════════════════════════════════════
+   🌸 今日一花
+   ------------------------------------------------------------
+   ⭐ 每天只看一种花：温区 / 水位 / 乙烯 + 一句手法。
+      比"打开养护速查翻 29 种"更容易真的记住。
+   ⚠️ 数据来自 `care-flowers.json`（2.5KB，和养护速查**同一次生成**）——
+      不要在这里另抄一份，抄了就会两边不一致。
+   ⚠️ 按**日期**选题：同一天刷新不变，第二天才换。
+   ══════════════════════════════════════════════════════════ */
+(function(){
+  var host = document.getElementById('flow');
+  if(!host) return;
+  function ymd(d){
+    var m = d.getMonth()+1, dd = d.getDate();
+    return d.getFullYear()+'-'+(m<10?'0':'')+m+'-'+(dd<10?'0':'')+dd;
+  }
+  function esc(s){ return String(s==null?'':s).replace(/[&<>"]/g, function(c){
+    return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
+  jsonOnce('care-flowers.json')
+    .then(function(list){
+      if(!list || !list.length) return;
+      var k = ymd(new Date()), h = 0;
+      for(var i=0;i<k.length;i++) h = (h*31 + k.charCodeAt(i)) >>> 0;
+      var f = list[h % list.length];
+      host.innerHTML = '<div class="fh"><b>🌸 今日一花</b><a href="养护速查.html">看全部 →</a></div>'
+        + '<div class="fn">' + esc(f.n) + '<small>花材</small></div>'
+        + '<div class="fb"><span>温区 ' + esc(f.t) + '</span><span>水位 ' + esc(f.w) + '</span>'
+        +   '<span>乙烯 ' + esc(f.e) + '</span></div>'
+        + (f.m ? '<div class="fm"><b>手法：</b>' + esc(f.m) + '</div>' : '')
+        + '<a class="fgo" href="花材点名.html?g=' + encodeURIComponent(f.n) + '">'
+        + '💐 今天这种，去点名背下来 →</a>';
+    })
+    .catch(function(){});
+  /* ⭐ 本周上桌次数（第二段独立 fetch，失败静默）：今日一花 × 真实销量 */
+  jsonOnce('orders-snap.json')
+    .then(function(os){
+      var fnEl = host.querySelector('.fn');
+      if(!fnEl || !os || !os.mats) return;
+      var nm = (fnEl.textContent || '').replace('花材', '').trim();
+      var hot = 0;
+      os.mats.forEach(function(m){
+        if((nm && nm.indexOf(m.w) >= 0) || (m.w && m.w.indexOf(nm) >= 0)){
+          if(m.n > hot) hot = m.n;
+        }
+      });
+      if(hot && !fnEl.querySelector('.fhot')){
+        var u = document.createElement('u');
+        u.className = 'fhot';
+        u.title = '本周真实订单里它出现的次数';
+        u.textContent = '🔥 本周上桌 ' + hot + ' 次';
+        fnEl.appendChild(u);
+      }
+    })
+    .catch(function(){});
+})();
+</script>
+<script>
+/* ══════════════════════════════════════════════════════════
+   🎲 每日一猜：本周两款真实销量，猜哪款多（一天一题，答对 ✦5）
+   数据 = orders-snap.json 热卖 Top；不足 2 款整卡隐藏（不装假数据）。
+   ⚠️ 一天一次：dailyguess.v1 存 {date, pick}——答过重进只显示结果，不能刷。
+   ══════════════════════════════════════════════════════════ */
+(function(){
+  var g = document.getElementById('gGuess');
+  if(!g) return;
+  var qEl = document.getElementById('gsQ'), bEl = document.getElementById('gsBtns'), rEl = document.getElementById('gsRes');
+  function ymd(d){ var m=d.getMonth()+1, dd=d.getDate();
+    return d.getFullYear()+'-'+(m<10?'0':'')+m+'-'+(dd<10?'0':'')+dd; }
+  function esc(t){ return String(t==null?'':t).replace(/[&<>"]/g, function(c){
+    return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
+  jsonOnce('orders-snap.json')
+    .then(function(os){
+      var top = (os && os.top) || [];
+      if(top.length < 2){ return; }           /* 数据不足：整卡隐藏 */
+      /* ⭐ 数据新鲜度：销量来自 orders 快照，旧了必须说出来（用户价值观：别拿旧数当实时） */
+      var gb = os && os.built ? String(os.built) : '';
+      var gd = typeof builtAge === 'function' ? builtAge(gb) : null;
+      var asOf = document.getElementById('gsAsOf');
+      if(asOf) asOf.textContent = '· 答对 ✦5' + (gb ? ' · 数据截至 ' + gb : '');
+      var gst = document.getElementById('gsStale');
+      if(gst){
+        if(gd != null && gd >= 3){
+          gst.style.display = 'block';
+          gst.textContent = '销量是 ' + gd + ' 天前的快照 · 猜个乐子别当实时报价；每天自动更新两次';
+        } else { gst.style.display = 'none'; gst.textContent = ''; }
+      }
+      /* ⭐ 并列防御：top[0].n === top[1].n 时题目没有正确答案 ⇒ 取第一对单数不同的相邻款 */
+      var a = null, b2 = null;
+      for(var ti = 0; ti < top.length - 1; ti++){
+        if(top[ti].n !== top[ti + 1].n){ a = top[ti]; b2 = top[ti + 1]; break; }
+      }
+      if(!a || !a.name || !b2 || !b2.name) return;
+      /* 顺序按日期哈希洗（同一天内稳定，别让人背答案位置） */
+      var tstr = ymd(new Date()), h = 0;
+      for(var i = 0; i < tstr.length; i++) h = (h * 31 + tstr.charCodeAt(i)) >>> 0;
+      var first = (h % 2 === 0);
+      var L = first ? a : b2, R = first ? b2 : a;
+      var KEY = 'onlyflowers.dailyguess.v1';
+      var rec = null;
+      try{ rec = JSON.parse(localStorage.getItem(KEY) || 'null'); }catch(e){}
+      g.style.display = '';
+      function guessGuide(x){
+        try{
+          var code = String(x.name || '').split(/\s+/)[0] || '';
+          var hg = JSON.parse(localStorage.getItem('hot_guides') || '[]');
+          if(code && hg.indexOf(code) >= 0){
+            return '<div><a href="在售图鉴.html?q=' + encodeURIComponent(code) + '">📋 这款有制作规范 → 看看怎么做</a></div>';
+          }
+        }catch(e){}
+        return '';
+      }
+      function show(rec0){
+        if(rec0 && rec0.date === tstr){
+          var w = (rec0.pick === 0) ? L : R;
+          var ok2 = (w.n >= ((rec0.pick === 0) ? R.n : L.n));
+          qEl.innerHTML = esc(L.name) + ' <u>vs</u> ' + esc(R.name) + '　<small>已猜过</small>';
+          bEl.style.display = 'none';
+          rEl.innerHTML = (ok2 ? '<b style="color:#2f8f72">✓ 猜对了</b>' : '<b style="color:#a33b34">✗ 猜错了</b>')
+            + '　真实销量：' + esc(L.name) + ' ' + L.n + ' 单，' + esc(R.name) + ' ' + R.n + ' 单'
+            + (ok2 ? '　<b style="color:#b78b3a">✦5</b>' : '')
+            + guessGuide(L) + guessGuide(R);   /* ⭐ 两款各自有规范都给深链（不只胜者） */
+          return true;
+        }
+        return false;
+      }
+      if(show(rec)) return;
+      qEl.textContent = '两款都是本周真实在卖的——凭你对店里的了解猜！';
+      bEl.innerHTML = '<button data-k="0">' + esc(L.name) + '</button><button data-k="1">' + esc(R.name) + '</button>';
+      bEl.onclick = function(e){
+        var b2 = e.target.closest('button'); if(!b2) return;
+        var pick = +b2.getAttribute('data-k');
+        var rec2 = { date: tstr, pick: pick };
+        try{ localStorage.setItem(KEY, JSON.stringify(rec2)); }catch(e){}
+        if(window.__addPoints){
+          var w = (pick === 0) ? L : R;
+          var ok2 = (w.n >= ((pick === 0) ? R.n : L.n));
+          if(ok2) window.__addPoints(5, '每日一猜答对（' + w.name + '）');
+        }
+        show(rec2);
+      };
+    })
+    .catch(function(){});
+})();
+</script>
+<style>@keyframes qkPulse{0%,100%{box-shadow:var(--sh)}40%{box-shadow:0 0 0 5px rgba(214,96,115,.35)}}.qk.pulse{animation:qkPulse 1.6s ease 2}</style>
+<script>(function(){try{if(location.hash.indexOf('#qk')===0){setTimeout(function(){var q=document.getElementById('qkIn');if(q){q.scrollIntoView({block:'center'});var box=q.closest('.qk');if(box){box.classList.add('pulse');setTimeout(function(){box.classList.remove('pulse')},3400);}}},500);}}catch(e){}})();</script>
+
+<style>
+/* ⭐ 统一底部导航（_nav-build.py 注入） */
+.bnav{position:fixed; left:0; right:0; bottom:0; z-index:70; display:flex;
+  max-width:720px; margin:0 auto;
+  background:rgba(255,255,255,.96); backdrop-filter:blur(6px);
+  border-top:1px solid var(--line,#eee); padding-bottom:env(safe-area-inset-bottom)}
+.bnav a{flex:1; display:flex; flex-direction:column; align-items:center; gap:1px;
+  padding:7px 0 5px; text-decoration:none; color:var(--ink3,#999); font-size:10.5px; min-height:44px}
+.bnav a .bi{font-size:17px; line-height:1}
+.bnav a.on{color:var(--rose,#d66073); font-weight:600}
+body.hasbnav{padding-bottom:calc(62px + env(safe-area-inset-bottom))}
+</style><nav class="bnav"><a class="bn on" href="index.html"><span class="bi">🏠</span>首页</a><a class="bn" href="识花训练.html"><span class="bi">🌷</span>认花</a><a class="bn" href="index.html#qk"><span class="bi">🔎</span>查价</a><a class="bn" href="在售图鉴.html"><span class="bi">🛒</span>图鉴</a><a class="bn" href="小游戏.html"><span class="bi">🎮</span>游戏</a></nav>
+<script>(function(){document.body.classList.add("hasbnav");var gh=document.getElementById("goHome");if(gh)gh.remove();var b=document.querySelector(".bnav a[href='index.html']");if(b)b.classList.add("on");})();</script>
+</body>
+</html>
