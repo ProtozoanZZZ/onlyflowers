@@ -13,6 +13,19 @@ const { chromium } = require('playwright-core');
 const { spawn } = require('child_process');
 const fs = require('fs'), path = require('path');
 
+/* ⚠️ 解释器/浏览器路径别写死版本号：WorkBuddy 升级后 `versions/22.22.2-6` 这种目录会消失，
+   脚本就报 "No such file or directory"（2026-12-06 实测踩过）。这里按「先找候选，再退回 PATH」。 */
+function pickPy() {
+  const cands = [
+    'C:/Users/WY/.workbuddy/binaries/python/versions/current/python.exe',
+    'C:/Users/WY/.workbuddy/binaries/python/versions/3.13.12/python.exe',
+    'C:/Users/WY/.workbuddy/binaries/python/versions/3.13.14/python.exe',
+  ];
+  for (const c of cands) if (fs.existsSync(c)) return c;
+  return 'python';
+}
+const PY = pickPy();
+
 const EXEC = ['C:/Program Files/Google/Chrome/Application/chrome.exe'].find(p => fs.existsSync(p));
 const ROOT = path.join(process.cwd(), '_gh');
 const PORT = 8600 + Math.floor(Math.random() * 300);
@@ -34,7 +47,7 @@ for (const f of ALL) {
 const isAsset = u => /\.(png|jpe?g|webp|gif|svg|avif|ico|css|js|mjs|woff2?|ttf|otf|mp4|webm|json)(\?|$)/i.test(u)
   || /\/(img|chars)\//.test(u);
 
-const srv = spawn('C:/Users/WY/.workbuddy/binaries/python/versions/3.13.12/python.exe',
+const srv = spawn(PY,
   ['-m', 'http.server', String(PORT), '--bind', '127.0.0.1'],
   { cwd: ROOT, stdio: 'ignore' });
 

@@ -2,6 +2,8 @@
 
 **在线地址：https://protozoanzzz.github.io/onlyflowers/**（GitHub Pages，手机直接开）
 
+> 账号迁移 / 接手：先读 [MIGRATION.md](MIGRATION.md)（身份、工作偏好、工具路径、数据口径，1500 字以内）。
+
 店员用的手机端花艺工具站：认花、查价、养护、小游戏、图鉴、学习档案。
 **纯静态**：没有构建步骤、没有后端、没有 npm 依赖，双击 `index.html` 就能开（建议起个本地服务，见下）。
 
