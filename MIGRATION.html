@@ -1,0 +1,75 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>个人记忆文件 · 账号迁移用</title><style>
+:root{--ink:#3d3238;--ink2:#6f5f68;--ink3:#9a8a92;--rose:#d93f7c;--line:#f2e5ea;--bg:#fff8fb}
+*{box-sizing:border-box}
+body{margin:0;padding:18px 16px 40px;background:var(--bg);color:var(--ink);
+  font:15px/1.75 -apple-system,"PingFang SC","Microsoft YaHei",sans-serif;
+  -webkit-text-size-adjust:100%}
+.wrap{max-width:640px;margin:0 auto;background:#fff;border:1px solid #ffe1ec;
+  border-radius:18px;padding:18px 16px 22px;box-shadow:0 6px 22px rgba(217,63,124,.07)}
+h1{font-size:19px;margin:0 0 6px;letter-spacing:.3px}
+h2{font-size:15.5px;margin:22px 0 8px;padding-bottom:6px;border-bottom:1px dashed var(--line);
+  color:var(--rose);font-weight:700}
+h2:first-of-type{margin-top:16px}
+ul{margin:0;padding-left:18px}
+li{margin:5px 0;overflow-wrap:anywhere}   /* ⚠️ 路径里有连着 30 多个字符的英文段，不换行会顶出 390px（实测 +140px） */
+.note{color:var(--ink3);font-size:13px;margin:2px 0 10px}
+.foot{margin-top:24px;padding-top:12px;border-top:1px solid var(--line);
+  color:var(--ink3);font-size:12.5px;text-align:center}
+a{color:var(--rose)}
+code{background:#fdf0f5;border-radius:5px;padding:1px 5px;font-size:13px;
+  font-family:ui-monospace,Consolas,monospace;word-break:break-all}
+</style></head><body><div class="wrap"><h1>账号迁移用 · 个人记忆文件</h1>
+<p class="note">（仅记已确认事实；不含密钥。）</p>
+<h2>一、身份与背景</h2>
+<ul>
+<li>门店：只和花（花店），工作区做店里用的花艺工具。</li>
+<li>数据来源：管家婆（商品、售价、配方、销售单）。</li>
+<li>GitHub：ProtozoanZZZ（显示名 AWY）；系统 Windows。</li>
+<li>姓名、城市、职位：未记录。</li>
+</ul>
+<h2>二、工作偏好</h2>
+<ul>
+<li>学习功能不要"四选一"，要回忆式自评（2026-11-04 要求）。</li>
+<li>要下线一切有赞云对接。</li>
+<li>数据旧了必须自己说，旧价不能说成现价。</li>
+<li>宁可少功能也不教错；验证不了写"—"。</li>
+<li>做减法：不要就整段删，不留隐藏开关。</li>
+<li>移动端优先；触控不小于 40px；320/390 不溢出。</li>
+<li>交付要能直接发布，不留半成品。</li>
+</ul>
+<h2>三、当前在做的项目</h2>
+<ul>
+<li>只和花工具站：25 页静态站。进度：自包含版已上 GitHub Pages，体检通过。</li>
+<li>商品数据：有赞云已下线，价格冻结于 2026-10-24；题库 727、花材 333、在售 631，只读。</li>
+<li>云端功能（登录、头像、经验墙、图片共建、花力榜）无后端，静默降级。</li>
+</ul>
+<h2>四、常用工具与路径</h2>
+<p class="note">（.workbuddy 均在 C:\Users\WY\ 下）</p>
+<ul>
+<li>工作区：C:\Users\WY\WorkBuddy\2026-09-26-11-44-24</li>
+<li>发布源 _pub/；GitHub 版 _gh/（仓库根）</li>
+<li>Python：.workbuddy\binaries\python\versions\current\python.exe</li>
+<li>Node：.workbuddy\binaries\node\versions\current\node.exe；NODE_PATH 指 …\node\workspace\node_modules</li>
+<li>浏览器：playwright-core + C:\Program Files\Google\Chrome\Application\chrome.exe</li>
+<li>gh：C:\Users\WY\gh-cli\bin\gh.exe（登录态在 keyring）</li>
+<li>脚本：_refresh.sh、_pub-sync.sh、_ship.sh、_gh-export.py、_ghcheck.cjs、_ghpath.cjs</li>
+</ul>
+<h2>五、近期跟进事项</h2>
+<ul>
+<li>github.com:443 被代理挡（502），git push 不通；改用 GitHub API，恢复后 git reset --hard origin/main。</li>
+<li>本地 git 与远端 hash 不同但内容一致。</li>
+<li>价格要变只能替换 _shop-data/goods-snap.json，别改构建时间。</li>
+<li>6 张原图本就 404，显示占位卡。</li>
+<li>微信内置浏览器 403，二维码用系统相机扫。</li>
+</ul>
+<h2>六、需要新账号知道的关键约定</h2>
+<ul>
+<li>报价以门店小程序现价为准；站点价是 2026-10-24 快照。</li>
+<li>"抓价时间"取 goods-snap.json 的文件时间，换数据才变。</li>
+<li>切花温区只适用鲜花；多肉、百合竹、包装纸、花器不套用。</li>
+<li>"选择商品"是未选款哨兵，不是商品，显示"（柜台还没选款）"。</li>
+<li>按名字兜底只用于套餐，且不换图。</li>
+<li>发布顺序：生成 → _pub-sync.sh → _ship.sh → 发 _pub/，别发工作区根。</li>
+<li>称呼：未记录。</li>
+</ul>
+<p class="foot">【本文件生成于 2026-12-06，来自账号 ProtozoanZZZ 的记忆】</p></div></body></html>

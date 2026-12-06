@@ -40,7 +40,7 @@
 ## 五、近期跟进事项
 
 - github.com:443 被代理挡（502），git push 不通；改用 GitHub API，恢复后 git reset --hard origin/main。
-- 本地 _gh 有 2 个内容相同的提交未推。
+- 本地 git 与远端 hash 不同但内容一致。
 - 价格要变只能替换 _shop-data/goods-snap.json，别改构建时间。
 - 6 张原图本就 404，显示占位卡。
 - 微信内置浏览器 403，二维码用系统相机扫。
